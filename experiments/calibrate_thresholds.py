@@ -15,7 +15,7 @@ import pandas as pd
 
 from common import PROCESSED, ROOT, SPLIT_PATH, load_partition, toyota_split
 
-from ai import isolation_forest_baseline as ifb
+from research import isolation_forest_baseline as ifb
 from ai.thresholds import calibrate
 from core.preprocessing.features import MODEL_SIGNALS
 
@@ -54,7 +54,7 @@ def main() -> None:
 
     # ---- MOMENT ----------------------------------------------------------
     if not args.skip_moment:
-        from ai.moment_inference import ADAPTED_MODEL_DIR, BASE_MODEL_DIR, MomentScorer
+        from research.moment_inference import ADAPTED_MODEL_DIR, BASE_MODEL_DIR, MomentScorer
         allx = pd.concat([f[MODEL_SIGNALS] for f in train.values()])
         mean, std = allx.mean().to_numpy(), allx.std().to_numpy().copy()
         std[std < 1e-6] = 1.0

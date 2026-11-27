@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="32" height="32">
+  <!-- 16-32 px version: silver casing, black screen, solid white car, blue sill line. -->
+  <defs>
+    <linearGradient id="casing" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E6E8EA"/>
+      <stop offset="1" stop-color="#8A8F94"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="8" width="112" height="104" rx="24" fill="url(#casing)"/>
+  <rect x="13" y="28" width="94" height="64" rx="12" fill="#0B0C0E"/>
+  <path d="M22 74 L22 66 Q22 61 28 60 L38 58.5 L48 49 Q51 46.5 55 46.5 L69 46.5 Q74 46.5 77 49.5 L85 58.5 L92 60
+           Q98 61.5 98 67 L98 74 Z" fill="#FFFFFF"/>
+  <rect x="34" y="62" width="52" height="5" rx="2.5" fill="#00A3E0"/>
+  <circle cx="39" cy="76" r="9" fill="#FFFFFF" stroke="#0B0C0E" stroke-width="5"/>
+  <circle cx="81" cy="76" r="9" fill="#FFFFFF" stroke="#0B0C0E" stroke-width="5"/>
+</svg>

@@ -6,8 +6,11 @@ import time
 
 import numpy as np
 
+from ai.approvals import (APPROVALS_PATH, GATE_VERSION, MODEL_DETECTORS, approval, check_ran, decision_alerts,
+                          in_decision, load_ledger)
 from ai.consistency import ConsistencyConfig, run_consistency
 from ai.events import AnalysisResult, DetectorScores
+from ai.explain import has_scan_codes, scan_incomplete
 from ai.model_registry import ModelRegistry
 from ai.rules_baseline import RuleConfig, run_rules
 from ai.thresholds import scores_to_alerts
@@ -19,7 +22,9 @@ MIN_SECONDS_FOR_MODELS = 60
 
 
 def run_analysis(session: NormalizedSession, registry: ModelRegistry,
-                 rule_cfg: RuleConfig | None = None) -> AnalysisResult:
+                 rule_cfg: RuleConfig | None = None, ledger_path=APPROVALS_PATH) -> AnalysisResult:
+    """Run every check. Learned models still run, but each one's status records whether the approval
+    ledger lets it shape the verdict (ai/approvals.py); consumers read only ``decision_alerts``."""
     rule_cfg = rule_cfg or RuleConfig()
     origin = session.meta.origin.value
     df1, rinfo = resample_1hz(session.data, session.signals)
@@ -48,8 +53,7 @@ def run_analysis(session: NormalizedSession, registry: ModelRegistry,
     t_list = df1[TIME_COL].tolist()
 
     avail = [c for c in df1.columns if c != TIME_COL and df1[c].notna().any()]
-    for name, getter in (("expected_vs_actual", lambda: registry.expected_vs_actual(avail)),
-                         ("isolation_forest", registry.iforest), ("moment", registry.moment)):
+    for name, getter in (("expected_vs_actual", lambda: registry.expected_vs_actual(avail)),):
         model = getter()
         st = dict(registry.status.get(name, {"status": "unavailable", "reason": "not loaded"}))
         if model is None:
@@ -105,11 +109,20 @@ def run_analysis(session: NormalizedSession, registry: ModelRegistry,
                                        contrib, origin, note=note)
         status[name] = {**st, "status": "ok", "note": note} if note else {**st, "status": "ok"}
 
+    ledger = load_ledger(ledger_path)
+    for name in MODEL_DETECTORS:
+        if name in status:
+            decision = approval(name, status[name].get("version"), ledger)
+            status[name]["approval"] = decision["status"]
+            status[name]["approval_reason"] = decision["reason"]
+
     alerts.sort(key=lambda a: (a.t_start_s, a.detector))
     return AnalysisResult(alerts, scores, status, timing,
                           {"rules": rule_cfg.to_dict(), "resample": {"seconds": rinfo.seconds,
                                                                      "filled_cells": rinfo.filled_cells},
-                           "notes": notes})
+                           "notes": notes,
+                           "approval_gate": {"version": GATE_VERSION, "ledger": str(ledger_path),
+                                             "ledger_error": ledger.get("error")}})
 
 
 def overall_status(result: AnalysisResult | None, session: NormalizedSession) -> str:
@@ -117,17 +130,23 @@ def overall_status(result: AnalysisResult | None, session: NormalizedSession) ->
 
     'Warning' is reserved for interpretable rule criteria; statistical anomalies
     alone (however high their score) raise at most 'Attention'."""
+    scan = session.meta.diagnostic_scan or {}
+    alerts = decision_alerts(result)       # research-model alerts never set the status
+    if any(a.severity == "warning" and a.detector_kind == "heuristic_rule" for a in alerts):
+        return "Warning"
+    if has_scan_codes(scan):
+        return "Attention"
     if not session.signals:
         return "Insufficient Data"
     if result is None:
         return "Not Analysed"
     # Detected warnings take priority over "too little data" (a 30 s overheat is still an overheat).
-    if any(a.severity == "warning" and a.detector_kind == "heuristic_rule" for a in result.alerts):
-        return "Warning"
-    if result.alerts:
+    if alerts:
         return "Attention"
+    if scan_incomplete(scan):
+        return "Diagnostic scan incomplete"
     if session.duration_s < MIN_SECONDS_FOR_MODELS:
         return "Insufficient Data"
-    if any(s.get("status") != "ok" for s in result.detector_status.values()):
+    if any(not check_ran(k, s) for k, s in result.detector_status.items() if in_decision(k, s)):
         return "Normal (partial check)"
     return "Normal"

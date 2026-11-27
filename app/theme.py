@@ -1,11 +1,4 @@
-"""AutoGuard AI design tokens and Qt stylesheet — "Black Box" identity.
-
-The app is the car's own black box: it records a trip and understands it. Graphite surfaces like a
-recorder's casing, recorder orange as the single brand accent (active tab, REC tag, logo), warm
-paper for content. Actions are graphite, not a second bright colour, so orange stays special.
-Status colours are deep and calm; orange text uses a darker shade so it passes contrast (4.5:1).
-Type: IBM Plex Sans Arabic (Arabic + Latin), Archivo for the wordmark, IBM Plex Mono for tags.
-"""
+"""Shared Qt styles for the desktop inspection workspace."""
 from __future__ import annotations
 
 import pyqtgraph as pg
@@ -17,20 +10,20 @@ INK_LINE = "#30343B"      # separators / outlines on ink
 ON_INK = "#ECEAE6"
 ON_INK_MUTED = "#9A9DA3"
 # paper (content)
-BG = "#F6F4EF"
+BG = "#F2F4F5"
 CARD = "#FFFFFF"
-SURFACE_2 = "#FAF9F6"     # table headers, subtle fills
-BORDER = "#E5E1D8"
-BORDER_STRONG = "#CFCAC0"
+SURFACE_2 = "#F7F8F9"     # table headers, subtle fills
+BORDER = "#D9DFE1"
+BORDER_STRONG = "#BAC3C7"
 TEXT = "#121417"
 MUTED = "#5E6168"
 # brand + actions
-ACCENT = "#FF6A13"        # recorder orange: fills, bars, logo (not for small text)
-ACCENT_TEXT = "#B8470B"   # orange for text/links on paper (contrast >= 4.5:1)
-ACCENT_SOFT = "#FFF0E6"
+ACCENT = "#86CAE1"        # ice blue on graphite
+ACCENT_TEXT = "#225E76"   # links and focus on light surfaces
+ACCENT_SOFT = "#E4F1F6"
 PRIMARY = INK             # primary buttons are graphite
 PRIMARY_DARK = "#2C3037"
-PRIMARY_SOFT = "#EFEDE7"
+PRIMARY_SOFT = "#E8ECEE"
 # status
 OK = "#1F7A4D"
 OK_SOFT = "#E8F3EC"
@@ -38,8 +31,8 @@ ATTENTION = "#A16207"
 ATTENTION_SOFT = "#FBF3E2"
 WARNING = "#B42318"
 WARNING_SOFT = "#FCEBE9"
-SYNTHETIC = "#6D4AE0"
-SYNTHETIC_SOFT = "#F0ECFD"
+SYNTHETIC = "#48607D"
+SYNTHETIC_SOFT = "#ECF0F5"
 # older names still used by some widgets
 NAVY, NAVY_2, NAVY_LINE, ON_NAVY, ON_NAVY_MUTED = INK, INK_2, INK_LINE, ON_INK, ON_INK_MUTED
 
@@ -50,23 +43,21 @@ FONT_MONO = "IBM Plex Mono"
 ORIGIN_COLORS = {"recorded": PRIMARY, "synthetic": SYNTHETIC, "live_obd": OK}
 SEVERITY_COLORS = {"attention": ATTENTION, "warning": WARNING}
 LEVEL_COLORS = {"ok": (OK, OK_SOFT), "attention": (ATTENTION, ATTENTION_SOFT),
-                "warning": (WARNING, WARNING_SOFT), "none": (MUTED, "#EFEDE7")}
+                "warning": (WARNING, WARNING_SOFT), "none": (MUTED, "#E8ECEE")}
 STATUS_COLORS = {"Normal": OK, "Attention": ATTENTION, "Warning": WARNING}
-PLOT_COLORS = ["#121417", "#FF6A13", "#0E7C86", "#B42318", "#6D4AE0", "#A16207", "#1F7A4D", "#5E6168"]
+PLOT_COLORS = ["#121417", ACCENT_TEXT, "#0E7C86", "#B42318", "#48607D", "#A16207", "#1F7A4D", "#5E6168"]
 
 QSS = f"""
 * {{ font-family: '{FONT_UI}', 'Segoe UI', 'Tahoma'; }}
 QWidget {{ background: {BG}; color: {TEXT}; font-size: 10.5pt; }}
 QDialog {{ background: {BG}; }}
-QFrame#card {{ background: {CARD}; border: 1px solid {BORDER}; border-radius: 10px; }}
+QFrame#card {{ background: {CARD}; border: 1px solid {BORDER}; border-radius: 6px; }}
 QFrame#card QLabel, QFrame#card QCheckBox {{ background: transparent; }}
 
 /* ---- graphite header ---- */
 QFrame#header {{ background: {NAVY}; border: none; }}
 QFrame#header QLabel {{ background: transparent; color: {ON_NAVY}; }}
 QLabel#brand {{ font-family: '{FONT_BRAND}'; font-size: 15pt; font-weight: 800; color: white; letter-spacing: 1.5px; }}
-QFrame#header QLabel#brandAi {{ font-family: '{FONT_MONO}'; font-size: 8.5pt; font-weight: 500; color: {INK};
-                  background: {ACCENT}; border-radius: 4px; padding: 2px 7px; }}
 QPushButton#nav {{ background: transparent; border: none; border-radius: 0; padding: 18px 16px 15px 16px;
                    font-size: 11pt; font-weight: 600; color: {ON_NAVY_MUTED}; border-bottom: 3px solid transparent; }}
 QPushButton#nav:hover {{ color: white; }}
@@ -83,12 +74,12 @@ QLabel#eyebrow {{ color: {ACCENT_TEXT}; font-size: 9pt; font-weight: 700; letter
 QPushButton {{ background: {CARD}; border: 1px solid {BORDER_STRONG}; border-radius: 6px; padding: 8px 16px; color: {TEXT};
                font-weight: 600; }}
 QPushButton:hover {{ border-color: {PRIMARY}; color: {PRIMARY}; background: {PRIMARY_SOFT}; }}
-QPushButton:pressed {{ background: #DCE6FB; }}
+QPushButton:pressed {{ background: #DCE2E5; }}
 QPushButton:disabled {{ color: #A6B0BF; background: #F1F3F7; border-color: {BORDER}; }}
 QPushButton#primary {{ background: {PRIMARY}; border: 1px solid {PRIMARY}; color: white; }}
 QPushButton#primary:hover {{ background: {PRIMARY_DARK}; border-color: {PRIMARY_DARK}; color: white; }}
-QPushButton#primary:pressed {{ background: #11348F; }}
-QPushButton#primary:disabled {{ background: #A9BCEB; border-color: #A9BCEB; color: white; }}
+QPushButton#primary:pressed {{ background: #343B40; }}
+QPushButton#primary:disabled {{ background: #666E74; border-color: #666E74; color: white; }}
 QPushButton#danger {{ color: {WARNING}; border-color: #EBC2C8; }}
 QPushButton#danger:hover {{ background: {WARNING_SOFT}; border-color: {WARNING}; color: {WARNING}; }}
 QPushButton#link {{ background: transparent; border: none; color: {ACCENT_TEXT}; padding: 4px; text-align: left;
@@ -103,7 +94,7 @@ QComboBox::down-arrow {{ image: url(__ARROW__); width: 12px; height: 12px; }}
 QComboBox QAbstractItemView {{ background: {CARD}; border: 1px solid {BORDER}; selection-background-color: {PRIMARY_SOFT};
     selection-color: {TEXT}; outline: none; }}
 QTableWidget, QTableView, QTextEdit, QPlainTextEdit, QListWidget {{ background: {CARD}; border: 1px solid {BORDER};
-    border-radius: 10px; gridline-color: {BORDER}; selection-background-color: {PRIMARY_SOFT}; selection-color: {TEXT};
+    border-radius: 6px; gridline-color: {BORDER}; selection-background-color: {PRIMARY_SOFT}; selection-color: {TEXT};
     alternate-background-color: {SURFACE_2}; }}
 QHeaderView::section {{ background: {SURFACE_2}; color: {MUTED}; border: none; border-bottom: 1px solid {BORDER};
     padding: 8px 6px; font-weight: 700; font-size: 9.5pt; }}
@@ -121,12 +112,19 @@ QProgressBar {{ background: {BORDER}; border: none; border-radius: 6px; height: 
     color: {TEXT}; font-weight: 600; }}
 QProgressBar::chunk {{ background: {ACCENT}; border-radius: 6px; }}
 QCheckBox::indicator {{ width: 16px; height: 16px; }}
-QGroupBox {{ background: {CARD}; border: 1px solid {BORDER}; border-radius: 10px; margin-top: 16px; padding: 12px; font-weight: 600; }}
+QGroupBox {{ background: {CARD}; border: 1px solid {BORDER}; border-radius: 6px; margin-top: 16px; padding: 12px; font-weight: 600; }}
 QGroupBox::title {{ subcontrol-origin: margin; left: 12px; right: 12px; padding: 0 4px; color: {MUTED}; }}
-QTabWidget::pane {{ border: 1px solid {BORDER}; border-radius: 10px; background: {CARD}; }}
+QTabWidget::pane {{ border: 1px solid {BORDER}; border-radius: 6px; background: {CARD}; }}
 QTabBar::tab {{ background: transparent; padding: 8px 14px; color: {MUTED}; font-weight: 600; }}
 QTabBar::tab:selected {{ color: {TEXT}; border-bottom: 2px solid {ACCENT}; }}
 QStatusBar {{ background: {CARD}; color: {MUTED}; border-top: 1px solid {BORDER}; }}
+QFrame#connectPanel {{ background: {INK_2}; border-radius: 6px; }}
+QFrame#connectPanel QLabel {{ background: transparent; color: {ON_INK}; }}
+QFrame#connectPanel QLabel#h2 {{ font-size: 18pt; color: white; }}
+QPushButton#connectAction {{ background: {ACCENT}; border: 1px solid {ACCENT}; color: {INK}; }}
+QPushButton#connectAction:hover {{ background: #AFDCEC; }}
+QPushButton:focus, QComboBox:focus {{ border: 2px solid {ACCENT_TEXT}; }}
+QPushButton#nav:focus, QPushButton#onNavy:focus, QPushButton#connectAction:focus {{ border: 2px solid {ACCENT}; }}
 QToolTip {{ background: {NAVY}; color: white; border: none; padding: 6px 8px; }}
 """
 

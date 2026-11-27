@@ -9,6 +9,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from ai.approvals import alert_in_decision
 from ai.events import Alert, AnalysisResult, DetectorScores
 from core.schema import NUMERIC_FIELDS, TIME_COL, NormalizedSession, SessionMetadata
 
@@ -92,14 +93,32 @@ class Repository:
     def list_sessions(self, vehicle_id: int | None = None) -> pd.DataFrame:
         latest = "(SELECT MAX(id) FROM analysis_runs r WHERE r.session_id = s.id)"
         q = f"""SELECT s.id, s.created_at, s.source_name, s.origin, s.time_basis, s.dataset_id, s.n_rows,
-                      s.duration_s, s.signals_json, s.vehicle_profile_id, s.is_reference,
+                      s.duration_s, s.signals_json, s.meta_json, s.vehicle_profile_id, s.is_reference,
                       (SELECT COUNT(*) FROM alerts a WHERE a.session_id = s.id AND a.run_id = {latest}) AS n_alerts,
                       (SELECT COUNT(*) FROM alerts a WHERE a.session_id = s.id AND a.run_id = {latest}
                          AND a.detector_kind = 'heuristic_rule' AND a.severity = 'warning') AS n_rule_warnings,
                       {latest} AS last_run_id
                FROM sessions s {"WHERE s.vehicle_profile_id = ?" if vehicle_id is not None else ""}
                ORDER BY s.id DESC"""
-        return pd.read_sql_query(q, self.conn, params=(vehicle_id,) if vehicle_id is not None else ())
+        df = pd.read_sql_query(q, self.conn, params=(vehicle_id,) if vehicle_id is not None else ())
+        if len(df):
+            df["n_alerts"] = df["n_alerts"] - df["id"].map(self._research_alert_counts()).fillna(0).astype(int)
+        return df
+
+    def _research_alert_counts(self) -> dict[int, int]:
+        """Model alerts in each session's latest run that the approval gate keeps out of the verdict.
+        Runs saved before approvals were recorded carry no mark, so their model alerts count as research."""
+        rows = self.conn.execute(
+            """SELECT a.session_id, a.detector, COUNT(*) AS n, r.detector_status_json
+               FROM alerts a JOIN analysis_runs r ON r.id = a.run_id
+               WHERE a.detector LIKE 'model:%'
+                 AND a.run_id = (SELECT MAX(id) FROM analysis_runs r2 WHERE r2.session_id = a.session_id)
+               GROUP BY a.session_id, a.detector""").fetchall()
+        out: dict[int, int] = {}
+        for sid, detector, n, status_json in rows:
+            if not alert_in_decision(detector, json.loads(status_json or "{}")):
+                out[sid] = out.get(sid, 0) + n
+        return out
 
     # ---- "learn your car" -------------------------------------------------
     def session_vehicle(self, session_id: int) -> int | None:

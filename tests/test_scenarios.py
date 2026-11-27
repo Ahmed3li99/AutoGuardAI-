@@ -12,7 +12,7 @@ from core.data_sources.synthetic_demo import SyntheticDemoDataSource
 from core.paths import SAMPLE_DIR
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-REG = dict(enable_moment=False)
+REG = dict()
 
 
 @pytest.fixture(scope="module")
@@ -39,7 +39,7 @@ def test_gradual_decline_found_earlier_by_model_than_by_rule(trip):
     pd_ = r.per_detector
     assert pd_["rules"]["caught"] == [True] and pd_["expected_vs_actual"]["caught"] == [True]
     assert pd_["expected_vs_actual"]["delay_s"] < pd_["rules"]["delay_s"]
-    assert pd_["moment"]["ran"] is False
+    assert set(pd_) == {"rules", "consistency", "expected_vs_actual"}   # IF and MOMENT left the product
     assert r.modified.meta.origin.value == "synthetic"                # never presented as real data
     assert any(f.signal == "battery_voltage" for f in r.diff["new"])
 
@@ -78,7 +78,6 @@ def test_lab_dialog_runs(tmp_path):
     from database.repositories import Repository
     app = QApplication.instance() or QApplication([])  # noqa: F841 - must stay referenced while Qt runs
     repo = Repository(connect(tmp_path / "l.sqlite3"))
-    repo.set_setting("moment_enabled", False)
     st = AppState(repo)
     w = MainWindow(st)
     src = SyntheticDemoDataSource()

@@ -1,25 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="256" height="256">
-  <!-- AutoGuard AI "Black Box" mark. Recorder-orange casing with the two reflective bands of a
-       flight recorder; inside, a screen with a live trace ending in the REC point: the car's own
-       black box, which records the trip and understands it. Small sizes use logo_small.svg. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="512" height="512">
+  <!-- AutoGuard AI — "car in the black box", silver edition. Colours inspired by German luxury cars:
+       brushed silver casing, piano-black screen, white car, and an ambient-light blue trace
+       (like interior mood lighting). Only colours are borrowed; no brand shapes or marks. -->
   <defs>
     <linearGradient id="casing" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FF7A2B"/>
-      <stop offset="1" stop-color="#F25A06"/>
+      <stop offset="0" stop-color="#F2F3F4"/>
+      <stop offset="0.45" stop-color="#C5C8CB"/>
+      <stop offset="0.55" stop-color="#AEB2B6"/>
+      <stop offset="1" stop-color="#7E8388"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#5E6368" stop-opacity="0.9"/>
     </linearGradient>
     <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#1C1F24"/>
-      <stop offset="1" stop-color="#0E1013"/>
+      <stop offset="0" stop-color="#1A1C20"/>
+      <stop offset="1" stop-color="#050607"/>
     </linearGradient>
-    <clipPath id="body"><rect x="6" y="10" width="108" height="100" rx="22"/></clipPath>
+    <linearGradient id="trace" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6FD3FF"/>
+      <stop offset="1" stop-color="#00A3E0"/>
+    </linearGradient>
   </defs>
   <rect x="6" y="10" width="108" height="100" rx="22" fill="url(#casing)"/>
-  <g clip-path="url(#body)">
-    <rect x="0" y="24" width="120" height="7" fill="#FFFFFF" fill-opacity="0.88"/>
-    <rect x="0" y="89" width="120" height="7" fill="#FFFFFF" fill-opacity="0.88"/>
-  </g>
-  <rect x="20" y="38" width="80" height="44" rx="9" fill="url(#screen)"/>
-  <polyline points="27,62 40,62 46,50 54,74 62,46 68,62 78,62" fill="none" stroke="#FFFFFF"
-            stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="88" cy="62" r="5" fill="#FF6A13"/>
+  <rect x="7" y="11" width="106" height="98" rx="21" fill="none" stroke="url(#rim)" stroke-width="1.6"/>
+  <!-- thin dark bands, drawn to follow the rounded corners (no clipPath) -->
+  <path d="M8.4 22 L111.6 22 A22 22 0 0 1 113.63 28 L6.37 28 A22 22 0 0 1 8.4 22 Z" fill="#2B2E33" fill-opacity="0.85"/>
+  <path d="M6.37 92 L113.63 92 A22 22 0 0 1 111.6 98 L8.4 98 A22 22 0 0 1 6.37 92 Z" fill="#2B2E33" fill-opacity="0.85"/>
+  <rect x="16" y="34" width="88" height="52" rx="10" fill="url(#screen)"/>
+  <!-- car body -->
+  <path d="M25 71 L25 66 Q25 62 30 61 L40 59.5 L48.5 51.5 Q51 49.5 54.5 49.5 L69 49.5 Q73 49.5 75.5 52 L82.5 59.5 L89 61
+           Q95 62.3 95 67 L95 71 Q95 73 93 73 L88 73 M73 73 L47 73 M32 73 L27 73 Q25 73 25 71 Z"
+        fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="39.5" cy="73" r="6.2" fill="#0B0C0E" stroke="#FFFFFF" stroke-width="3.6"/>
+  <circle cx="80.5" cy="73" r="6.2" fill="#0B0C0E" stroke="#FFFFFF" stroke-width="3.6"/>
+  <!-- window line = live trace in ambient blue, with a soft glow -->
+  <polyline points="44,59 52,59 55,54 59,63.5 63,55 66,59 76,59" fill="none" stroke="#00A3E0" stroke-opacity="0.35"
+            stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="44,59 52,59 55,54 59,63.5 63,55 66,59 76,59" fill="none" stroke="url(#trace)"
+            stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="96" cy="42" r="3.2" fill="#00A3E0"/>
 </svg>

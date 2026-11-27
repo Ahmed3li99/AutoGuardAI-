@@ -4,7 +4,7 @@ from __future__ import annotations
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QGridLayout, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget)
 
-from ai.explain import Finding, coverage, display_name, mmss, trip_summary, verdict
+from ai.explain import Finding, coverage, diagnostic_summary, display_name, mmss, trip_summary, verdict
 from app import icons, theme
 from app.i18n import lang, pick, tr
 from app.state import AppState
@@ -86,6 +86,7 @@ class ResultsPage(QWidget):
         self.scroll.setWidgetResizable(True)
         outer.addWidget(self.scroll)
         self._show_low = False
+        self._show_methods = False
         state.analysis_changed.connect(self.rebuild)
         state.session_changed.connect(self.rebuild)
         state.busy_changed.connect(self._busy)
@@ -114,8 +115,10 @@ class ResultsPage(QWidget):
             if not self._busy_msg:
                 c = Card()
                 c.lay.addWidget(wrap(tr("no_trip"), 15, True))
+                c.lay.addWidget(muted(pick("افتح رحلة من الرئيسية لعرض النتائج.",
+                                           "Open a trip from Home to see its results.")))
                 c.lay.addWidget(button(tr("nav_home"), "primary", lambda: self.window().navigate("home")),
-                                0, Qt.AlignLeft)
+                                0, Qt.AlignLeft if lang() == "en" else Qt.AlignRight)
                 lay.addWidget(c)
             lay.addStretch()
             self.scroll.setWidget(body)
@@ -140,16 +143,24 @@ class ResultsPage(QWidget):
             btns.addWidget(button(tr("analyse"), "primary", self.state.run_analysis_async))
         else:
             btns.addWidget(button(tr("reanalyse"), "", self.state.run_analysis_async))
-        if self.open_lab is not None:
-            lab_b = button(pick("معمل السيناريوهات", "Scenario lab"), "", self.open_lab)
-            lab_b.setIcon(icons.icon("flask", theme.TEXT, size=16))
-            btns.addWidget(lab_b)
-        btns.addWidget(button(tr("tech_details"), "link", self.open_tech))
-        if self.open_advanced is not None:
-            btns.addWidget(button(pick("التحليل المتقدم", "Advanced analysis"), "", self.open_advanced))
         row.addLayout(btns)
         banner.lay.addLayout(row)
+        tools = QHBoxLayout()
+        tools.addWidget(button(tr("tech_details"), "link", self.open_tech))
+        if self.open_lab is not None:
+            tools.addWidget(button(pick("معمل السيناريوهات", "Scenario lab"), "link", self.open_lab))
+        if self.open_advanced is not None:
+            tools.addWidget(button(pick("التحليل المتقدم", "Advanced analysis"), "link", self.open_advanced))
+        tools.addStretch()
+        banner.lay.addLayout(tools)
         lay.addWidget(banner)
+
+        evidence = Card()
+        evidence.lay.addLayout(titled("shield", pick("أدلة فحص الأكواد", "Diagnostic code evidence")))
+        evidence_text = wrap(diagnostic_summary(s, lang()), 10.5)
+        evidence_text.setTextFormat(Qt.PlainText)
+        evidence.lay.addWidget(evidence_text)
+        lay.addWidget(evidence)
 
         # ---- how reliable is this result ---------------------------------
         cov = Card()
@@ -177,11 +188,11 @@ class ResultsPage(QWidget):
         summ = Card()
         summ.lay.addLayout(titled("gauge", tr("trip_summary")))
         g = QGridLayout()
-        for i, (ar, en, val) in enumerate(trip_summary(s)):
+        for i, (ar, en, val) in enumerate(trip_summary(s, lang())):
             box = QVBoxLayout()
             box.addWidget(muted(pick(ar, en)))
             box.addWidget(wrap(val, 15, True))
-            g.addLayout(box, 0, i)
+            g.addLayout(box, i // 4, i % 4)
         summ.lay.addLayout(g)
         lay.addWidget(summ)
 
@@ -199,8 +210,7 @@ class ResultsPage(QWidget):
             for f in main:
                 lay.addWidget(FindingCard(f, self._show))
             if data:
-                lay.addLayout(titled("plug", pick("موثوقية القراءات — العربية تعبانة، ولا الحساس بيكدب؟",
-                                                  "Reading reliability — is it the car, or the sensor?")))
+                lay.addLayout(titled("plug", pick("ملاحظات على القراءات", "Reading quality")))
                 lay.addWidget(muted(pick(
                     "هنا الأوقات اللي الحساسات قالت فيها حاجات متناقضة أو مستحيلة فيزيائياً. البرنامج بيراجع الداتا "
                     "نفسها قبل ما يحكم على العربية.",
@@ -218,14 +228,22 @@ class ResultsPage(QWidget):
 
         # ---- how it works + disclaimer --------------------------------------
         how = Card()
-        how.lay.addLayout(titled("cpu", tr("how_it_works")))
-        for k in ("how_rules", "how_consistency", "how_eva", "how_if", "how_moment"):
-            how.lay.addWidget(wrap("• " + tr(k), 10.5))
-        how.lay.addWidget(hline())
+        how.lay.addWidget(button(("▾ " if self._show_methods else "▸ ") + tr("how_it_works"),
+                                 "link", self._toggle_methods),
+                          0, Qt.AlignLeft if lang() == "en" else Qt.AlignRight)
+        if self._show_methods:
+            for k in ("how_rules", "how_consistency"):
+                how.lay.addWidget(wrap("• " + tr(k), 10.5))
+            how.lay.addWidget(wrap(tr("how_models_research"), 10.5, False, theme.MUTED))
+            how.lay.addWidget(hline())
         how.lay.addWidget(wrap(tr("disclaimer"), 9.5, False, theme.MUTED))
         lay.addWidget(how)
         lay.addStretch()
         self.scroll.setWidget(body)
+
+    def _toggle_methods(self) -> None:
+        self._show_methods = not self._show_methods
+        self.rebuild()
 
     def _toggle_low(self) -> None:
         self._show_low = not self._show_low

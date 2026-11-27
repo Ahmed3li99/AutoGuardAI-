@@ -54,9 +54,6 @@ class MainWindow(QMainWindow):
         brand = QLabel("AUTOGUARD")
         brand.setObjectName("brand")
         hl.addWidget(brand)
-        ai = QLabel("• REC · AI")
-        ai.setObjectName("brandAi")
-        hl.addWidget(ai, 0, Qt.AlignVCenter)
         hl.addSpacing(28)
         self.nav_group = QButtonGroup(self)
         self.nav_buttons = {}
@@ -72,9 +69,6 @@ class MainWindow(QMainWindow):
         hl.addStretch()
         self.mode_pill = Pill("")
         hl.addWidget(self.mode_pill, 0, Qt.AlignVCenter)
-        offline = Pill(tr("offline"), "#8FD9B1", "#16261E")
-        offline.setToolTip(pick("كل التحليل بيحصل على جهازك، من غير نت", "All analysis runs on this PC, no internet"))
-        hl.addWidget(offline, 0, Qt.AlignVCenter)
         lang_b = button(tr("lang_toggle"), "onNavy", self.toggle_lang)
         lang_b.setIcon(icons.icon("globe", theme.ON_NAVY, size=16))
         hl.addWidget(lang_b)
@@ -174,8 +168,9 @@ class MainWindow(QMainWindow):
         if not hasattr(self, "mode_pill"):
             return
         if s is None:
-            self.mode_pill.set(tr("no_trip"), theme.ON_NAVY_MUTED, theme.NAVY_2)
+            self.mode_pill.hide()
             return
+        self.mode_pill.show()
         o = s.meta.origin.value
         # tinted pills that read on the navy header
         fg, bg = {"recorded": ("#FFB58A", "#2A1C14"), "synthetic": ("#C9B8FF", "#231C3A"),

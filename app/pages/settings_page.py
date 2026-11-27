@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from dataclasses import fields
 
-from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFormLayout, QGroupBox, QHBoxLayout,
+from PySide6.QtWidgets import (QDoubleSpinBox, QFormLayout, QGroupBox, QHBoxLayout,
                                QLabel, QLineEdit, QScrollArea, QSpinBox, QVBoxLayout, QWidget)
 
 from ai.rules_baseline import RuleConfig
@@ -80,23 +80,6 @@ class SettingsPage(QWidget):
         rf.addRow(rb)
         lay.addWidget(rbox)
 
-        # ---- models ----------------------------------------------------
-        mbox = QGroupBox(pick("الموديلات", "Models"))
-        mf = QFormLayout(mbox)
-        self.m_enable = QCheckBox(pick("استخدم موديل MOMENT (أبطأ شوية، بيشتغل من غير نت)",
-                                       "Use the MOMENT model (a bit slower, works offline)"))
-        self.m_enable.setChecked(bool(state.repo.get_setting("moment_enabled", True)))
-        self.m_device = QComboBox()
-        self.m_device.addItem(pick("تلقائي (كارت الشاشة لو موجود)", "auto (GPU if available)"), "auto")
-        self.m_device.addItem(pick("المعالج (CPU)", "CPU"), "cpu")
-        self.m_device.addItem(pick("كارت الشاشة (CUDA)", "GPU (CUDA)"), "cuda")
-        self.m_device.setCurrentIndex(max(0, self.m_device.findData(state.repo.get_setting("moment_device", "auto"))))
-        self.m_status = muted("")
-        mf.addRow(self.m_enable)
-        mf.addRow(pick("التشغيل على", "Run on"), self.m_device)
-        mf.addRow(button(pick("طبّق", "Apply"), "primary", self.save_models))
-        mf.addRow(self.m_status)
-        lay.addWidget(mbox)
 
         # ---- hardware --------------------------------------------------
         hbox = QGroupBox(pick("محوّل OBD-II", "OBD-II adapter"))
@@ -155,12 +138,6 @@ class SettingsPage(QWidget):
         for k, w in self.rule_w.items():
             w.setValue(getattr(d, k))
         self.save_rules()
-
-    def save_models(self) -> None:
-        self.state.repo.set_setting("moment_enabled", self.m_enable.isChecked())
-        self.state.repo.set_setting("moment_device", self.m_device.currentData())
-        self.state.reload_registry()
-        self.m_status.setText(pick("اتحفظ. هيتطبق في التحليل الجاي.", "Saved. Applies to the next analysis."))
 
     def scan_ports(self) -> None:
         try:

@@ -16,8 +16,7 @@ from core.analytics.injection import InjectedEvent
 from core.schema import TIME_COL
 
 DET_NAMES = {"rules": ("قواعد الحدود", "Limit rules"), "consistency": ("اتساق الحساسات", "Sensor consistency"),
-             "expected_vs_actual": ("المتوقع مقابل الفعلي", "Expected vs actual"),
-             "isolation_forest": ("Isolation Forest", "Isolation Forest"), "moment": ("MOMENT", "MOMENT")}
+             "expected_vs_actual": ("المتوقع مقابل الفعلي", "Expected vs actual")}
 DEFAULT_MAG = {"voltage_decline": 11.6, "step_jump": 15.0}
 
 

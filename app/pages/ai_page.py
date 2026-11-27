@@ -8,7 +8,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QGroupBox, QHBoxLayout, QLabel, QPushButton, QSplitter, QTextEdit,
                                QVBoxLayout, QWidget)
 
-from ai.classifier_optional import UNAVAILABLE_MESSAGE
+from ai.approvals import decision_alerts, in_decision
 from app import theme
 from app.state import AppState
 from app.widgets.common import fill_table, h1, muted, readonly_table
@@ -31,9 +31,8 @@ class AIPage(QWidget):
         top.addWidget(self.b_run)
         lay.addLayout(top)
         lay.addWidget(muted(
-            "Detectors: heuristic rules, an Isolation Forest baseline and the pretrained MOMENT-1-small model "
-            "(zero-shot reconstruction error). Anomaly scores mark statistically unusual patterns relative to "
-            "calibration trips — they are not diagnoses. " + UNAVAILABLE_MESSAGE + "."))
+            "The table lists the detectors used for this session. Anomaly scores describe unusual readings; "
+            "a mechanical diagnosis needs independent evidence."))
         self.status_tbl = readonly_table()
         self.status_tbl.setMaximumHeight(150)
         lay.addWidget(self.status_tbl)
@@ -85,12 +84,11 @@ class AIPage(QWidget):
         rows = []
         for det, st in res.detector_status.items():
             rows.append({"detector": det, "status": st.get("status"), "kind": st.get("kind", ""),
+                         "in verdict": "yes" if in_decision(det, st) else f"no ({st.get('approval') or 'research'})",
                          "version": st.get("version", ""), "device": st.get("device", ""),
                          "calibration": st.get("calibration", ""),
                          "run time [s]": round(res.timing_s[det], 3) if det in res.timing_s else None,
                          "reason / note": st.get("reason") or st.get("note") or st.get("warning") or ""})
-        rows.append({"detector": "fault_classifier", "status": "unavailable", "kind": "fault_classifier",
-                     "reason / note": UNAVAILABLE_MESSAGE})
         fill_table(self.status_tbl, pd.DataFrame(rows))
 
         first = None
@@ -112,8 +110,10 @@ class AIPage(QWidget):
             self.score_plot.addLabel("No ML scores (models unavailable — see status table). Rules still ran.")
 
         self._alerts = res.alerts
+        kept = {id(a) for a in decision_alerts(res)}
         fill_table(self.alert_tbl, pd.DataFrame([{
             "start [s]": a.t_start_s, "end [s]": a.t_end_s, "severity": a.severity, "detector": a.detector,
+            "in verdict": "yes" if id(a) in kept else "no (research)",
             "signals": ", ".join(a.signals), "peak": a.peak_score, "threshold": a.threshold,
             "origin": a.origin} for a in res.alerts]), float_fmt="{:.4g}")
         for i, a in enumerate(res.alerts):

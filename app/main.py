@@ -68,7 +68,7 @@ def selftest(out_dir: str) -> int:
         from core.analytics.injection import InjectedEvent
         from core.preprocessing.resample import resample_1hz
         from core.schema import DataOrigin, NormalizedSession, SessionMetadata, TimeBasis
-        lab_reg = ModelRegistry(enable_moment=False)
+        lab_reg = ModelRegistry()
         lab = run_scenario(s, [InjectedEvent("voltage_decline", "battery_voltage", 1000, 1600, "selftest", 11.6)], lab_reg)
         wf = what_if_normal(demo, "battery_voltage", 1150, 1350, lab_reg)
         frames = [resample_1hz(x.data, x.signals)[0] for x in (s, RecordedFileSource(SAMPLE_DIR / "toyota_carobd_ufpe7.csv").read_session())]
@@ -81,7 +81,7 @@ def selftest(out_dir: str) -> int:
         dt_df.loc[600:640, "rpm"] = 0.0
         dt_sess = NormalizedSession(dt_df, SessionMetadata(source_name="rpm_speed_only", origin=DataOrigin.RECORDED,
                                                            time_basis=TimeBasis.RELATIVE_RECORDED))
-        dt_r = run_analysis(dt_sess, ModelRegistry(enable_moment=False, powertrain="hybrid"))
+        dt_r = run_analysis(dt_sess, ModelRegistry(powertrain="hybrid"))
         res.update(drivetrain_variant=dt_r.detector_status["expected_vs_actual"].get("variant"),
                    hybrid_rpm0_alerts=sum(a.detector == "consistency:moving_rpm0" for a in dt_r.alerts))
         assert res["drivetrain_variant"] == "drivetrain" and res["hybrid_rpm0_alerts"] == 0

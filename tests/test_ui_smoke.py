@@ -30,7 +30,7 @@ def _load_demo(app, st):
     s = src.read_session()
     sid = st.repo.save_session(s, src.quality.to_dict())
     st.set_session(s, src.quality.to_dict(), sid)
-    st.registry = ModelRegistry(enable_moment=False)
+    st.registry = ModelRegistry()
     st._analysis_done((st._generation, sid, run_analysis(s, st.registry)))
     app.processEvents()
 

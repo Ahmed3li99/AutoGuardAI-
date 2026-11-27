@@ -52,7 +52,7 @@ def test_slow_analysis_is_saved_to_its_own_trip_not_the_one_opened_meanwhile(tmp
     state_mod.run_analysis = slow
     try:
         from ai.model_registry import ModelRegistry
-        st.registry = ModelRegistry(iforest_dir=tmp_path / "x", moment_dir=tmp_path / "x", nbm_dir=tmp_path / "x")
+        st.registry = ModelRegistry(nbm_dir=tmp_path / "x")
         st.run_analysis_async()
         st.set_session(b, None, sid_b)         # user opens trip B before A's analysis finishes
         release.set()
@@ -68,9 +68,11 @@ def test_slow_analysis_is_saved_to_its_own_trip_not_the_one_opened_meanwhile(tmp
 
 
 # ---- 2. "no issues" while models were not running ----------------------------------------
-def test_verdict_is_partial_when_models_did_not_run():
+def test_verdict_is_partial_when_a_verdict_check_did_not_run():
+    # Since the approval gate, unapproved models are not verdict checks; a missing consistency check is.
     s = _session()
-    status = {"rules": {"status": "ok"}, "expected_vs_actual": {"status": "unavailable"},
+    status = {"rules": {"status": "ok"}, "consistency": {"status": "unavailable"},
+              "expected_vs_actual": {"status": "unavailable", "approval": "research"},
               "isolation_forest": {"status": "unavailable"}, "moment": {"status": "unavailable"}}
     r = AnalysisResult([], {}, status, {}, {})
     v = verdict(findings(r, s), r, s)
@@ -79,7 +81,16 @@ def test_verdict_is_partial_when_models_did_not_run():
     assert "Partial" in v["en_sub"] and "fixed-limit rule" in v["en_sub"]
     assert overall_status(r, s) == "Normal (partial check)"
     full = AnalysisResult([], {}, ALL_OK, {}, {})
-    assert verdict([], full, s)["en"] == "No issues found on this trip"
+    assert verdict([], full, s)["en"] == "No alerts in the checked sensors"
+
+
+def test_identical_sensor_results_preserve_distinct_scan_outcomes():
+    s = _session()
+    result = AnalysisResult([], {}, ALL_OK, {}, {})
+    for status, codes, level in (("ok", ["U0100", "P1751"], "attention"),
+                                 ("ok", [], "ok"), ("failed", [], "none")):
+        s.meta.diagnostic_scan = {"status": status, "codes": codes, "mil": None}
+        assert verdict([], result, s)["level"] == level
 
 
 # ---- 3. short trip hides a rule warning ------------------------------------------------------
@@ -149,10 +160,11 @@ def test_alert_helper_kept_for_other_tests():
 def test_coverage_reports_checks_sensors_and_calibration():
     from ai.explain import coverage
     s = _session(600, coolant_temp_c=88.0)                        # rpm + coolant only
-    status = {"rules": {"status": "ok"}, "expected_vs_actual": {"status": "ok", "calibration": "uncalibrated_for_this_data"},
-              "isolation_forest": {"status": "unavailable"}}
+    status = {"rules": {"status": "ok"}, "consistency": {"status": "unavailable"},
+              "expected_vs_actual": {"status": "ok", "calibration": "uncalibrated_for_this_data", "approval": "approved"},
+              "isolation_forest": {"status": "ok", "approval": "research"}}
     rows = {r["en"]: r for r in coverage(AnalysisResult([], {}, status, {}, {}), s, None)}
     assert rows["Checks that ran"]["value_en"].startswith("2 of 3") and rows["Checks that ran"]["ok"] is False
     assert rows["Sensors available"]["value_en"].startswith("2 of 8") and not rows["Sensors available"]["ok"]
     assert rows["Model fit for this car"]["ok"] is False and "different car" in rows["Model fit for this car"]["value_en"]
-    assert rows["Trip long enough for the models?"]["ok"] is True
+    assert rows["Trip long enough for a full check?"]["ok"] is True

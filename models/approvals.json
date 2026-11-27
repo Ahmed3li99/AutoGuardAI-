@@ -1,0 +1,34 @@
+{
+  "ledger_version": 1,
+  "protocol": "docs/foundation/04-ACCEPTANCE-AR.md (v1, 2026-11-26) and rules R12, R27, R28 in docs/foundation/02-RULES-AR.md (v2.1)",
+  "rule": "A model shapes the user's verdict only with status 'approved' and its exact version listed in 'versions'. Any other state, including a missing or unreadable ledger, is research.",
+  "models": {
+    "expected_vs_actual": {
+      "status": "research",
+      "decided": "2026-11-27",
+      "reason": "No independent final test with a frozen protocol exceeds 0.90. The reported results use injected faults on one Toyota and unlabeled cross-car runs (docs/EVALUATION.md), which are not real-fault evidence. Covers the base, drivetrain and personal variants.",
+      "versions_reviewed": [
+        "expected-vs-actual-carobd-v1-2026-10-22",
+        "expected-vs-actual-drivetrain-multicar-v2-2026-11-02",
+        "expected-vs-actual-drivetrain-carobd-v1-2026-10-23"
+      ]
+    },
+    "isolation_forest": {
+      "status": "disabled",
+      "decided": "2026-11-27",
+      "reason": "Removed from loading and packaging (docs/decisions/0001-remove-iforest-moment-AR.md). No independent final test above 0.90; weaker than the rules in the injected-fault comparison (docs/EVALUATION.md).",
+      "versions_reviewed": [
+        "iforest-carobd-v1-2026-10-22"
+      ]
+    },
+    "moment": {
+      "status": "disabled",
+      "decided": "2026-11-27",
+      "reason": "Removed from loading and packaging (docs/decisions/0001-remove-iforest-moment-AR.md). Zero-shot reconstruction is no better than the mean and the adapted copy reduced detection (docs/MODEL_CARD.md). No independent final test above 0.90.",
+      "versions_reviewed": [
+        "moment-1-small@411e288267+zero-shot+thr-carobd-v1-2026-10-22",
+        "moment-1-small@411e288267+carobd-adapted+thr-carobd-v1-2026-10-22"
+      ]
+    }
+  }
+}
