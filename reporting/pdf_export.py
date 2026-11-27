@@ -26,9 +26,9 @@ from reportlab.pdfbase.ttfonts import TTFont  # noqa: E402
 from reportlab.platypus import (Image, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate,  # noqa: E402
                                 Spacer, Table, TableStyle)
 
-from ai.classifier_optional import UNAVAILABLE_MESSAGE  # noqa: E402
+from ai.approvals import in_decision  # noqa: E402
 from ai.events import AnalysisResult  # noqa: E402
-from ai.explain import coverage, display_name, findings, mmss, trip_summary, verdict  # noqa: E402
+from ai.explain import coverage, diagnostic_summary, display_name, findings, mmss, trip_summary, verdict  # noqa: E402
 from core.paths import resource_root  # noqa: E402
 from core.schema import CANONICAL_FIELDS, TIME_COL, DataOrigin, NormalizedSession  # noqa: E402
 
@@ -40,8 +40,9 @@ LIMITATIONS = [
      "AutoGuard AI is an educational prototype. It does not diagnose mechanical faults and is not a safety system."),
     ("حدود القواعد قيم تقريبية لعربية ملاكي عادية، مش مواصفات المصنع.",
      "Rule thresholds are configurable heuristics for a generic passenger car, not manufacturer specifications."),
-    ("الموديلات اتعلمت واتظبطت على رحلات عربية واحدة (تويوتا إتيوس 2014). على عربيات تانية دقتها أقل.",
-     "Models were trained and calibrated on trips of ONE car (Toyota Etios 2014). On other cars they are less reliable."),
+    ("لا يوجد موديل تعلّم آلي معتمد حتى الآن؛ الحكم في هذا التقرير من قواعد الحدود واتساق الحساسات وفحص الأكواد فقط.",
+     "No machine-learning model is approved yet; this report's verdict uses limit rules, sensor consistency and the "
+     "code scan only."),
     ("مكانش متاح داتا فيها أعطال حقيقية مؤكدة، فدقة اكتشاف الأعطال الحقيقية مش معروفة.",
      "No data with confirmed real faults was available, so detection performance on real faults is unknown."),
     ("الاتصال المباشر بالعربية اتجرب على محوّل وهمي بس.", "The live OBD-II connection was tested with a simulated adapter only."),
@@ -55,7 +56,7 @@ T = {  # report labels
     "generated": ("اتعمل في {d} بواسطة AutoGuard AI {v} (بدون إنترنت)", "Generated {d} by AutoGuard AI {v} (offline)"),
     "summary": ("ملخص الرحلة", "Trip summary"),
     "findings": ("اللي لقيناه", "What we found"),
-    "none": ("مفيش ملاحظات — كل القراءات طبيعية.", "No findings — all readings look normal."),
+    "none": ("لا توجد تنبيهات إضافية من الحساسات المفحوصة.", "No additional alerts from the checked sensors."),
     "low": ("كمان فيه {n} ملاحظات ضعيفة (لقاها موديل إحصائي واحد بس) ومش معروضة هنا.",
             "{n} weak observations (one statistical model only) are not listed."),
     "what": ("إيه اللي حصل", "What happened"), "normal": ("الطبيعي", "What is normal"),
@@ -251,13 +252,17 @@ def build_pdf_report(path: str | Path, session: NormalizedSession, quality: dict
                               ("LEFTPADDING", (0, 0), (-1, -1), 10), ("RIGHTPADDING", (0, 0), (-1, -1), 10),
                               ("TOPPADDING", (0, 0), (-1, -1), 8), ("BOTTOMPADDING", (0, 0), (-1, -1), 8)]))
     story += [vbox, Spacer(1, 6)]
+    story.append(tx.para(tx.pick("أدلة فحص الأكواد", "Diagnostic code evidence"), 11, True, space=3))
+    for line in diagnostic_summary(session, tx.lang).splitlines():   # para() collapses newlines
+        story.append(tx.para(line, 9.5))
+    story.append(Spacer(1, 6))
     story.append(tx.para(tx.pick("النتيجة دي موثوقة لأي درجة؟", "How reliable is this result?"), 11, True, space=3))
     story.append(_kv_table([(("√ " if c["ok"] else "! ") + tx.pick(c["ar"], c["en"]),   # √ exists in the Windows PDF fonts, ✓ does not
                              tx.pick(c["value_ar"], c["value_en"])) for c in coverage(result, session, quality)], tx))
     story.append(Spacer(1, 10))
 
     story.append(tx.para(tx.t("summary"), 12.5, True, space=4))
-    story.append(_kv_table([(tx.pick(ar, en), val) for ar, en, val in trip_summary(session)], tx))
+    story.append(_kv_table([(tx.pick(ar, en), val) for ar, en, val in trip_summary(session, lang)], tx))
     story.append(Spacer(1, 10))
 
     story.append(tx.para(tx.t("findings"), 12.5, True, space=4))
@@ -311,6 +316,8 @@ def build_pdf_report(path: str | Path, session: NormalizedSession, quality: dict
         for det, st in result.detector_status.items():
             thr = result.scores[det].threshold if det in result.scores else None
             txt = f"{st.get('status')} · {st.get('version', '') or ''}"
+            if not in_decision(det, st):
+                txt += " · " + tx.pick("تجريبي، خارج الحكم", "experimental, not in the verdict")
             if st.get("device"):
                 txt += f" · {st['device']}"
             if thr:
@@ -320,8 +327,8 @@ def build_pdf_report(path: str | Path, session: NormalizedSession, quality: dict
             if det in result.timing_s:
                 txt += f" · {result.timing_s[det]:.2f} s"
             trows.append((det, txt))
-        trows.append(("fault_classifier", UNAVAILABLE_MESSAGE))
-        story.append(_kv_table(trows, tx, (3.6 * cm, PAGE_W - 3.6 * cm)))
+        if trows:
+            story.append(_kv_table(trows, tx, (3.6 * cm, PAGE_W - 3.6 * cm)))
         story.append(Spacer(1, 10))
 
     story.append(tx.para(tx.t("limits"), 12.5, True, space=4))

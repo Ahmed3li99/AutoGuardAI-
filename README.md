@@ -31,15 +31,16 @@ Brand and UI: the logo, colours, icons and components are documented in
 [docs/DESIGN.md](docs/DESIGN.md), with the matching Figma file. The same logo is used for the EXE icon,
 the window and the PDF header.
 
-## How a trip is checked (4 methods)
+## How a trip is checked
 | Method | Role | Trained here? |
 |---|---|---|
 | Limit rules (coolant, charging voltage, RPM, frozen reading) | clear, configurable | no |
 | **Expected vs actual** (primary model) | learns from normal trips what each reading *should* be, then compares | yes, under 1 min |
-| Isolation Forest | finds unusual moments | yes |
-| MOMENT-1-small (pretrained foundation model) | second opinion, strong on voltage | no (threshold only) |
 
-Alerts from all methods are merged into **findings** with a confidence level (`ai/explain.py`).
+Since 2026-11-27 only models approved in `models/approvals.json` can shape the verdict; none is approved yet,
+so the verdict uses the limit rules, sensor consistency and the trouble-code scan, and the expected-vs-actual
+model is shown as experimental in the technical details. Isolation Forest and MOMENT were removed from the app
+(`docs/decisions/0001-remove-iforest-moment-AR.md`); the results below are historical.
 
 ## Key results (executed; see [docs/EVALUATION.md](docs/EVALUATION.md))
 26 held-out trips (8.8 h) of a Toyota Etios, never used for training or threshold setting:
@@ -108,7 +109,7 @@ reconstructs no better than the mean. Adapting it (fine-tuning 12 epochs) cut th
 
 ## Run
 ```powershell
-powershell -ExecutionPolicy Bypass -File setup.ps1     # venv, deps, pinned MOMENT weights, tests (internet once)
+powershell -ExecutionPolicy Bypass -File setup.ps1     # venv, deps, tests (internet once)
 .venv\Scripts\python run.py                            # or dist\AutoGuardAI\AutoGuardAI.exe
 ```
 Tests: `.venv\Scripts\python -m pytest -q` ([log](docs/test_log.txt)). Build:
@@ -125,11 +126,12 @@ license stated, not bundled): **cross-car validation only**. DieselOBD and Scani
 ## Layout
 ```
 app/        PySide6 UI: pages (home, trip, results, report, live, settings, tech details), i18n, theme, icons, assets (logo)
-ai/         rules, expected-vs-actual, Isolation Forest, MOMENT, thresholds, pipeline, explain
+ai/         rules, expected-vs-actual, approval gate, thresholds, pipeline, explain
+research/   Isolation Forest and MOMENT, removed from the app (docs/decisions/0001-remove-iforest-moment-AR.md)
 core/       schema, mapping, sources (files, synthetic demo, OBD, simulated adapter), validation, replay
 database/   SQLite migrations + repositories        reporting/  PDF (AR/EN) + CSV
 experiments/ audit, training, calibration, adaptation, evaluation, sanity check
-models/     iforest/, normal_behavior/, moment-1-small/ (pinned weights provisioned by setup)
+models/     normal_behavior*/ (used), approvals.json (approval ledger); iforest/ and moment-1-small*/ are research only
 ```
 
 ## Known limitations

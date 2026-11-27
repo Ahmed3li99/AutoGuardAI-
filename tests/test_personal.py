@@ -18,7 +18,7 @@ def _add(repo, path_or_source, vid):
     src = path_or_source if hasattr(path_or_source, "read_session") else RecordedFileSource(path_or_source)
     s = src.read_session()
     sid = repo.save_session(s, src.quality.to_dict() if src.quality else None, vid)
-    repo.save_analysis(sid, run_analysis(s, ModelRegistry(enable_moment=False)))
+    repo.save_analysis(sid, run_analysis(s, ModelRegistry()))
     return sid, s
 
 
@@ -61,11 +61,11 @@ def test_learn_your_car_end_to_end(tmp_path):
 
     # a new trip of the same car is analysed with the PERSONAL model
     sid, s = _add(repo, TRIPS / "live19.csv", vid)
-    res = run_analysis(s, ModelRegistry(enable_moment=False, vehicle_id=vid))
+    res = run_analysis(s, ModelRegistry(vehicle_id=vid))
     st = res.detector_status["expected_vs_actual"]
     assert st["scope"] == "vehicle" and st["calibration"] == "calibrated_personal"
     # ... and a trip of ANOTHER car still uses the base model
-    other = run_analysis(s, ModelRegistry(enable_moment=False, vehicle_id=None))
+    other = run_analysis(s, ModelRegistry(vehicle_id=None))
     assert other.detector_status["expected_vs_actual"]["scope"] == "base"
 
 

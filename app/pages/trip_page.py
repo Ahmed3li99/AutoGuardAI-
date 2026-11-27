@@ -4,14 +4,14 @@ from __future__ import annotations
 import numpy as np
 import pyqtgraph as pg
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QCheckBox, QComboBox, QGridLayout, QHBoxLayout, QLabel, QSlider, QVBoxLayout,
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QGridLayout, QHBoxLayout, QLabel, QSlider, QStackedLayout, QVBoxLayout,
                                QWidget)
 
 from ai.explain import display_name, mmss
 from app import icons, theme
 from app.i18n import lang, pick, tr
 from app.state import AppState
-from app.widgets.common import Card, Pill, ValueCard, button, muted, signal_label
+from app.widgets.common import Card, Pill, ValueCard, button, h1, muted, signal_label
 from core.playback.replay import ALLOWED_SPEEDS
 from core.schema import CANONICAL_FIELDS, PRIMARY_SIGNALS, TIME_COL, TimeBasis
 
@@ -24,7 +24,22 @@ class TripPage(QWidget):
     def __init__(self, state: AppState):
         super().__init__()
         self.state = state
-        lay = QVBoxLayout(self)
+        self.views = QStackedLayout(self)
+        empty = QWidget()
+        message = QVBoxLayout(empty)
+        message.setContentsMargins(36, 28, 36, 28)
+        message.addWidget(h1(pick("عرض القراءات", "Telemetry replay")))
+        message.addWidget(muted(pick("افتح جلسة من الرئيسية لعرض القراءات على خط الزمن.",
+                                     "Open a session from Home to replay its readings.")))
+        actions = QHBoxLayout()
+        actions.addWidget(button(tr("nav_home"), "primary", lambda: self.window().navigate("home")))
+        actions.addStretch()
+        message.addLayout(actions)
+        message.addStretch()
+        self.views.addWidget(empty)
+        replay = QWidget()
+        self.views.addWidget(replay)
+        lay = QVBoxLayout(replay)
         lay.setContentsMargins(28, 18, 28, 18)
         lay.setSpacing(12)
 
@@ -101,6 +116,7 @@ class TripPage(QWidget):
     def _on_session(self) -> None:
         s = self.state.session
         self._focus = None
+        self.views.setCurrentIndex(int(s is not None))
         if s is None:
             self.title.setText(tr("no_trip"))
             self.origin.set("", theme.MUTED, "transparent")

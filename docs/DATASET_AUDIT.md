@@ -102,7 +102,7 @@ columns (`P0000 P0562 P0113 …`) and `Mode` (values 0/1/2, meaning undocumented
 came from, not a fault. With 5 faulty vehicles that each carry a unique DTC set, a leave-one-vehicle
 -out evaluation of named faults is impossible (each class has one vehicle). **Decision: RESTRICTED
 USE.** Used for import/unit-handling tests and as a bundled Excel sample. The fault classifier stays
-disabled (`ai/classifier_optional.py`).
+unavailable. The runtime lists only detectors that participate in the analysis.
 
 ## 4. Scania APS
 

@@ -46,7 +46,7 @@ def test_findings_are_categorised_as_data_and_merged():
     d = d.copy()
     d.loc[1500:1530, "rpm"] = 0.0
     s2 = NormalizedSession(d, s.meta)
-    r = run_analysis(s2, ModelRegistry(enable_moment=False))
+    r = run_analysis(s2, ModelRegistry())
     fs = [f for f in findings(r, s2) if 1490 <= f.t_start_s <= 1540]
     assert len(fs) == 1                                   # RPM-0 and speed mismatch merged (drivetrain)
     f = fs[0]
@@ -60,7 +60,7 @@ def test_doubtful_reading_with_rule_warning_stays_serious():
     d = d.copy()
     d.loc[800:830, "coolant_temp_c"] = 160.0
     s2 = NormalizedSession(d, s.meta)
-    r = run_analysis(s2, ModelRegistry(enable_moment=False))
+    r = run_analysis(s2, ModelRegistry())
     f = next(f for f in findings(r, s2) if f.signal == "coolant_temp_c")
     assert f.severity == "warning" and f.category == "data"
     assert "doubtful" in f.en["title"] and "dashboard gauge" in f.en["meaning"]
@@ -93,7 +93,7 @@ def test_spike_finding_is_explained_as_a_reading_problem():
     t0 = float(data["t_s"].iloc[3000])
     data.loc[(data["t_s"] >= t0) & (data["t_s"] < t0 + 2), "rpm"] = 11596.0   # whole seconds (raw is ~2 Hz)
     sess = NormalizedSession(data, s.meta)
-    res = run_analysis(sess, ModelRegistry(enable_moment=False))
+    res = run_analysis(sess, ModelRegistry())
     f = [x for x in findings(res, sess) if "consistency" in x.detectors and x.signal == "rpm"]
     assert f and f[0].category == "data" and "impossible reading" in f[0].en["title"]
     assert "6,605" in f[0].en["what"]
@@ -106,7 +106,7 @@ def test_baro_jump_below_value_limit_is_explained_as_a_jump():
     m = (data["t_s"] >= t0) & (data["t_s"] < t0 + 2)
     data.loc[m, "baro_pressure_kpa"] = data.loc[m, "baro_pressure_kpa"] + 8.0   # like 83 -> 91 -> 83 in a real log
     sess = NormalizedSession(data, s.meta)
-    res = run_analysis(sess, ModelRegistry(enable_moment=False))
+    res = run_analysis(sess, ModelRegistry())
     f = [x for x in findings(res, sess) if x.signal == "baro_pressure_kpa"]
     assert f and "impossible jump" in f[0].en["title"] and "jumped by 8" in f[0].en["what"]
     assert "3 kPa" in f[0].en["what"]

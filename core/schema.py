@@ -108,6 +108,8 @@ class SessionMetadata:
     notes: list[str] = field(default_factory=list)
     # Only for synthetic demo data: the faults this program injected (ground truth of the demo).
     injected_events: list[dict] = field(default_factory=list)
+    # Optional for historical sessions. A stored snapshot is evidence from its scan time.
+    diagnostic_scan: dict | None = None
 
     def to_dict(self) -> dict[str, Any]:
         d = asdict(self)

@@ -1,21 +1,16 @@
 """Rules, thresholds, Isolation Forest, MOMENT loading/failure, pipeline statuses."""
-import json
-import shutil
 
 import numpy as np
 import pandas as pd
 import pytest
 
-from ai.isolation_forest_baseline import IFModel
 from ai.model_registry import ModelRegistry
-from ai.moment_inference import MODEL_DIR, MomentScorer, MomentUnavailable
 from ai.pipeline import overall_status, run_analysis
 from ai.rules_baseline import RuleConfig, run_rules
 from ai.thresholds import calibrate, scores_to_alerts
 from core.data_sources.files import RecordedFileSource
 from core.data_sources.synthetic_demo import SyntheticDemoDataSource
 from core.paths import MODELS_DIR
-from core.preprocessing.resample import resample_1hz
 
 
 def frame(n=300, **cols):
@@ -62,74 +57,46 @@ def test_threshold_calibration_and_alert_merging():
         calibrate(np.array([1.0, 2.0]), "too small")
 
 
-def test_iforest_artifact_loads_and_scores(toyota_sample):
-    m = IFModel.load(MODELS_DIR / "iforest")
-    assert m.threshold is not None and m.meta["calibrated_on_dataset"] == "toyota_carobd"
-    s = RecordedFileSource(toyota_sample).read_session()
-    df, _ = resample_1hz(s.data, s.signals)
-    sc, contrib = m.score(df)
-    assert sc.shape == (len(df),) and np.isfinite(sc).mean() > 0.9
-    assert list(contrib.columns) == m.signals
-
-
-def test_iforest_refuses_tampered_artifact(tmp_path):
-    shutil.copytree(MODELS_DIR / "iforest", tmp_path / "if")
-    with open(tmp_path / "if" / "iforest.joblib", "ab") as f:
-        f.write(b"tamper")
-    with pytest.raises(ValueError, match="hash"):
-        IFModel.load(tmp_path / "if")
-
-
-def test_moment_missing_weights_is_graceful(tmp_path):
-    with pytest.raises(MomentUnavailable):
-        MomentScorer.load(tmp_path)
-    reg = ModelRegistry(iforest_dir=tmp_path / "nope", moment_dir=tmp_path)
+def test_analysis_runs_without_the_removed_models():
+    # Isolation Forest and MOMENT left the product on 2026-11-27 (docs/decisions/0001-remove-iforest-moment-AR.md).
+    reg = ModelRegistry()
     s = SyntheticDemoDataSource().read_session()    # full length: includes injected events
     r = run_analysis(s, reg)
-    assert r.detector_status["moment"]["status"] == "unavailable"
-    assert r.detector_status["isolation_forest"]["status"] == "unavailable"
+    assert "isolation_forest" not in r.detector_status and "moment" not in r.detector_status
+    assert not any(a.detector in ("model:isolation_forest", "model:moment") for a in r.alerts)
     assert any(a.detector.startswith("rule:") for a in r.alerts)     # rules still work
     assert overall_status(r, s) == "Warning"
 
 
-@pytest.mark.skipif(not (MODEL_DIR / "moment_meta.json").exists(), reason="MOMENT weights not provisioned")
-def test_moment_loads_offline_and_scores_cpu():
-    import os
-    assert os.environ.get("HF_HUB_OFFLINE") == "1"
-    m = MomentScorer.load(MODEL_DIR, "cpu")
-    df = SyntheticDemoDataSource("generated_normal_drive", duration_s=700).read_session().data
-    sc, contrib, info = m.score(df)
-    assert sc.shape == (700,) and np.isfinite(sc).all() and info["windows"] == 2
-    short = df.iloc[:100]                                 # shorter than 512 -> padded + masked
-    sc2, _, _ = m.score(short)
-    assert sc2.shape == (100,) and np.isfinite(sc2).all()
-
-
-@pytest.mark.skipif(not (MODEL_DIR / "PROVENANCE.json").exists(), reason="MOMENT weights not provisioned")
-def test_moment_weights_match_pinned_hash():
-    from core.data_sources.files import sha256_file
-    prov = json.loads((MODEL_DIR / "PROVENANCE.json").read_text())
-    assert sha256_file(MODEL_DIR / "model.safetensors") == prov["files"]["model.safetensors"]["sha256"]
-    assert not (MODEL_DIR / "pytorch_model.bin").exists()
+def test_product_does_not_import_the_research_detectors():
+    import subprocess
+    import sys
+    code = ("import sys, ai.pipeline, ai.model_registry, app.state; "
+            "bad = [m for m in sys.modules if m.startswith(('research', 'torch', 'momentfm', 'transformers'))]; "
+            "print(bad); sys.exit(1 if bad else 0)")
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=str(MODELS_DIR.parent))
+    assert out.returncode == 0, out.stdout + out.stderr
 
 
 def test_models_report_missing_signals():
-    reg = ModelRegistry(enable_moment=False)
-    df = pd.DataFrame({"t_s": np.arange(200.0), "rpm": 800.0})
+    reg = ModelRegistry()
+    df = pd.DataFrame({"t_s": np.arange(200.0), "fuel_level_pct": 50.0})   # no signal the model predicts
     from core.schema import DataOrigin, NormalizedSession, SessionMetadata, TimeBasis
     s = NormalizedSession(df, SessionMetadata("x", DataOrigin.RECORDED, TimeBasis.RELATIVE_RECORDED))
     r = run_analysis(s, reg)
-    assert r.detector_status["isolation_forest"]["status"] == "unavailable"
-    assert "Required signals missing" in r.detector_status["isolation_forest"]["reason"]
+    assert r.detector_status["expected_vs_actual"]["status"] == "unavailable"
+    assert "Required signals missing" in r.detector_status["expected_vs_actual"]["reason"]
 
 
 def test_ml_only_alerts_never_raise_warning_status(toyota_sample):
     from ai.events import Alert, AnalysisResult
     s = RecordedFileSource(toyota_sample).read_session()
     ml = Alert(10, 20, "warning", "model:moment", "ml_anomaly", ["rpm"], "x")
-    assert overall_status(AnalysisResult([ml], {}, {}, {}, {}), s) == "Attention"
+    approved = {"moment": {"status": "ok", "approval": "approved"}}      # even an approved model ...
+    assert overall_status(AnalysisResult([ml], {}, approved, {}, {}), s) == "Attention"   # ... stays at Attention
     rule = Alert(10, 20, "warning", "rule:coolant_high", "heuristic_rule", ["coolant_temp_c"], "x")
-    assert overall_status(AnalysisResult([ml, rule], {}, {}, {}, {}), s) == "Warning"
+    assert overall_status(AnalysisResult([ml, rule], {}, approved, {}, {}), s) == "Warning"
+    assert overall_status(AnalysisResult([ml], {}, {}, {}, {}), s) == "Normal"   # unapproved: not in the status
 
 
 def test_insufficient_data_status():
@@ -146,7 +113,7 @@ def test_synthetic_demo_is_labelled_and_deterministic():
     pd.testing.assert_frame_equal(a.data, b.data)
     assert a.meta.origin.value == "synthetic"
     assert any("SYNTHETIC" in n for n in a.meta.notes)
-    r = run_analysis(a, ModelRegistry(enable_moment=False))
+    r = run_analysis(a, ModelRegistry())
     assert all(x.origin == "synthetic" for x in r.alerts)
     kinds = {x.detector for x in r.alerts}
     assert {"rule:coolant_high", "rule:charging_voltage_low", "rule:rpm_stuck"} <= kinds

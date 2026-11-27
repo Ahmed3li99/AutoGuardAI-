@@ -26,9 +26,9 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 
 from common import PROCESSED, ROOT, load_partition, toyota_split
 
-from ai.isolation_forest_baseline import IFModel
+from research.isolation_forest_baseline import IFModel
 from ai.normal_behavior import NormalBehaviorModel
-from ai.moment_inference import ADAPTED_MODEL_DIR, BASE_MODEL_DIR, MomentScorer
+from research.moment_inference import ADAPTED_MODEL_DIR, BASE_MODEL_DIR, MomentScorer
 from ai.consistency import run_consistency
 from ai.rules_baseline import run_rules
 from ai.thresholds import scores_to_alerts

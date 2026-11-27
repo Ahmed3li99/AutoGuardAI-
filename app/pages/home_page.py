@@ -4,21 +4,18 @@ from __future__ import annotations
 from pathlib import Path
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QComboBox, QFileDialog, QGridLayout, QHBoxLayout, QLabel, QMessageBox,
+from PySide6.QtWidgets import (QComboBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QMessageBox,
                                QScrollArea, QVBoxLayout, QWidget)
 
 from app import icons, theme
 from app.i18n import lang, pick, tr
 from app.state import AppState
-from ai.explain import display_name
-from app.widgets.common import Card, Pill, button, fill_table, h2, readonly_table, wrap
+from ai.explain import display_name, scan_brief
+from app.widgets.common import Card, button, fill_table, h1, h2, hline, readonly_table, wrap
 from core.data_sources.files import RecordedFileSource
 from core.data_sources.synthetic_demo import SyntheticDemoDataSource
-from core.paths import SAMPLE_DIR
+from core.paths import SAMPLE_DIR, resource_root
 
-# icon, colour, tint for each start card
-ICONS = {"file": ("folder", theme.PRIMARY, theme.PRIMARY_SOFT), "sample": ("car", "#0E7C86", "#E3F5F6"),
-         "demo": ("flask", theme.SYNTHETIC, theme.SYNTHETIC_SOFT), "live": ("plug", theme.OK, theme.OK_SOFT)}
 SAMPLE_LABELS = {
     "toyota_carobd_long10.csv": ("رحلة طويلة على الطريق (41 دقيقة)", "Long highway trip (41 min)"),
     "toyota_carobd_ufpe7.csv": ("رحلة داخل الجامعة، سرعة قليلة (19 دقيقة)", "Campus trip, low speed (19 min)"),
@@ -42,32 +39,52 @@ class HomePage(QWidget):
         scroll.setWidget(body)
         outer.addWidget(scroll)
 
-        lay.addWidget(self._hero())
+        title = h1(pick("مساحة الفحص", "Inspection workspace"))
+        lay.addWidget(title)
 
-        # ---- current car / learning status ("learn your car") ---------------------
-        self.car_card = Card()
-        crow = QHBoxLayout()
-        crow.addWidget(icons.tile("gauge", theme.OK, theme.OK_SOFT))
-        crow.addSpacing(6)
-        self.car_lbl = wrap("", 11.5, True)
-        self.car_sub = wrap("", 10, False, theme.MUTED)
+        # The primary route is a live connection. Offline sources stay within reach.
+        connect_panel = QFrame()
+        connect_panel.setObjectName("connectPanel")
+        connect_row = QHBoxLayout(connect_panel)
+        connect_row.setContentsMargins(28, 20, 28, 20)
+        connect_text = QVBoxLayout()
+        connect_text.setSpacing(10)
+        connect_text.addWidget(h2(pick("الاتصال بالعربية", "Connect your vehicle")))
+        connect_text.addWidget(wrap(pick("وصّل محوّل OBD-II بالعربية والكمبيوتر علشان تقرأ الحساسات.",
+                                         "Plug the OBD-II adapter into your vehicle and computer to read its sensors.")))
+        actions = QHBoxLayout()
+        actions.addWidget(button(pick("فتح الاتصال", "Open connection"), "connectAction", open_live))
+        actions.addStretch()
+        connect_text.addLayout(actions)
+        connect_row.addLayout(connect_text, 1)
+        connector = QLabel()
+        connector.setPixmap(icons.pixmap_file(str(resource_root() / "app/assets/obd_port.svg"), 180))
+        connect_row.addWidget(connector)
+        lay.addWidget(connect_panel)
+
+        profile = QHBoxLayout()
+        profile.addWidget(icons.tile("car", theme.TEXT, theme.PRIMARY_SOFT))
         col = QVBoxLayout()
+        self.car_lbl = wrap("", 11, True)
+        self.car_sub = wrap("", 10, color=theme.MUTED)
         col.addWidget(self.car_lbl)
         col.addWidget(self.car_sub)
-        crow.addLayout(col, 1)
+        profile.addLayout(col, 1)
         if open_cars:
-            crow.addWidget(button(pick("عربياتي — اتعلّم عربيتك", "My cars — learn your car"), "primary", open_cars))
-        self.car_card.lay.addLayout(crow)
-        lay.addWidget(self.car_card)
+            profile.addWidget(button(pick("إدارة السيارات", "Manage vehicles"), "", open_cars))
+        lay.addLayout(profile)
+        lay.addWidget(hline())
 
-        grid = QGridLayout()
-        grid.setSpacing(16)
-        # 1. file
-        c1 = self._card("file", tr("card_file_title"), tr("card_file_text"))
-        c1.lay.addWidget(button(tr("card_file_btn"), "primary", self.open_file))
-        c1.lay.addWidget(button(tr("advanced_import"), "link", open_advanced))
-        # 2. sample
-        c2 = self._card("sample", tr("card_sample_title"), tr("card_sample_text"))
+        files_card = Card()
+        files_card.lay.addWidget(h2(pick("مصادر التسجيل", "Recording sources")))
+        files_card.lay.addWidget(wrap(pick("ملف من عربيتك", "Your recording"), bold=True))
+        file_row = QHBoxLayout()
+        file_row.addWidget(button(tr("card_file_btn"), "", self.open_file))
+        file_row.addWidget(button(tr("advanced_import"), "link", open_advanced))
+        file_row.addStretch()
+        files_card.lay.addLayout(file_row)
+        files_card.lay.addWidget(hline())
+        files_card.lay.addWidget(wrap(pick("تسجيل من المكتبة", "Sample recording"), bold=True))
         self.samples = QComboBox()
         order = list(SAMPLE_LABELS)
         files = [p for p in SAMPLE_DIR.glob("*") if p.suffix.lower() in (".csv", ".xlsx", ".json")
@@ -75,89 +92,39 @@ class HomePage(QWidget):
         for p in sorted(files, key=lambda x: order.index(x.name) if x.name in order else len(order)):
             ar, en = SAMPLE_LABELS.get(p.name, (p.name, p.name))
             self.samples.addItem(pick(ar, en), str(p))
-        c2.lay.addWidget(self.samples)
-        c2.lay.addWidget(button(tr("card_sample_btn"), "", self.open_sample))
-        # 3. demo
-        c3 = self._card("demo", tr("card_demo_title"), tr("card_demo_text"))
-        c3.lay.addWidget(Pill(pick("داتا تجريبية — مش عطل حقيقي", "Demo data — not a real fault"),
-                              theme.SYNTHETIC, theme.SYNTHETIC_SOFT), 0, Qt.AlignLeft)
-        c3.lay.addWidget(button(tr("card_demo_btn"), "", self.open_demo))
-        # 4. live
-        c4 = self._card("live", tr("card_live_title"), tr("card_live_text"))
-        c4.lay.addWidget(button(tr("card_live_btn"), "", open_live))
-        for i, c in enumerate((c1, c2, c3, c4)):
-            grid.addWidget(c, i // 2, i % 2)
-        lay.addLayout(grid)
+        files_card.lay.addWidget(self.samples)
+        files_card.lay.addWidget(button(tr("card_sample_btn"), "", self.open_sample))
+        files_card.lay.addWidget(hline())
+        files_card.lay.addWidget(button(pick("تجربة بأعطال مصطنعة", "Run synthetic fault demo"), "link", self.open_demo))
+        files_card.lay.addStretch()
 
         hist = Card()
-        top = QHBoxLayout()
-        top.addWidget(h2(tr("recent")))
-        top.addStretch()
-        top.addWidget(button(tr("open"), "primary", self.open_selected))
-        top.addWidget(button(tr("delete"), "", self.delete_selected))
-        top.addWidget(button(tr("delete_all"), "danger", self.delete_all))
-        hist.lay.addLayout(top)
+        hist.lay.addWidget(h2(pick("سجل الجلسات", "Session history")))
+        self.empty_history = wrap(pick("مفيش جلسات محفوظة لسه. بعد تسجيل العربية أو فتح ملف، الجلسة هتظهر هنا.",
+                                       "No saved sessions yet. Record from your vehicle or open a file to start your history."),
+                                  color=theme.MUTED)
+        hist.lay.addWidget(self.empty_history)
         self.table = readonly_table()
-        self.table.setMinimumHeight(220)
+        self.table.setMinimumHeight(150)
         self.table.doubleClicked.connect(lambda _: self.open_selected())
         hist.lay.addWidget(self.table)
-        lay.addWidget(hist)
+        self.history_actions = QWidget()
+        top = QHBoxLayout(self.history_actions)
+        top.setContentsMargins(0, 0, 0, 0)
+        top.addWidget(button(tr("open"), "", self.open_selected))
+        top.addWidget(button(tr("delete"), "", self.delete_selected))
+        top.addStretch()
+        top.addWidget(button(tr("delete_all"), "danger", self.delete_all))
+        hist.lay.addWidget(self.history_actions)
+        hist.lay.addStretch()
+        workspace = QHBoxLayout()
+        workspace.setSpacing(20)
+        workspace.addWidget(hist, 3)
+        workspace.addWidget(files_card, 2)
+        lay.addLayout(workspace)
         lay.addStretch()
         state.history_changed.connect(self.refresh)
         self.refresh()
-
-    def _card(self, icon: str, title: str, text: str) -> Card:
-        c = Card()
-        head = QHBoxLayout()
-        name, fg, bg = ICONS[icon]
-        head.addWidget(icons.tile(name, fg, bg))
-        head.addSpacing(6)
-        head.addWidget(h2(title), 1)
-        c.lay.addLayout(head)
-        c.lay.addWidget(wrap(text, color=theme.MUTED))
-        c.lay.addStretch()
-        return c
-
-    def _hero(self) -> QWidget:
-        """Black-box brand panel: graphite casing, orange band, REC tag, a quiet signal trace."""
-        hero = QWidget()
-        hero.setObjectName("hero")
-        hero.setAttribute(Qt.WA_StyledBackground, True)
-        hero.setStyleSheet(
-            f"QWidget#hero {{ border-radius: 12px; background: {theme.INK}; border-top: 4px solid {theme.ACCENT}; }}"
-            "QWidget#hero QLabel { background: transparent; }")
-        row = QHBoxLayout(hero)
-        row.setContentsMargins(30, 24, 30, 24)
-        row.setSpacing(22)
-        mark = QLabel()
-        mark.setPixmap(icons.pixmap_file(icons.logo_path(128), 84))
-        row.addWidget(mark)
-        col = QVBoxLayout()
-        col.setSpacing(6)
-        eyebrow = QLabel(pick("الصندوق الأسود لعربيتك — بيسجّل، بيفهم، بيشرح",
-                                             "Your car's black box — records, understands, explains"))
-        eyebrow.setStyleSheet(f"color:{theme.ACCENT}; font-size:10pt; font-weight:600;")   # no letter-spacing: it breaks Arabic joining
-        title = QLabel(tr("start_title"))
-        title.setStyleSheet("color:white; font-size:22pt; font-weight:700;")
-        sub = QLabel(tr("tagline"))
-        sub.setWordWrap(True)
-        sub.setStyleSheet(f"color:{theme.ON_NAVY}; font-size:11pt;")
-        tag_row = QHBoxLayout()
-        tag_row.setSpacing(10)
-        rec = QLabel("• REC")
-        rec.setStyleSheet(f"color:{theme.INK}; background:{theme.ACCENT}; font-family:'{theme.FONT_MONO}'; "
-                          "font-size:8.5pt; border-radius:4px; padding:2px 7px;")
-        tag_row.addWidget(rec)
-        tag_row.addWidget(eyebrow)
-        tag_row.addStretch()
-        col.addLayout(tag_row)
-        for w in (title, sub):
-            col.addWidget(w)
-        row.addLayout(col, 1)
-        trace = QLabel()
-        trace.setPixmap(icons.trace_pixmap(300, 84, "#FFFFFF", 0.20))
-        row.addWidget(trace, 0, Qt.AlignVCenter)
-        return hero
 
     # ---- sources ---------------------------------------------------------
     def open_file(self) -> None:
@@ -186,10 +153,8 @@ class HomePage(QWidget):
         car = next((v for v in repo.list_vehicles() if v["id"] == vid), None)
         if car is None:
             self.car_lbl.setText(pick("مفيش عربية محددة", "No car selected"))
-            self.car_sub.setText(pick("ضيف عربيتك عشان البرنامج يتعلّم الطبيعي بتاعها من رحلاتها — لحد كده بيستخدم "
-                                      "الموديل العام (متعلّم على تويوتا إتيوس).",
-                                      "Add your car so the app can learn what is normal for it from its own trips — "
-                                      "until then it uses the general model (learned on a Toyota Etios)."))
+            self.car_sub.setText(pick("التحليل هيستخدم النموذج العام لحد ما تختار عربية لها تسجيلات مرجعية.",
+                                      "Analysis uses the general model until a vehicle with a learned profile is selected."))
             return
         name = " ".join(str(x) for x in (car["name"], car["make"] or "", car["model"] or "") if x).strip()
         self.car_lbl.setText(pick("عربيتك: ", "Your car: ") + name)
@@ -215,10 +180,14 @@ class HomePage(QWidget):
                pick("الرحلة", "Trip"): df["source_name"].map(lambda n: display_name(n, lang())),
                pick("النوع", "Type"): df["origin"].map(origin),
                pick("المدة", "Duration"): df["duration_s"].map(lambda s: f"{int(s) // 60} min"),
-               pick("التنبيهات", "Alerts"): df["n_alerts"].fillna(0).astype(int).astype(str)}
+               pick("التنبيهات", "Alerts"): df["n_alerts"].fillna(0).astype(int).astype(str),
+               pick("فحص الأكواد", "Code scan"): df["meta_json"].map(lambda m: scan_brief(m, lang()))}
         )[[pick("التاريخ", "Date"), pick("الرحلة", "Trip"), pick("النوع", "Type"), pick("المدة", "Duration"),
-           pick("التنبيهات", "Alerts")]] if len(df) else df.iloc[0:0, 0:0]
+           pick("التنبيهات", "Alerts"), pick("فحص الأكواد", "Code scan")]] if len(df) else df.iloc[0:0, 0:0]
         fill_table(self.table, show)
+        self.empty_history.setVisible(df.empty)
+        self.table.setVisible(not df.empty)
+        self.history_actions.setVisible(not df.empty)
 
     def _selected(self) -> int | None:
         rows = self.table.selectionModel().selectedRows()

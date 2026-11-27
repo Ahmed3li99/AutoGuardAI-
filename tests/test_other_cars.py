@@ -1,5 +1,7 @@
 """Other real cars: Ford / Chrysler import, model choice by available sensors, and how findings of a
 model calibrated on a different car are presented."""
+import json
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -61,12 +63,20 @@ def _rpm_speed_trip(n=900, seed=0):
 
 
 @needs_models
-def test_rpm_speed_only_log_uses_drivetrain_model_and_marks_other_car():
+def test_rpm_speed_only_log_uses_drivetrain_model_and_marks_other_car(tmp_path):
     df = _rpm_speed_trip()
     df.loc[400:460, "rpm"] = 6500                 # far from anything plausible at that speed
     sess = NormalizedSession(df, SessionMetadata(source_name="ved.csv", dataset_id="ved",
                                                  origin=DataOrigin.RECORDED, time_basis=TimeBasis.RELATIVE_RECORDED))
-    res = run_analysis(sess, ModelRegistry(moment_dir=MODELS_DIR / "nonexistent"))
+    registry = ModelRegistry()
+    default = run_analysis(sess, registry)
+    assert all(not d.startswith("model:") for f in findings(default, sess) for d in f.detectors)
+    # The low-confidence path below applies once a version is approved; simulate that approval.
+    ledger = tmp_path / "approvals.json"
+    ledger.write_text(json.dumps({"models": {"expected_vs_actual": {
+        "status": "approved", "versions": [default.detector_status["expected_vs_actual"]["version"]],
+        "reason": "test", "decided": "2026-11-27"}}}), encoding="utf-8")
+    res = run_analysis(sess, registry, ledger_path=ledger)
     st = res.detector_status["expected_vs_actual"]
     assert st["status"] == "ok" and st["variant"] == "drivetrain"
     assert st["calibration"] == "uncalibrated_for_this_data"
@@ -97,7 +107,7 @@ def test_vehicle_powertrain_reaches_the_analysis(tmp_path):
     df.loc[100:160, "rpm"] = 0.0
     sess = NormalizedSession(df, SessionMetadata(source_name="x.csv", dataset_id="ved", origin=DataOrigin.RECORDED,
                                                  time_basis=TimeBasis.RELATIVE_RECORDED))
-    reg = ModelRegistry(moment_dir=MODELS_DIR / "nonexistent", powertrain="hybrid")
+    reg = ModelRegistry(powertrain="hybrid")
     res = run_analysis(sess, reg)
     assert not any(a.detector == "consistency:moving_rpm0" for a in res.alerts)
     assert "Hybrid" in res.detector_status["consistency"]["note"]

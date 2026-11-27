@@ -37,7 +37,7 @@ SCENARIO_KINDS = {
     "dropout": ("الحساس بيقطع (مفيش قراءات)", "Sensor drops out (no readings)", None, False),
     "step_jump": ("الحساس بيقفز بقيمة ثابتة", "Sensor jumps by a fixed offset", None, True),
 }
-DETECTORS = ("rules", "consistency", "expected_vs_actual", "isolation_forest", "moment")
+DETECTORS = ("rules", "consistency", "expected_vs_actual")
 
 
 def _det_of(detector: str) -> str:

@@ -5,15 +5,17 @@ STATUS: NOT TESTED ON A REAL VEHICLE. Only mocked unit tests exist
 (env AUTOGUARD_ENABLE_OBD=1 or Settings > Hardware). Requires the optional
 dependency in requirements-obd-optional.txt.
 
-Safety scope: only Mode 01 "current data" PIDs listed in ``READ_ONLY_PIDS``
-are ever queried. The class has no code path for clearing DTCs (Mode 04),
-actuator tests, ECU programming or raw CAN transmission.
+Safety scope: telemetry polling uses only the Mode 01 PIDs in ``READ_ONLY_PIDS``.
+Explicit reads also use Mode 01 STATUS, Mode 03 GET_DTC, Mode 07 GET_CURRENT_DTC and Mode 09 VIN.
+The class has no code path for clearing DTCs, actuator tests, ECU programming
+or raw CAN transmission.
 """
 from __future__ import annotations
 
 import datetime as dt
 import os
 import time
+from copy import deepcopy
 from types import ModuleType
 from typing import Callable
 
@@ -74,6 +76,7 @@ class OBDDataSource(VehicleDataSource):
         from ai.active_diagnosis import ActiveScheduler
         self.scheduler = ActiveScheduler() if active else None
         self.acquisition_summary: dict = {}
+        self.diagnostic_scan: dict | None = None
 
     # ---- availability -------------------------------------------------
     def availability(self) -> tuple[bool, str]:
@@ -164,18 +167,74 @@ class OBDDataSource(VehicleDataSource):
         return info
 
     def read_dtcs(self) -> list[tuple[str, str]]:
-        """READ the trouble codes the car has stored (Mode 03). Never clears them."""
-        cmd = getattr(self._obd.commands, "GET_DTC", None)
-        if cmd is None or not self.is_connected:
-            return []
+        """Read stored (Mode 03) and pending (Mode 07) DTCs plus the MIL into a session snapshot.
+
+        Never clears codes. Descriptions come from python-obd's generic table; a code it does not
+        define keeps an empty description. A module is named only when one ECU answered.
+        """
+        scanned_at = dt.datetime.fromtimestamp(self._clock(), dt.timezone.utc).isoformat()
+        if not self.is_connected:
+            stored, pending, mil = ("not_run", [], []), ("not_run", [], []), None
+        else:
+            stored, pending = self._query_dtcs("GET_DTC"), self._query_dtcs("GET_CURRENT_DTC")
+            mil = self._read_mil()
+        details = [{**d, "kind": kind} for kind, (_, _, ds) in (("stored", stored), ("pending", pending))
+                   for d in ds]
+        self.diagnostic_scan = {
+            "status": stored[0],
+            "codes": [code for code, _ in stored[1]],
+            "pending": {"status": pending[0], "codes": [code for code, _ in pending[1]]},
+            "details": details,
+            "mil": mil,
+            "scanned_at": scanned_at,
+            "source": "simulated-obd-adapter" if self.simulated else f"obd:{self.port or 'auto'}",
+            "definitions": "generic python-obd table; manufacturer codes need a matching reference",
+        }
+        return stored[1]
+
+    def _query_dtcs(self, name: str) -> tuple[str, list[tuple[str, str]], list[dict]]:
+        """(status, [(code, description)], details) for one DTC request."""
+        cmd = getattr(self._obd.commands, name, None)
         try:
-            r = self._conn.query(cmd)
+            if cmd is None or not self._conn.supports(cmd):
+                return "unsupported", [], []
+            response = self._conn.query(cmd)
         except Exception as e:
-            self.errors.append(f"GET_DTC: {e}")
-            return []
-        if r is None or r.is_null() or not r.value:
-            return []
-        return [(str(c), str(d)) for c, d in r.value]
+            self.errors.append(f"{name}: {e}")
+            return "failed", [], []
+        if response is None or response.is_null() or response.value is None:
+            return "failed", [], []
+        codes = [(str(code), str(description or "")) for code, description in response.value]
+        module = self._responding_module(response)
+        details = [{"code": code, "description": text, "definition": "generic" if text else "none",
+                    "module": module} for code, text in codes]
+        return "ok", codes, details
+
+    def _responding_module(self, response) -> str | None:
+        """Name the answering ECU only when exactly one responded (python-obd header mapping)."""
+        ecus = {getattr(m, "ecu", None) for m in (getattr(response, "messages", None) or [])}
+        if len(ecus) != 1:
+            return None
+        flags = getattr(self._obd, "ECU", None)
+        ecu = ecus.pop()
+        if flags is not None and ecu == getattr(flags, "ENGINE", object()):
+            return "engine"
+        if flags is not None and ecu == getattr(flags, "TRANSMISSION", object()):
+            return "transmission"
+        return None
+
+    def _read_mil(self) -> bool | None:
+        cmd = getattr(self._obd.commands, "STATUS", None)
+        try:
+            if cmd is not None and self._conn.supports(cmd):
+                response = self._conn.query(cmd)
+                if response is not None and not response.is_null():
+                    mil = getattr(response.value, "MIL", None)
+                    if isinstance(mil, bool):
+                        return mil
+        except Exception as e:
+            self.errors.append(f"STATUS: {e}")
+        return None
 
     # ---- polling ------------------------------------------------------
     def poll_once(self) -> Reading:
@@ -240,6 +299,7 @@ class OBDDataSource(VehicleDataSource):
             notes = ["Live OBD-II recording - connector NOT TESTED ON A REAL VEHICLE."]
         meta = SessionMetadata(
             source_name=name, origin=origin, time_basis=basis, start_timestamp=start, mapping_id="python-obd",
+            diagnostic_scan=deepcopy(self.diagnostic_scan),
             notes=notes + ([f"Unsupported PIDs: {', '.join(self.unsupported)}"] if self.unsupported else []))
         if self.scheduler is not None:
             meta.notes.append("ACTIVE_SAMPLING: PIDs sampled selectively; absent cells may be unrequested, not sensor failures.")

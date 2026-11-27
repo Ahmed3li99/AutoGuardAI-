@@ -73,9 +73,7 @@ class AppState(QObject):
 
     # ---- settings-derived objects -------------------------------------
     def _make_registry(self, vehicle_id: int | None = None) -> ModelRegistry:
-        return ModelRegistry(enable_moment=bool(self.repo.get_setting("moment_enabled", True)),
-                             moment_device=self.repo.get_setting("moment_device", "auto"), vehicle_id=vehicle_id,
-                             powertrain=self.repo.vehicle_fuel(vehicle_id))
+        return ModelRegistry(vehicle_id=vehicle_id, powertrain=self.repo.vehicle_fuel(vehicle_id))
 
     def reload_registry(self) -> None:
         self.registry = self._make_registry(getattr(self.registry, "vehicle_id", None))

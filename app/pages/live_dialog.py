@@ -43,7 +43,8 @@ class _LiveWorker(QRunnable):
             self.source.open()
             info = self.source.identify()
             info["signals"] = self.source.supported_signals()
-            info["dtcs"] = self.source.read_dtcs()
+            self.source.read_dtcs()
+            info["diagnostic_scan"] = self.source.diagnostic_scan
             self.sig.connected.emit(info)
             while not self._stop.is_set():
                 t0 = time.monotonic()
@@ -163,14 +164,32 @@ class LiveDialog(QDialog):
         sim = self.source is not None and self.source.simulated
         self.status.set(tr("connected") + (pick(" (محاكاة)", " (simulated)") if sim else ""), theme.OK, theme.OK_SOFT)
         sigs = pick("، ", ", ").join(signal_label(s) for s in info["signals"])
-        dtcs = info.get("dtcs") or []
-        dtc_txt = (pick("أكواد أعطال متسجلة في العربية: ", "Trouble codes stored in the car: ")
-                   + "; ".join(f"{c} {d}" for c, d in dtcs)) if dtcs else \
-            pick("العربية مفيهاش أكواد أعطال متسجلة.", "The car reports no stored trouble codes.")
+        scan = info.get("diagnostic_scan") or {}
+        if scan.get("status") == "ok":
+            codes = ", ".join(scan["codes"])
+            dtc_txt = codes or pick("لم يُبلغ الفحص عن أكواد مخزنة.", "The scan reported no stored codes.")
+        else:
+            dtc_txt = {
+                "failed": pick("فشل الفحص", "Scan failed"),
+                "unsupported": pick("الفحص غير مدعوم", "Scan unsupported"),
+                "not_run": pick("لم يُجرَ الفحص لعدم وجود اتصال", "Scan not run: no connection"),
+            }.get(scan.get("status"), pick("لم يُجرَ الفحص", "Scan not performed"))
+        pending = scan.get("pending") or {}
+        if pending.get("status") == "ok":
+            pending_txt = ", ".join(pending.get("codes", [])) or pick("لا توجد", "None")
+        else:
+            pending_txt = pick("غير متاح", "Not available")
+        mil_txt = {
+            True: pick("مضاءة", "On"),
+            False: pick("مطفأة", "Off"),
+        }.get(scan.get("mil"), pick("غير معروفة", "Unknown"))
         lines = [pick("المنفذ: ", "Port: ") + str(info.get("port") or "-"),
                  pick("البروتوكول: ", "Protocol: ") + str(info.get("protocol") or "-"),
                  pick("رقم الشاسيه (VIN): ", "VIN: ") + (info.get("vin") or pick("العربية مابتبعتوش", "not reported by the car")),
-                 tr("supported_signals") + " " + (sigs or "-"), dtc_txt]
+                 tr("supported_signals") + " " + (sigs or "-"),
+                 pick("أكواد الأعطال: ", "Stored trouble codes: ") + dtc_txt,
+                 pick("أكواد معلّقة: ", "Pending codes: ") + pending_txt,
+                 pick("لمبة الأعطال (MIL): ", "Malfunction indicator lamp (MIL): ") + mil_txt]
         self.info_lbl.setText("\n".join(lines))
         self.info.show()
         for s, c in self.cards.items():

@@ -58,7 +58,7 @@ def button(text: str, kind: str = "", slot=None) -> QPushButton:
 
 
 class Card(QFrame):
-    def __init__(self, parent: QWidget | None = None, shadow: bool = True, margins: int = 18):
+    def __init__(self, parent: QWidget | None = None, shadow: bool = False, margins: int = 18):
         super().__init__(parent)
         self.setObjectName("card")
         self.lay = QVBoxLayout(self)
@@ -79,7 +79,7 @@ class Pill(QLabel):
 
     def set(self, text: str, fg: str, bg: str) -> None:
         self.setText(text)
-        self.setStyleSheet(f"background:{bg}; color:{fg}; border-radius:11px; padding:4px 12px; font-weight:600;")
+        self.setStyleSheet(f"background:{bg}; color:{fg}; border-radius:4px; padding:3px 9px; font-weight:600;")
 
 
 # Backwards-compatible name used by older widgets.

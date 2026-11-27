@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="32" height="32">
+  <!-- 16-32 px version of logo.svg: no bands, larger screen, solid car, no trace (too fine to read). -->
+  <rect x="4" y="8" width="112" height="104" rx="24" fill="#FF6A13"/>
+  <rect x="13" y="28" width="94" height="64" rx="12" fill="#121417"/>
+  <path d="M22 74 L22 66 Q22 61 28 60 L38 58.5 L48 49 Q51 46.5 55 46.5 L69 46.5 Q74 46.5 77 49.5 L85 58.5 L92 60
+           Q98 61.5 98 67 L98 74 Z" fill="#FFFFFF"/>
+  <circle cx="39" cy="76" r="9" fill="#FFFFFF" stroke="#121417" stroke-width="5"/>
+  <circle cx="81" cy="76" r="9" fill="#FFFFFF" stroke="#121417" stroke-width="5"/>
+</svg>

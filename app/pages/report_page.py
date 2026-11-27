@@ -10,7 +10,7 @@ from app.i18n import lang, pick, tr
 from app.state import AppState, Worker
 from app.widgets.common import Card, button, h1, muted, wrap
 from ai.explain import display_name, findings_frame
-from reporting.csv_export import export_session_csv
+from reporting.csv_export import export_diagnostic_csv, export_session_csv
 from reporting.pdf_export import build_pdf_report
 
 
@@ -26,6 +26,10 @@ class ReportPage(QWidget):
         c = Card()
         self.cur = wrap("", 11.5, True)
         c.lay.addWidget(self.cur)
+        self.hint = muted("")
+        c.lay.addWidget(self.hint)
+        self.home = button(tr("nav_home"), "link", lambda: self.window().navigate("home"))
+        c.lay.addWidget(self.home)
         row = QHBoxLayout()
         row.addWidget(QLabel(tr("report_lang")))
         self.rlang = QComboBox()
@@ -39,22 +43,14 @@ class ReportPage(QWidget):
         self.b_pdf = button(tr("export_pdf"), "primary", self.export_pdf)
         self.b_find = button(tr("export_csv_findings"), "", self.export_findings)
         self.b_data = button(tr("export_csv_data"), "", self.export_data)
-        for b in (self.b_pdf, self.b_find, self.b_data):
+        self.b_codes = button(pick("أكواد الأعطال (CSV)", "Trouble codes (CSV)"), "", self.export_codes)
+        for b in (self.b_pdf, self.b_find, self.b_data, self.b_codes):
             btns.addWidget(b)
         btns.addStretch()
         c.lay.addLayout(btns)
         self.last = muted("")
         c.lay.addWidget(self.last)
         lay.addWidget(c)
-        inc = Card()
-        inc.lay.addWidget(wrap(pick("التقرير فيه:", "The report contains:"), 11, True))
-        for ar, en in (("النتيجة العامة وملخص الرحلة", "Overall verdict and trip summary"),
-                       ("كل ملاحظة بالشرح: حصل إيه، الطبيعي، المعنى، تعمل إيه", "Each finding explained: what, normal, meaning, action"),
-                       ("رسومات للقراءات مع تظليل الأماكن اللي فيها ملاحظات", "Charts with the findings shaded"),
-                       ("جودة الداتا ومصدرها", "Data quality and source"),
-                       ("الموديلات المستخدمة وحدود البرنامج", "Models used and limitations")):
-            inc.lay.addWidget(wrap("✓ " + pick(ar, en), 10.5))
-        lay.addWidget(inc)
         lay.addStretch()
         state.session_changed.connect(self.refresh)
         state.analysis_changed.connect(self.refresh)
@@ -66,7 +62,16 @@ class ReportPage(QWidget):
         self.b_pdf.setEnabled(on)
         self.b_data.setEnabled(on)
         self.b_find.setEnabled(on and self.state.result is not None)
+        has_scan = on and bool(s.meta.diagnostic_scan)
+        self.b_codes.setEnabled(has_scan)
+        self.b_codes.setToolTip("" if has_scan else pick("لا يوجد فحص أكواد محفوظ مع هذه الجلسة.",
+                                                         "No diagnostic scan was saved with this session."))
         self.cur.setText(display_name(s.meta.source_name, lang()) if on else tr("no_trip"))
+        self.home.setVisible(not on)
+        self.hint.setText(pick("افتح رحلة من الرئيسية لبدء التصدير.",
+                               "Open a trip from Home to export.") if not on else
+                          pick("حلّل الرحلة أولًا لتصدير الملاحظات.",
+                               "Analyse the trip first to export findings.") if self.state.result is None else "")
 
     def _ask(self, default: str, filt: str) -> str | None:
         stem = Path(self.state.session.meta.source_name.replace(":", "_")).stem
@@ -99,6 +104,11 @@ class ReportPage(QWidget):
             df.insert(0, "data_origin", self.state.session.meta.origin.value)
             df.to_csv(path, index=False, encoding="utf-8-sig")
             self._done(path)
+
+    def export_codes(self) -> None:
+        path = self._ask("trouble_codes.csv", "CSV (*.csv)")
+        if path:
+            self._done(export_diagnostic_csv(self.state.session, path, self.state.session_id))
 
     def export_data(self) -> None:
         path = self._ask("data.csv", "CSV (*.csv)")

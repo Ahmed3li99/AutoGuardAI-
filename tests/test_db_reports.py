@@ -4,6 +4,7 @@ import sqlite3
 import pandas as pd
 import pytest
 
+from ai.approvals import decision_alerts
 from ai.model_registry import ModelRegistry
 from ai.pipeline import run_analysis
 from core.data_sources.files import RecordedFileSource
@@ -36,7 +37,7 @@ def test_session_roundtrip_and_cascade_delete(repo, toyota_sample):
     s2, q2 = repo.load_session(sid)
     pd.testing.assert_frame_equal(s.data[s2.data.columns].astype(float), s2.data.astype(float))
     assert s2.meta.source_sha256 == s.meta.source_sha256 and q2["rows"] == len(s.data)
-    r = run_analysis(s, ModelRegistry(enable_moment=False))
+    r = run_analysis(s, ModelRegistry())
     repo.save_analysis(sid, r)
     repo.delete_session(sid)
     for t in ("readings", "analysis_runs", "alerts", "anomaly_scores"):
@@ -45,7 +46,7 @@ def test_session_roundtrip_and_cascade_delete(repo, toyota_sample):
 
 def test_alert_persistence_and_provenance(repo):
     s = SyntheticDemoDataSource().read_session()
-    r = run_analysis(s, ModelRegistry(enable_moment=False))
+    r = run_analysis(s, ModelRegistry())
     sid = repo.save_session(s)
     repo.save_analysis(sid, r)
     _, r2 = repo.load_latest_analysis(sid)
@@ -53,7 +54,8 @@ def test_alert_persistence_and_provenance(repo):
     df = repo.list_alerts(sid)
     assert set(df["origin"]) == {"synthetic"}
     assert df["model_version"].notna().all()
-    assert repo.list_sessions().iloc[0]["n_alerts"] == len(r.alerts)
+    # REV-002: the history counter shows verdict alerts only; research-model alerts stay stored above
+    assert repo.list_sessions().iloc[0]["n_alerts"] == len(decision_alerts(r)) < len(r.alerts)
 
 
 def test_origin_constraint(repo):
@@ -75,7 +77,7 @@ def test_reports_match_persisted_results(repo, tmp_path):
     """Charts/alerts/report consistency for a small deterministic sample."""
     src = SyntheticDemoDataSource()
     s = src.read_session()
-    r = run_analysis(s, ModelRegistry(enable_moment=False))
+    r = run_analysis(s, ModelRegistry())
     sid = repo.save_session(s, src.quality.to_dict())
     repo.save_analysis(sid, r)
     s2, q2 = repo.load_session(sid)
@@ -104,7 +106,7 @@ def test_report_without_analysis_omits_results(tmp_path, toyota_sample):
     s = src.read_session()
     text = _pdf_text(build_pdf_report(tmp_path / "r.pdf", s, src.quality.to_dict(), None))
     assert "not been analysed" in text and "DEMO DATA" not in text
-    assert alerts_frame(s, run_analysis(s, ModelRegistry(enable_moment=False))).columns[0] == "session_id"
+    assert alerts_frame(s, run_analysis(s, ModelRegistry())).columns[0] == "session_id"
 
 
 def _pdf_text(p):

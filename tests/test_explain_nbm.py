@@ -4,6 +4,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
+from ai.approvals import decision_alerts
 from ai.explain import count_ar, display_name, findings, group_findings, verdict
 from ai.model_registry import ModelRegistry
 from ai.normal_behavior import NormalBehaviorModel
@@ -56,9 +57,10 @@ def test_nbm_is_quiet_on_normal_samples():
 @needs_nbm
 def test_demo_findings_are_explained_and_grouped():
     s = SyntheticDemoDataSource().read_session()
-    r = run_analysis(s, ModelRegistry(enable_moment=False))
+    r = run_analysis(s, ModelRegistry())
     fs = findings(r, s)
-    assert len(group_findings(r.alerts)) == len(fs) < len(r.alerts)       # grouping reduces clutter
+    kept = decision_alerts(r)                     # research-model alerts are not findings (approval gate)
+    assert len(group_findings(kept)) == len(fs) < len(kept)                # grouping reduces clutter
     top = fs[0]
     assert top.severity == "warning" and top.confidence == "high"
     for lang in ("ar", "en"):
@@ -95,7 +97,7 @@ def test_obd_identify_and_read_dtcs_read_only():
         def status(self): return "Car Connected"
         def port_name(self): return "COM5"
         def protocol_name(self): return "ISO 15765-4 (CAN 11/500)"
-        def supports(self, c): return c.name in ("RPM", "VIN")
+        def supports(self, c): return c.name in ("RPM", "VIN", "GET_DTC")
         def close(self): pass
 
         def query(self, c):
