@@ -19,3 +19,5 @@ data/processed/*.pkl
 # Local test/build scratch
 .ruff_cache/
 .local-review/
+# Tool-local backup written by `graphify install`
+.claude/settings.json.graphify-bak
