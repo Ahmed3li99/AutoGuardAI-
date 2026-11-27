@@ -1,0 +1,278 @@
+{
+  "catalog_version": 1,
+  "date": "2026-11-27",
+  "owner": "development evaluation authority (docs/foundation/01-PROJECT-PLAN-AR.md §3, §6)",
+  "check": "python experiments/check_data_catalog.py",
+  "uses": {
+    "train": "fit model parameters",
+    "calibrate": "set thresholds or interval widths on held-out cars",
+    "develop_check": "development measurement; results may steer design",
+    "final_test": "sealed independent final test for approval (frozen protocol, unseen by the team)",
+    "bundle_sample": "ship a file inside the app or its installer",
+    "import_test": "exercise file import and unit mapping in tests"
+  },
+  "values": "yes | no | conditional: <what must happen first>",
+  "sources": [
+    {
+      "id": "toyota_carobd",
+      "name": "carOBD (Toyota Etios 2014)",
+      "source_url": "https://github.com/eron93br/carOBD",
+      "version": "git bf09e1c00f8443212fdbf4b09e8b2a468badd775",
+      "license": {
+        "status": "informal",
+        "stated": "No LICENSE file. README: open-source repository, free to everyone; asks for citation.",
+        "evidence": "datasets/datasets_manifest.json (license field); docs/DATASET_AUDIT.md §1"
+      },
+      "obtained": true,
+      "fingerprints": "data/processed/audit/toyota_carobd.json",
+      "coverage": {
+        "vehicles": 1,
+        "hours": 41.66,
+        "files": 129,
+        "signals": "8 OBD-II PIDs incl. RPM, speed, coolant, control-module voltage",
+        "time_basis": "engine run time, relative, 1 s",
+        "labels": "none (file name = operating mode)"
+      },
+      "splits": [
+        "datasets/splits/toyota_carobd_split.json"
+      ],
+      "mirrors": [
+        "https://github.com/willkn/odb2 (byte-identical obdiidata; not an independent source)"
+      ],
+      "allowed": {
+        "train": "yes",
+        "calibrate": "yes",
+        "develop_check": "yes",
+        "final_test": "no",
+        "bundle_sample": "conditional: written permission or an explicit license from the author before any public release; citation in ATTRIBUTION.md",
+        "import_test": "yes"
+      },
+      "exposed": true,
+      "exposure": "Test trips viewed repeatedly (EVALUATION §A, §H5); a single car cannot test generalisation across cars.",
+      "notes": "Three unmodified trips are bundled in data/sample (SAMPLES.json)."
+    },
+    {
+      "id": "ved",
+      "name": "Vehicle Energy Dataset (VED)",
+      "source_url": "https://github.com/gsoh/VED",
+      "version": "repository files as fingerprinted on 2026-10-23",
+      "license": {
+        "status": "clear",
+        "stated": "Apache License 2.0",
+        "evidence": "data/raw/ved/LICENSE (fingerprinted in data/processed/audit/ved.json)"
+      },
+      "obtained": true,
+      "fingerprints": "data/processed/audit/ved.json",
+      "coverage": {
+        "vehicles": 384,
+        "vehicles_ice": 264,
+        "hours": 4854.9,
+        "hours_ice": 2746.12,
+        "signals": "RPM and speed (no coolant, voltage, throttle or MAP)",
+        "time_basis": "milliseconds from trip start",
+        "labels": "none (vehicle type, class and engine from static tables)"
+      },
+      "splits": [
+        "datasets/splits/ved_cars_split.json",
+        "datasets/splits/multicar_split.json"
+      ],
+      "allowed": {
+        "train": "yes",
+        "calibrate": "yes",
+        "develop_check": "yes",
+        "final_test": "no",
+        "bundle_sample": "no",
+        "import_test": "yes"
+      },
+      "exposed": true,
+      "exposure": "All 264 ICE cars are assigned: 132 dev (train/calibration) and 132 test, whose results were viewed on 2026-10-23 and 2026-11-02. No unseen ICE car remains.",
+      "notes": "Bundling is not used; Apache 2.0 would require the license notice if it ever is."
+    },
+    {
+      "id": "dieselobd",
+      "name": "DieselOBD",
+      "source_url": "https://github.com/AbouAbdallah-Lounis/OBD-Dataset",
+      "version": "git a9c96dc146aeeb62ef75d3b453c238f5379ccff5",
+      "license": {
+        "status": "clear",
+        "stated": "CC BY 4.0 (README; no separate LICENSE file)",
+        "evidence": "datasets/datasets_manifest.json; docs/DATASET_AUDIT.md §1"
+      },
+      "obtained": true,
+      "fingerprints": "data/processed/audit/dieselobd.json",
+      "coverage": {
+        "vehicles": 8,
+        "signals": "OBD-II parameters with inferred units; no time column",
+        "time_basis": "none",
+        "labels": "vehicle-level DTC tags (constant per vehicle), not per-sample diagnoses"
+      },
+      "splits": [],
+      "allowed": {
+        "train": "no",
+        "calibrate": "no",
+        "develop_check": "no",
+        "final_test": "no",
+        "bundle_sample": "yes",
+        "import_test": "yes"
+      },
+      "exposed": false,
+      "exposure": "Not used for model results.",
+      "notes": "Diesel, no vehicle id and no time column: outside the passenger-petrol scope (DATASET_AUDIT). Excerpt bundled with attribution."
+    },
+    {
+      "id": "apmonitor_automotive",
+      "name": "APMonitor Automotive Monitoring (2014 Ford Focus, 2021 Chrysler Pacifica)",
+      "source_url": "https://apmonitor.com/pds/index.php/Main/AutomotiveMonitoring",
+      "version": "files as fingerprinted on 2026-10-23",
+      "license": {
+        "status": "none",
+        "stated": "No license stated on the page.",
+        "evidence": "docs/DATASET_AUDIT.md §5b"
+      },
+      "obtained": true,
+      "fingerprints": "data/processed/audit/apmonitor_automotive.json",
+      "coverage": {
+        "vehicles": 2,
+        "signals": "Car Scanner / OBD Fusion style logs, full sensor set",
+        "time_basis": "clock time",
+        "labels": "none; the Ford log holds real glitch values"
+      },
+      "splits": [],
+      "allowed": {
+        "train": "no",
+        "calibrate": "no",
+        "develop_check": "conditional: local use only, never redistributed",
+        "final_test": "no",
+        "bundle_sample": "no",
+        "import_test": "conditional: local use only, never redistributed"
+      },
+      "exposed": true,
+      "exposure": "Evaluated on 2026-10-23 and 2026-11-02 (EVALUATION §G, §H5).",
+      "notes": ""
+    },
+    {
+      "id": "scania_aps",
+      "name": "APS Failure at Scania Trucks",
+      "source_url": "https://archive.ics.uci.edu/dataset/421/aps+failure+at+scania+trucks",
+      "version": "UCI dataset 421",
+      "license": {
+        "status": "unverified",
+        "stated": "aps_failure_description.txt says GNU GPL v3; UCI page not re-verified.",
+        "evidence": "datasets/datasets_manifest.json"
+      },
+      "obtained": true,
+      "fingerprints": "data/processed/audit/scania_aps.json",
+      "coverage": {
+        "vehicles": null,
+        "signals": "170 anonymised truck features, not a time series",
+        "time_basis": "none",
+        "labels": "binary APS failure per record"
+      },
+      "splits": [],
+      "allowed": {
+        "train": "no",
+        "calibrate": "no",
+        "develop_check": "no",
+        "final_test": "no",
+        "bundle_sample": "no",
+        "import_test": "no"
+      },
+      "exposed": false,
+      "exposure": "Not used by the product.",
+      "notes": "Standalone truck benchmark only; never mixed with car OBD data."
+    },
+    {
+      "id": "kit_obd",
+      "name": "Automotive OBD-II Dataset (KIT)",
+      "source_url": "https://radar.kit.edu/radar/en/dataset/bCtGxdTklQlfQcAq",
+      "version": "doi 10.35097/1130",
+      "license": {
+        "status": "unverified",
+        "stated": "CC BY 4.0 per landing page; download requires accepting RADAR4KIT terms.",
+        "evidence": "data/processed/audit/kit_obd.json"
+      },
+      "obtained": false,
+      "fingerprints": null,
+      "coverage": {
+        "vehicles": null,
+        "signals": "unknown until obtained",
+        "time_basis": "unknown",
+        "labels": "road-condition labels in file names, not mechanical faults"
+      },
+      "splits": [],
+      "allowed": {
+        "train": "no",
+        "calibrate": "no",
+        "develop_check": "no",
+        "final_test": "conditional: obtain, verify license and vehicle count, check it meets protocol §9 (60+ petrol cars), then seal before anyone reads it",
+        "bundle_sample": "no",
+        "import_test": "no"
+      },
+      "exposed": false,
+      "exposure": "Never read by the team.",
+      "notes": "Candidate only. The number of vehicles is unknown; one or few cars would not meet protocol §9."
+    },
+    {
+      "id": "levin_opendata",
+      "name": "LEVIN vehicle telematics open data (Yun Solutions)",
+      "source_url": "https://github.com/YunSolutions/levin-openData",
+      "version": null,
+      "license": {
+        "status": "unverified",
+        "stated": "CC BY-NC-SA per a web search summary on 2026-11-27; the license file has not been read.",
+        "evidence": "web search result only; verify the repository LICENSE before any use"
+      },
+      "obtained": false,
+      "fingerprints": null,
+      "coverage": {
+        "vehicles": 30,
+        "signals": "OBD at 1 Hz incl. engine RPM and speed (per search summary, unverified)",
+        "time_basis": "1 Hz",
+        "labels": "none known"
+      },
+      "splits": [],
+      "allowed": {
+        "train": "no",
+        "calibrate": "no",
+        "develop_check": "no",
+        "final_test": "conditional: verify license (non-commercial share-alike) and content; 30 cars is below the 60 of protocol §9, so the owner must either change the protocol minimum by a new version or combine it with another unseen source",
+        "bundle_sample": "no",
+        "import_test": "no"
+      },
+      "exposed": false,
+      "exposure": "Never read by the team.",
+      "notes": "Candidate found by web search on 2026-11-27; nothing in this entry is verified."
+    },
+    {
+      "id": "user_recordings",
+      "name": "Recordings made with the app on real cars (e.g. the Lancer report)",
+      "source_url": null,
+      "version": null,
+      "license": {
+        "status": "consent_required",
+        "stated": "Personal data of the car owner (VIN, trips).",
+        "evidence": "rules R06, R25; AGENTS.md item 9"
+      },
+      "obtained": false,
+      "fingerprints": null,
+      "coverage": {
+        "vehicles": 0,
+        "signals": "whatever the car supports",
+        "time_basis": "absolute",
+        "labels": "only with a verified diagnosis"
+      },
+      "splits": [],
+      "allowed": {
+        "train": "conditional: written consent of the owner, VIN removed, reviewed and released as a new data version",
+        "calibrate": "conditional: as for train",
+        "develop_check": "conditional: consent of the owner",
+        "final_test": "conditional: consent, 60+ cars per protocol §9, sealed before reading",
+        "bundle_sample": "no",
+        "import_test": "conditional: consent, VIN removed"
+      },
+      "exposed": false,
+      "exposure": "None collected.",
+      "notes": "User corrections never enter training automatically (plan §3)."
+    }
+  ]
+}
