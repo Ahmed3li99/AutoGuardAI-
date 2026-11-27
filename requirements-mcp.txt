@@ -1,0 +1,5 @@
+# Development aid only: the read-only OBD MCP server in tools/obd_mcp (not packaged in the app).
+# mcp 2.3.0 = MCPServer API (FastMCP was renamed in 2.x). Verified with tests/test_obd_mcp.py
+# and an stdio client call on 2026-11-27 (Python 3.13 sandbox; requires-python >=3.10).
+-r requirements.txt
+mcp==2.3.0
