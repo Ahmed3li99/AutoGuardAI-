@@ -7,7 +7,7 @@ from PySide6.QtWidgets import (QComboBox, QDialog, QDoubleSpinBox, QGridLayout, 
                                QTabWidget, QVBoxLayout, QWidget)
 
 from ai.explain import NAMES, mmss
-from ai.scenarios import DETECTORS, SCENARIO_KINDS, run_scenario, what_if_normal
+from research.scenarios import DETECTORS, SCENARIO_KINDS, run_scenario, what_if_normal
 from app import theme
 from app.i18n import lang, pick
 from app.state import AppState, Worker

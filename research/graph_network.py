@@ -14,7 +14,7 @@ import hashlib
 import numpy as np
 import pandas as pd
 
-from ai.telemetry_learning import HISTORY, examples, features, load_npz, save_npz, scaling, values
+from research.telemetry_learning import HISTORY, examples, features, load_npz, save_npz, scaling, values
 
 
 @dataclass

@@ -10,9 +10,9 @@ from urllib.request import Request, urlopen
 
 import pytest
 
-from ai.federation import new_round, local_update
-from ai.graph_network import GraphModel
-from ai.federated_transport import Coordinator, download_round, upload_update, signature, MAX_BYTES
+from research.federation import new_round, local_update
+from research.graph_network import GraphModel
+from research.federated_transport import Coordinator, download_round, upload_update, signature, MAX_BYTES
 from test_advanced import trip, SIGNALS
 
 

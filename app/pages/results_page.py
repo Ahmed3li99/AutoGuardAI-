@@ -74,12 +74,10 @@ class FindingCard(Card):
 
 
 class ResultsPage(QWidget):
-    def __init__(self, state: AppState, open_tech, open_lab=None, open_advanced=None):
+    def __init__(self, state: AppState, open_tech):
         super().__init__()
         self.state = state
         self.open_tech = open_tech
-        self.open_lab = open_lab
-        self.open_advanced = open_advanced
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
         self.scroll = QScrollArea()
@@ -147,10 +145,6 @@ class ResultsPage(QWidget):
         banner.lay.addLayout(row)
         tools = QHBoxLayout()
         tools.addWidget(button(tr("tech_details"), "link", self.open_tech))
-        if self.open_lab is not None:
-            tools.addWidget(button(pick("معمل السيناريوهات", "Scenario lab"), "link", self.open_lab))
-        if self.open_advanced is not None:
-            tools.addWidget(button(pick("التحليل المتقدم", "Advanced analysis"), "link", self.open_advanced))
         tools.addStretch()
         banner.lay.addLayout(tools)
         lay.addWidget(banner)

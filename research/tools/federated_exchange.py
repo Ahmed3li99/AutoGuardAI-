@@ -4,8 +4,8 @@ import json
 from pathlib import Path
 import sys
 
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from ai.federated_transport import Coordinator, download_round, upload_update
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
+from research.federated_transport import Coordinator, download_round, upload_update
 
 
 def main():

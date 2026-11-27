@@ -4,8 +4,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ai.graph_network import GraphModel
-from ai.telemetry_learning import load_npz, examples
+from research.graph_network import GraphModel
+from research.telemetry_learning import load_npz, examples
 from core.preprocessing.resample import resample_1hz
 from test_advanced import trip, SIGNALS
 

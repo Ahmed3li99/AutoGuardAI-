@@ -3,9 +3,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from ai.graph_network import GraphModel
-from ai.probabilistic import ForecastModel
-from ai.telemetry_learning import SIGNALS
+from research.graph_network import GraphModel
+from research.probabilistic import ForecastModel
+from research.telemetry_learning import SIGNALS
 from core.paths import MODELS_DIR, user_data_dir
 from core.preprocessing.resample import resample_1hz
 

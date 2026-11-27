@@ -11,11 +11,11 @@ from PySide6.QtWidgets import (QComboBox, QDialog, QDoubleSpinBox, QFileDialog, 
                                QTextBrowser, QVBoxLayout, QWidget)
 
 from ai.active_diagnosis import simulate_acquisition
-from ai.advanced_service import default_paths, personal_training, reference_frames
-from ai.federation import ClientUpdate, aggregate, local_update, new_round
-from ai.graph_network import GraphModel
-from ai.multimodal import analyse_files, export_event_clip
-from ai.probabilistic import ForecastModel
+from research.advanced_service import default_paths, personal_training, reference_frames
+from research.federation import ClientUpdate, aggregate, local_update, new_round
+from research.graph_network import GraphModel
+from research.multimodal import analyse_files, export_event_clip
+from research.probabilistic import ForecastModel
 from app.i18n import pick
 from app.state import Worker
 from app.widgets.common import signal_label
@@ -240,7 +240,7 @@ class AdvancedDialog(QDialog):
             "updates are not differentially private or securely aggregated."))
 
     def fetch_round(self):
-        from ai.federated_transport import download_round
+        from research.federated_transport import download_round
         def start():
             path,_=QFileDialog.getSaveFileName(self,"Round model","downloaded_round.npz","Models (*.npz)")
             if path:
@@ -249,7 +249,7 @@ class AdvancedDialog(QDialog):
         self._guard(start)
 
     def send_update(self):
-        from ai.federated_transport import upload_update
+        from research.federated_transport import upload_update
         def start():
             path,_=QFileDialog.getOpenFileName(self,"Client update","","Updates (*.npz)")
             if path:

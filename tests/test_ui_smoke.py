@@ -92,8 +92,9 @@ def test_live_dialog_with_simulated_adapter(window):
     d.close()
 
 
-def test_results_page_with_a_trip_shows_advanced_button(window):
-    """Regression: the Results page referenced an unset `open_advanced` and failed whenever a trip was open."""
+def test_results_page_with_a_trip_builds_without_research_buttons(window):
+    """Regression: the Results page referenced an unset `open_advanced` and failed whenever a trip was open.
+    Since T4 (docs/decisions/0002-move-research-extras-AR.md) the research tools have no button here."""
     from core.data_sources.files import RecordedFileSource
     from core.paths import SAMPLE_DIR
     app, st, w = window
@@ -101,4 +102,7 @@ def test_results_page_with_a_trip_shows_advanced_button(window):
     page = w.pages["results"]
     page.rebuild()
     texts = [b.text() for b in page.findChildren(type(w.nav_buttons["home"]))]
-    assert any(t in ("Advanced analysis", "التحليل المتقدم") for t in texts)
+    assert any(t in ("Technical details", "التفاصيل الفنية") or "تفاصيل" in t or "details" in t.lower() for t in texts)
+    research = ("Advanced analysis", "التحليل المتقدم", "Scenario lab", "معمل السيناريوهات")
+    assert not any(t in research for t in texts)
+    assert not hasattr(w, "open_lab") and not hasattr(w, "open_advanced")

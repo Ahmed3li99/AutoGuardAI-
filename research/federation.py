@@ -12,7 +12,7 @@ import uuid
 
 import numpy as np
 
-from ai.telemetry_learning import load_npz, save_npz
+from research.telemetry_learning import load_npz, save_npz
 
 
 @dataclass

@@ -12,10 +12,10 @@ do. It runs fully offline, and all data stays on the PC.
 
 ## The app (4 screens, Arabic/English, "Black Box" identity)
 
-**Advanced analysis:** Results → Advanced analysis opens sensor-graph analysis, multi-horizon
-probabilistic forecasts, active PID acquisition, synchronized WAV/accelerometer/OBD fusion,
-and file-based federated model training. See [usage, validation and limits](docs/ADVANCED_ANALYSIS.md).
-These research tools have separate results; they do not silently change the primary vehicle verdict.
+**Research tools (not in the app since 2026-11-27):** sensor-graph analysis, multi-horizon forecasts,
+active PID acquisition, WAV/accelerometer/OBD fusion, federated training and the scenario lab live in
+`research/` and are no longer reachable from the app or packaged
+([decision](docs/decisions/0002-move-research-extras-AR.md), [usage and limits](docs/ADVANCED_ANALYSIS.md)).
 
 | Screen | What it does |
 |---|---|
@@ -91,7 +91,7 @@ reconstructs no better than the mean. Adapting it (fine-tuning 12 epochs) cut th
 - **Learn your car:** approve normal reference trips. The base model is adapted to that car (evidence
   gate, learned offsets and the car's own noise margin). Simulated different car: 5.2 → 0.71/h; real
   other cars: see above. [EVALUATION §F, §G](docs/EVALUATION.md).
-- **Scenario lab + what if?:** inject a fault into a copy of a trip and see which method finds it
+- **Scenario lab + what if?** (moved to `research/` on 2026-11-27): inject a fault into a copy of a trip and see which method finds it
   and when (e.g. a gradual voltage decline was found by the model ~100 s before the fixed rule), or
   ask "what if this sensor had stayed normal?".
 - Fixes from a user review: results tied to their own trip, partial-check verdicts, warnings never

@@ -81,7 +81,7 @@ class MainWindow(QMainWindow):
         self.pages = {
             "home": HomePage(self.state, self.open_live, self.open_advanced_import, self.open_cars),
             "trip": TripPage(self.state),
-            "results": ResultsPage(self.state, self.open_tech, self.open_lab, self.open_advanced),
+            "results": ResultsPage(self.state, self.open_tech),
             "report": ReportPage(self.state),
         }
         for key in SCREENS:
@@ -130,18 +130,6 @@ class MainWindow(QMainWindow):
 
     def open_advanced_import(self) -> None:
         self._dialog(tr("advanced_import"), ImportPage(self.state), 1200, 820).exec()
-
-    def open_lab(self) -> None:
-        from app.pages.lab_dialog import LabDialog
-        d = LabDialog(self.state, self)
-        d.setAttribute(Qt.WA_DeleteOnClose)
-        d.exec()
-
-    def open_advanced(self) -> None:
-        from app.pages.advanced_dialog import AdvancedDialog
-        d = AdvancedDialog(self.state, self)
-        d.setAttribute(Qt.WA_DeleteOnClose)
-        d.exec()
 
     def open_cars(self) -> None:
         from app.pages.cars_dialog import CarsDialog
