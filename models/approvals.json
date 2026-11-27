@@ -16,7 +16,7 @@
     "isolation_forest": {
       "status": "disabled",
       "decided": "2026-11-27",
-      "reason": "Removed from loading and packaging (docs/decisions/0001-remove-iforest-moment-AR.md). No independent final test above 0.90; weaker than the rules in the injected-fault comparison (docs/EVALUATION.md).",
+      "reason": "Model files and code deleted on 2026-11-27 (docs/decisions/0004-delete-old-models-AR.md). Removed from loading and packaging (docs/decisions/0001-remove-iforest-moment-AR.md). No independent final test above 0.90; weaker than the rules in the injected-fault comparison (docs/EVALUATION.md).",
       "versions_reviewed": [
         "iforest-carobd-v1-2026-10-22"
       ]
@@ -24,7 +24,7 @@
     "moment": {
       "status": "disabled",
       "decided": "2026-11-27",
-      "reason": "Removed from loading and packaging (docs/decisions/0001-remove-iforest-moment-AR.md). Zero-shot reconstruction is no better than the mean and the adapted copy reduced detection (docs/MODEL_CARD.md). No independent final test above 0.90.",
+      "reason": "Model files and code deleted on 2026-11-27 (docs/decisions/0004-delete-old-models-AR.md). Removed from loading and packaging (docs/decisions/0001-remove-iforest-moment-AR.md). Zero-shot reconstruction is no better than the mean and the adapted copy reduced detection (docs/MODEL_CARD.md). No independent final test above 0.90.",
       "versions_reviewed": [
         "moment-1-small@411e288267+zero-shot+thr-carobd-v1-2026-10-22",
         "moment-1-small@411e288267+carobd-adapted+thr-carobd-v1-2026-10-22"

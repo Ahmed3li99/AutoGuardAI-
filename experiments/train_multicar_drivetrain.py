@@ -8,15 +8,14 @@ Overfitting check: median |error| on the training cars vs on the calibration car
 regressors never saw). A large gap would mean the model memorised the training cars.
 
 Usage:  python experiments/train_multicar_drivetrain.py
-Output: models/normal_behavior_drivetrain/  (the previous Toyota-only model is kept in
-        models/normal_behavior_drivetrain_toyota_only/ for comparison)
+Output: models/normal_behavior_drivetrain/  (the earlier Toyota-only copy was deleted on 2026-11-27,
+        docs/decisions/0004-...)
         data/processed/multicar_training.json
 """
 from __future__ import annotations
 
 import datetime as dt
 import json
-import shutil
 import sys
 
 import numpy as np
@@ -26,7 +25,6 @@ from common import PROCESSED, ROOT, load_partition, toyota_split
 from ai import normal_behavior as nbm
 
 OUT = ROOT / "models" / "normal_behavior_drivetrain"
-OLD = ROOT / "models" / "normal_behavior_drivetrain_toyota_only"
 
 
 def median_abs_error(model, frames, target):
@@ -59,8 +57,6 @@ def main() -> None:
                               f"{len(split['cars']['calibration'])} other cars ({len(ved_cal)} trips)",
         "calibrated_on_dataset": "multi_car", "split_file": "datasets/splits/multicar_split.json"},
         context=["rpm", "speed_kmh"], targets=["rpm", "speed_kmh"])
-    if OUT.exists() and not OLD.exists():
-        shutil.copytree(OUT, OLD)                    # keep the Toyota-only model for the comparison
     model.save(OUT)
     report = {"version": model.version, "hours": {"train": round(sum(len(f) for f in train) / 3600, 1),
                                                   "calibration": round(sum(len(f) for f in calib) / 3600, 1)},

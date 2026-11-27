@@ -1,6 +1,6 @@
 # AutoGuard AI - development setup (needs internet ONCE; the app itself runs offline).
 # Usage (PowerShell, from the project folder):  powershell -ExecutionPolicy Bypass -File setup.ps1
-# Research detectors (Isolation Forest, MOMENT, PyTorch) are separate: setup-research.ps1.
+# The old research detectors and their PyTorch setup were deleted (docs/decisions/0004-delete-old-models-AR.md).
 $ErrorActionPreference = "Stop"
 
 py -3.11 -m venv .venv
