@@ -64,7 +64,10 @@ CANONICAL_FIELDS: dict[str, FieldSpec] = {f.name: f for f in [
     FieldSpec("engine_load_pct", "%", "Calculated engine load", 0, 100),
     FieldSpec("intake_air_temp_c", "°C", "Intake air temperature", -40, 215),
     FieldSpec("ambient_air_temp_c", "°C", "Ambient air temperature", -40, 215),
-    FieldSpec("battery_voltage", "V", "Control module voltage (PID 0x42)", 0, 65.535),
+    FieldSpec("control_module_voltage", "V", "Control module voltage (PID 0x42) - what the ECU sees; "
+              "not a direct battery measurement", 0, 65.535),
+    FieldSpec("scan_tool_voltage", "V", "Supply voltage measured by the scan tool at its OBD input "
+              "(e.g. ELM327 ATRV) - not PID 0x42, not a battery-terminal measurement", 0, 65.535),
     FieldSpec("throttle_pct", "%", "Throttle position", 0, 100),
     FieldSpec("manifold_pressure_kpa", "kPa", "Intake manifold absolute pressure", 0, 255),
     FieldSpec("baro_pressure_kpa", "kPa", "Barometric pressure", 0, 255),
@@ -82,9 +85,45 @@ CANONICAL_FIELDS: dict[str, FieldSpec] = {f.name: f for f in [
 
 NUMERIC_FIELDS = [k for k, v in CANONICAL_FIELDS.items() if v.numeric]
 
+# Canonical names that were renamed. The single owner of the translation (docs/decisions/0003-...):
+# every reader of stored or exported data passes old names through ``canonical_name``.
+LEGACY_FIELD_NAMES = {"battery_voltage": "control_module_voltage"}
+
+# Source headers whose voltage is measured by the scan tool, not read from PID 0x42 (REV-008).
+# Sessions saved before the fix stored them as control_module_voltage; readers move them back.
+SCAN_TOOL_VOLTAGE_HEADERS = {"Input voltage read by the scan tool (V)"}
+LEGACY_VOLTAGE_NOTE = ("Voltage column 'battery_voltage' from a file exported before 2026-11-27: read as "
+                       "control-module voltage (PID 0x42), but the file does not record where it was measured.")
+
+
+def reattribute_scan_tool_voltage(df, meta) -> bool:
+    """Move a scan-tool voltage that an older import stored as control_module_voltage back to
+    scan_tool_voltage, using the session's recorded source header. Returns True when it moved."""
+    sources = [src for src, dst in meta.column_map.items()
+               if dst == "control_module_voltage" and src.strip() in SCAN_TOOL_VOLTAGE_HEADERS]
+    if not sources or "control_module_voltage" not in df or "scan_tool_voltage" in df:
+        return False
+    df.columns = ["scan_tool_voltage" if c == "control_module_voltage" else c for c in df.columns]   # same frame
+    for src in sources:
+        meta.column_map[src] = "scan_tool_voltage"
+    if "control_module_voltage" in meta.unit_conversions:
+        meta.unit_conversions["scan_tool_voltage"] = meta.unit_conversions.pop("control_module_voltage")
+    meta.notes.append("Voltage from the scan tool input was stored as control-module voltage by an older "
+                      "import; it is shown as scan-tool voltage and not used as PID 0x42 (REV-008). "
+                      "Analyses saved before this correction may have used it.")
+    return True
+
+
+def canonical_name(name: str) -> str:
+    """Current canonical name for a field or a derived key such as '<field>__expected'."""
+    for old, new in LEGACY_FIELD_NAMES.items():
+        if name == old or name.startswith(old + "__"):
+            return new + name[len(old):]
+    return name
+
 # Signals shown first on the dashboard (only if present in the data).
 PRIMARY_SIGNALS = ["rpm", "speed_kmh", "coolant_temp_c", "engine_load_pct",
-                   "throttle_pct", "battery_voltage", "intake_air_temp_c",
+                   "throttle_pct", "control_module_voltage", "intake_air_temp_c",
                    "manifold_pressure_kpa"]
 
 TIME_COL = "t_s"   # seconds; meaning defined by SessionMetadata.time_basis
@@ -122,6 +161,10 @@ class SessionMetadata:
         d = {k: v for k, v in d.items() if k in cls.__dataclass_fields__}   # tolerate older/newer rows
         d["origin"] = DataOrigin(d["origin"])
         d["time_basis"] = TimeBasis(d["time_basis"])
+        if d.get("column_map"):
+            d["column_map"] = {src: canonical_name(dst) for src, dst in d["column_map"].items()}
+        if d.get("unit_conversions"):
+            d["unit_conversions"] = {canonical_name(k): v for k, v in d["unit_conversions"].items()}
         return cls(**d)
 
 

@@ -38,7 +38,7 @@ from core.schema import TIME_COL
 SEED = 99
 DRAWS = 4
 KS = (3, 5)
-INJ = [("coolant_overheat", "coolant_temp_c", 180), ("voltage_drop", "battery_voltage", 60),
+INJ = [("coolant_overheat", "coolant_temp_c", 180), ("voltage_drop", "control_module_voltage", 60),
        ("flatline", "rpm", 60), ("spike_noise", "speed_kmh", 30)]
 
 
@@ -46,7 +46,7 @@ def other_car(df):
     d = df.copy()
     d["rpm"] = d["rpm"] * 1.18
     d["coolant_temp_c"] = d["coolant_temp_c"] + 6.0
-    d["battery_voltage"] = d["battery_voltage"] - 0.35
+    d["control_module_voltage"] = d["control_module_voltage"] - 0.35
     return d
 
 

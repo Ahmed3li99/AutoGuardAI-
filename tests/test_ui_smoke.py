@@ -48,8 +48,8 @@ def test_demo_flow_results_trip_report(window):
     app.processEvents()
     main = [f for f in st.findings if f.confidence != "low"]
     assert any(f.signal == "coolant_temp_c" and f.severity == "warning" for f in main)
-    assert any(f.signal == "battery_voltage" and f.severity == "warning" for f in main)
-    assert all("مصطنع" in f.ar["evidence"] for f in main if f.signal in ("coolant_temp_c", "battery_voltage"))
+    assert any(f.signal == "control_module_voltage" and f.severity == "warning" for f in main)
+    assert all("مصطنع" in f.ar["evidence"] for f in main if f.signal in ("coolant_temp_c", "control_module_voltage"))
     # "show on chart" moves the Trip screen to the finding
     w.pages["results"]._show(main[0])
     app.processEvents()

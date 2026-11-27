@@ -50,7 +50,7 @@ def test_model_variant_follows_available_sensors():
     assert choose_variant(full) == "full"                                  # 6 of 8 inputs
     assert choose_variant(["rpm", "speed_kmh", "throttle_pct", "mass_air_flow_g_per_s"]) == "drivetrain"
     assert choose_variant(["rpm", "speed_kmh"]) == "drivetrain"            # e.g. the VED fleet
-    assert choose_variant(["coolant_temp_c", "battery_voltage"]) == "full"  # no RPM+speed: nothing to gain
+    assert choose_variant(["coolant_temp_c", "control_module_voltage"]) == "full"  # no RPM+speed: nothing to gain
     assert choose_variant(None) == "full"
 
 

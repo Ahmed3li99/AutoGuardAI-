@@ -4,7 +4,19 @@ Rates are unrounded false alerts per hour measured on the same cars and seconds 
 """
 from __future__ import annotations
 
+import math
+
+import pandas as pd
+
 POOLED = "all"
+CONTEXTS = ("stationary", "moving")          # protocol §2: the two contexts of the claim
+REQUIRED_RATES = (POOLED, *CONTEXTS)
+
+
+def _valid_rate(value) -> bool:
+    """A comparable false-alarm rate: a real, finite, non-negative number (not a bool or text)."""
+    return (isinstance(value, (int, float)) and not isinstance(value, bool)
+            and math.isfinite(value) and value >= 0)
 
 
 def false_alarm_comparison(baseline: dict[str, float], candidate: dict[str, float]) -> tuple[bool, list[str]]:
@@ -12,8 +24,14 @@ def false_alarm_comparison(baseline: dict[str, float], candidate: dict[str, floa
     Pooled ('all'): candidate < baseline (a tie fails: no benefit shown)."""
     reasons = []
     missing = sorted(set(baseline) ^ set(candidate))
-    if POOLED not in baseline or missing:
-        return False, [f"Rates must cover the same contexts including '{POOLED}'; mismatch: {missing or [POOLED]}"]
+    absent = [k for k in REQUIRED_RATES if k not in baseline or k not in candidate]
+    if missing or absent:      # REV-005: no pass without evidence for the pooled rate and both contexts
+        return False, [f"Rates must cover {list(REQUIRED_RATES)} for both systems; "
+                       f"missing: {sorted(set(absent) | set(missing))}"]
+    invalid = [f"{who}.{k}={v!r}" for who, rates in (("baseline", baseline), ("candidate", candidate))
+               for k, v in rates.items() if not _valid_rate(v)]
+    if invalid:
+        return False, [f"Rates must be finite non-negative numbers; insufficient evidence: {invalid}"]
     for context in sorted(set(baseline) - {POOLED}):
         if candidate[context] > baseline[context]:
             reasons.append(f"{context}: {candidate[context]} > baseline {baseline[context]} (regression)")
@@ -34,8 +52,17 @@ def eligible_seconds(trip, warmup_s: float = WARMUP_S):
 
 
 def abstention_rate(eligible, answered) -> float:
-    """Share of eligible seconds without an answer. Answers outside the eligible set do not count."""
+    """Share of eligible seconds without an answer (REV-006). ``answered`` is aligned to the eligible
+    mask by index: a second it does not list, or lists as NA/NaN/False, counts as unanswered.
+    Answers outside the eligible set do not count."""
+    eligible = pd.Series(eligible).fillna(False).astype(bool)
+    if not isinstance(answered, pd.Series):
+        if len(answered) != len(eligible):
+            raise ValueError("Cannot align answers without an index: lengths differ from the eligible mask.")
+        answered = pd.Series(list(answered), index=eligible.index)
+    aligned = answered.reindex(eligible.index)
+    given = aligned.notna() & aligned.map(lambda v: bool(v) if pd.notna(v) else False).astype(bool)
     n = int(eligible.sum())
     if n == 0:
         raise ValueError("No eligible seconds: the decision is 'insufficient evidence', not a rate.")
-    return float((eligible & ~answered).sum()) / n
+    return float((eligible & ~given).sum()) / n

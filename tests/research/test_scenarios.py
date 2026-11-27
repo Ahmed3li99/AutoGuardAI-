@@ -22,10 +22,10 @@ def trip():
 
 def test_new_injection_kinds():
     import pandas as pd
-    df = pd.DataFrame({"t_s": np.arange(100.0), "battery_voltage": 13.8, "coolant_temp_c": 88.0})
-    d = inject(df, [InjectedEvent("voltage_decline", "battery_voltage", 10, 60, "t", 11.6)])
-    assert d["battery_voltage"].iloc[10] == pytest.approx(13.8) and d["battery_voltage"].iloc[59] == pytest.approx(11.6)
-    assert (np.diff(d["battery_voltage"].iloc[10:60]) <= 0).all()
+    df = pd.DataFrame({"t_s": np.arange(100.0), "control_module_voltage": 13.8, "coolant_temp_c": 88.0})
+    d = inject(df, [InjectedEvent("voltage_decline", "control_module_voltage", 10, 60, "t", 11.6)])
+    assert d["control_module_voltage"].iloc[10] == pytest.approx(13.8) and d["control_module_voltage"].iloc[59] == pytest.approx(11.6)
+    assert (np.diff(d["control_module_voltage"].iloc[10:60]) <= 0).all()
     d = inject(df, [InjectedEvent("step_jump", "coolant_temp_c", 20, 30, "t", 15)])
     assert d["coolant_temp_c"].iloc[25] == 103.0 and d["coolant_temp_c"].iloc[30] == 88.0
     d = inject(df, [InjectedEvent("coolant_overheat", "coolant_temp_c", 0, 80, "t")])
@@ -34,14 +34,14 @@ def test_new_injection_kinds():
 
 
 def test_gradual_decline_found_earlier_by_model_than_by_rule(trip):
-    ev = InjectedEvent("voltage_decline", "battery_voltage", 1000, 1600, "lab", 11.6)
+    ev = InjectedEvent("voltage_decline", "control_module_voltage", 1000, 1600, "lab", 11.6)
     r = run_scenario(trip, [ev], ModelRegistry(**REG))
     pd_ = r.per_detector
     assert pd_["rules"]["caught"] == [True] and pd_["expected_vs_actual"]["caught"] == [True]
     assert pd_["expected_vs_actual"]["delay_s"] < pd_["rules"]["delay_s"]
     assert set(pd_) == {"rules", "consistency", "expected_vs_actual"}   # IF and MOMENT left the product
     assert r.modified.meta.origin.value == "synthetic"                # never presented as real data
-    assert any(f.signal == "battery_voltage" for f in r.diff["new"])
+    assert any(f.signal == "control_module_voltage" for f in r.diff["new"])
 
 
 def test_sensor_jump_caught_by_consistency(trip):
@@ -58,8 +58,8 @@ def test_pre_existing_alerts_are_not_credited(trip):
 
 def test_what_if_removes_only_the_related_finding():
     demo = SyntheticDemoDataSource().read_session()
-    w = what_if_normal(demo, "battery_voltage", 1150, 1350, ModelRegistry(**REG))
-    assert [f.signal for f in w.diff["gone"] if f.confidence != "low"] == ["battery_voltage"]
+    w = what_if_normal(demo, "control_module_voltage", 1150, 1350, ModelRegistry(**REG))
+    assert [f.signal for f in w.diff["gone"] if f.confidence != "low"] == ["control_module_voltage"]
     kept = {f.signal for f in w.diff["kept"] if f.confidence != "low"}
     assert "coolant_temp_c" in kept                                      # independent problem remains
     with pytest.raises(ValueError):

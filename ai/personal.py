@@ -58,7 +58,7 @@ SCALE_CLIP = (0.8, 1.2)         # adapted residual scale relative to the base sc
 NOISE_UP_TO = 3.0
 OWN_RANGE_MIN_S = 3 * 3600      # warm seconds needed to use the car's own typical range (else mapped)
 GATE_K = 2.0                    # adapt a signal only if |median offset| >= GATE_K x base noise scale
-OFFSET_ONLY = {"coolant_temp_c", "intake_air_temp_c", "battery_voltage"}   # level shifts, not factors
+OFFSET_ONLY = {"coolant_temp_c", "intake_air_temp_c", "control_module_voltage"}   # level shifts, not factors
 
 
 def vehicle_dir(vehicle_id: int) -> Path:

@@ -16,8 +16,8 @@ from core.playback.replay import ALLOWED_SPEEDS
 from core.schema import CANONICAL_FIELDS, PRIMARY_SIGNALS, TIME_COL, TimeBasis
 
 MAX_POINTS = 3600
-CARD_SIGNALS = ["speed_kmh", "rpm", "coolant_temp_c", "battery_voltage"]
-DEFAULT_PLOTS = ["speed_kmh", "rpm", "coolant_temp_c", "battery_voltage"]
+CARD_SIGNALS = ["speed_kmh", "rpm", "coolant_temp_c", "control_module_voltage"]
+DEFAULT_PLOTS = ["speed_kmh", "rpm", "coolant_temp_c", "control_module_voltage"]
 
 
 class TripPage(QWidget):

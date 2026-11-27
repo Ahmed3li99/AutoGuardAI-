@@ -24,7 +24,7 @@ from momentfm import MOMENTPipeline  # noqa: E402
 from core.data_sources.files import RecordedFileSource  # noqa: E402
 from core.preprocessing.resample import resample_1hz  # noqa: E402
 
-SIGNALS = ["rpm", "speed_kmh", "coolant_temp_c", "battery_voltage"]
+SIGNALS = ["rpm", "speed_kmh", "coolant_temp_c", "control_module_voltage"]
 
 
 def inputs() -> dict[str, torch.Tensor]:

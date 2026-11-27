@@ -24,12 +24,12 @@ from sklearn.ensemble import HistGradientBoostingRegressor
 from ai.artifacts import load_artifact, save_artifact
 from ai.events import Alert, segments, snapshot
 from core.preprocessing.features import acceleration_mps2
-from core.schema import TIME_COL
+from core.schema import TIME_COL, canonical_name
 
-TARGETS = ["coolant_temp_c", "rpm", "battery_voltage", "manifold_pressure_kpa",
+TARGETS = ["coolant_temp_c", "rpm", "control_module_voltage", "manifold_pressure_kpa",
            "engine_load_pct", "intake_air_temp_c", "speed_kmh"]
 CONTEXT_SIGNALS = ["rpm", "speed_kmh", "coolant_temp_c", "engine_load_pct", "throttle_pct",
-                   "manifold_pressure_kpa", "intake_air_temp_c", "battery_voltage"]
+                   "manifold_pressure_kpa", "intake_air_temp_c", "control_module_voltage"]
 SMOOTH_S = 5
 MIN_DURATION_S = 8
 MERGE_GAP_S = 10
@@ -187,9 +187,27 @@ class NormalBehaviorModel:
     @classmethod
     def load(cls, directory: Path) -> "NormalBehaviorModel":
         models, meta = load_artifact(directory, "nbm")
+        models, meta = _canonical_artifact(models, meta)     # artifacts saved before T6 use legacy names
         if meta.get("sklearn_version") != sklearn.__version__:
             meta["load_warning"] = f"Trained with scikit-learn {meta.get('sklearn_version')}"
         return cls(models, meta)
+
+
+def _canonical_artifact(models: dict, meta: dict) -> tuple[dict, dict]:
+    """Translate legacy field names in memory; the file and its hash stay untouched. Regressors take
+    plain arrays, so only the names of targets, input columns and per-signal metadata change."""
+    out = {}
+    for name, m in models.items():
+        m.target = canonical_name(m.target)
+        m.input_columns = [canonical_name(c) for c in m.input_columns]
+        out[canonical_name(name)] = m
+    meta = dict(meta)
+    if meta.get("car_map"):
+        meta["car_map"] = {canonical_name(k): v for k, v in meta["car_map"].items()}
+    for key in ("context_signals", "targets", "inputs", "signals"):
+        if isinstance(meta.get(key), list):
+            meta[key] = [canonical_name(c) for c in meta[key]]
+    return out, meta
 
 
 def typical_ranges(frames: list[pd.DataFrame], target: str) -> dict:

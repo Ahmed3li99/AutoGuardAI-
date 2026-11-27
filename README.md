@@ -29,7 +29,10 @@ dialogs, out of the way.
 
 Brand and UI: the logo, colours, icons and components are documented in
 [docs/DESIGN.md](docs/DESIGN.md), with the matching Figma file. The same logo is used for the EXE icon,
-the window and the PDF header.
+the window and the PDF header. The voltage card and chart are shown in the
+[Arabic replay capture](docs/design-preview/t6-voltage-ar.png); the displayed
+signal is control-module voltage (PID 0x42), i.e. what the ECU sees, not a
+direct battery-terminal measurement.
 
 ## How a trip is checked
 | Method | Role | Trained here? |
@@ -122,6 +125,18 @@ test and demo samples. VED (384 cars, 4,855 h, Apache 2.0) and APMonitor Ford/Ch
 license stated, not bundled): **cross-car validation only**. DieselOBD and Scania APS: **restricted**
 (reasons in the audit). KIT: needs manual download (terms). Evidence: [docs/DATASET_AUDIT.md](docs/DATASET_AUDIT.md). Licenses:
 [ATTRIBUTION.md](ATTRIBUTION.md).
+
+### Voltage CSV compatibility
+
+The old app-exported CSV header is `battery_voltage`; for the documented
+Toyota/PID 0x42 export it is accepted as the canonical field
+`control_module_voltage` (`V`). That field means the voltage seen by the ECU,
+not a direct battery measurement. New exports use `control_module_voltage`,
+while imports continue to accept the legacy header. Other datasets need their
+source-specific mapping and evidence (for example, scan-tool input voltage is
+not automatically a battery or ECU-terminal measurement). See [the T6
+decision](docs/decisions/0003-control-module-voltage-AR.md) and the [data
+catalog](docs/DATA_CATALOG_AR.md).
 
 ## Layout
 ```

@@ -9,7 +9,7 @@ from core.schema import TIME_COL
 
 # Signals the anomaly models consume when available, in this order.
 MODEL_SIGNALS = ["rpm", "speed_kmh", "coolant_temp_c", "engine_load_pct", "throttle_pct",
-                 "manifold_pressure_kpa", "intake_air_temp_c", "battery_voltage"]
+                 "manifold_pressure_kpa", "intake_air_temp_c", "control_module_voltage"]
 
 
 def acceleration_mps2(df: pd.DataFrame) -> pd.Series:

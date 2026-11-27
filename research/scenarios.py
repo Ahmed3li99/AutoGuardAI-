@@ -30,8 +30,8 @@ from core.schema import TIME_COL, DataOrigin, NormalizedSession
 # kind -> (Arabic label, English label, allowed signals or None = any numeric, takes magnitude)
 SCENARIO_KINDS = {
     "coolant_overheat": ("الحرارة بتعلى لحد 112°م", "Coolant rises to 112 °C", ["coolant_temp_c"], False),
-    "voltage_drop": ("الفولت بيقع فجأة لـ 11.4", "Voltage suddenly drops to 11.4 V", ["battery_voltage"], False),
-    "voltage_decline": ("الفولت بيقل بالتدريج", "Voltage declines gradually", ["battery_voltage"], True),
+    "voltage_drop": ("الفولت بيقع فجأة لـ 11.4", "Voltage suddenly drops to 11.4 V", ["control_module_voltage"], False),
+    "voltage_decline": ("الفولت بيقل بالتدريج", "Voltage declines gradually", ["control_module_voltage"], True),
     "flatline": ("الحساس بيثبت على قيمة واحدة", "Sensor freezes at one value", None, False),
     "spike_noise": ("تشويش في القراءة", "Noisy reading", None, False),
     "dropout": ("الحساس بيقطع (مفيش قراءات)", "Sensor drops out (no readings)", None, False),

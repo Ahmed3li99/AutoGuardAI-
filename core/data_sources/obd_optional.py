@@ -35,7 +35,7 @@ READ_ONLY_PIDS: dict[str, tuple[str, str]] = {
     "INTAKE_PRESSURE": ("manifold_pressure_kpa", "kilopascal"),
     "MAF": ("mass_air_flow_g_per_s", "gps"),
     "FUEL_LEVEL": ("fuel_level_pct", "percent"),
-    "CONTROL_MODULE_VOLTAGE": ("battery_voltage", "volt"),
+    "CONTROL_MODULE_VOLTAGE": ("control_module_voltage", "volt"),
     "BAROMETRIC_PRESSURE": ("baro_pressure_kpa", "kilopascal"),
     "AMBIANT_AIR_TEMP": ("ambient_air_temp_c", "degC"),  # python-OBD spelling
 }

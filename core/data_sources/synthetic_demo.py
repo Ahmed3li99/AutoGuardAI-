@@ -24,7 +24,7 @@ REAL_TRIP_FAULTS = [
     InjectedEvent("flatline", "rpm", 700, 760, "Injected: RPM reading frozen while the car keeps moving"),
     InjectedEvent("coolant_overheat", "coolant_temp_c", 900, 1140,
                   "Injected: coolant rises to 112 °C and holds"),
-    InjectedEvent("voltage_drop", "battery_voltage", 1200, 1300,
+    InjectedEvent("voltage_drop", "control_module_voltage", 1200, 1300,
                   "Injected: charging voltage drops to ~11.4 V with engine running"),
 ]
 
@@ -35,7 +35,7 @@ SCENARIOS = {
     "generated_overheat_and_low_voltage": [
         InjectedEvent("coolant_overheat", "coolant_temp_c", 780, 1020,
                       "Injected: coolant rises to 112 °C and holds"),
-        InjectedEvent("voltage_drop", "battery_voltage", 1080, 1180,
+        InjectedEvent("voltage_drop", "control_module_voltage", 1080, 1180,
                       "Injected: charging voltage drops to ~11.4 V with engine running"),
         InjectedEvent("flatline", "rpm", 500, 560,
                       "Injected: RPM reading frozen (stuck-sensor pattern)"),
@@ -70,7 +70,7 @@ def generate_base(duration_s: int = 1500, seed: int = 42) -> pd.DataFrame:
     return pd.DataFrame({TIME_COL: t, "rpm": np.round(rpm, 2), "speed_kmh": np.round(speed),
                          "coolant_temp_c": np.round(coolant, 1), "engine_load_pct": np.round(load, 2),
                          "throttle_pct": np.round(throttle, 2), "intake_air_temp_c": np.round(iat, 1),
-                         "battery_voltage": np.round(volt, 3), "manifold_pressure_kpa": np.round(mapk)})
+                         "control_module_voltage": np.round(volt, 3), "manifold_pressure_kpa": np.round(mapk)})
 
 
 class SyntheticDemoDataSource(VehicleDataSource):

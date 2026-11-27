@@ -75,7 +75,7 @@ def audit_toyota() -> dict:
             "all_missing_signals": [sq.name for sq in q.signals if sq.present == 0],
             "rpm_max": float(d["rpm"].max()), "speed_max": float(d["speed_kmh"].max()),
             "coolant_min": float(d["coolant_temp_c"].min()), "coolant_max": float(d["coolant_temp_c"].max()),
-            "voltage_min": float(d["battery_voltage"].min()), "voltage_median": float(d["battery_voltage"].median()),
+            "voltage_min": float(d["control_module_voltage"].min()), "voltage_median": float(d["control_module_voltage"].median()),
             "frac_rows_rpm_zero": float((d["rpm"] == 0).mean()),
             "trailing_delimiter": f.name in trailing_comma_files,
         })

@@ -11,11 +11,20 @@ import pandas as pd
 
 from ai.approvals import alert_in_decision
 from ai.events import Alert, AnalysisResult, DetectorScores
-from core.schema import NUMERIC_FIELDS, TIME_COL, NormalizedSession, SessionMetadata
+from core.schema import (NUMERIC_FIELDS, TIME_COL, NormalizedSession, SessionMetadata, canonical_name,
+                         reattribute_scan_tool_voltage)
 
 
 def _j(x: Any) -> str:
     return json.dumps(x, default=str)
+
+
+def _canonical_json_list(text: str | None) -> str | None:
+    return text if not text else json.dumps([canonical_name(s) for s in json.loads(text)])
+
+
+def _canonical_json_keys(text: str | None) -> str | None:
+    return text if not text else json.dumps({canonical_name(k): v for k, v in json.loads(text).items()})
 
 
 def _clean_float(v):
@@ -103,6 +112,7 @@ class Repository:
         df = pd.read_sql_query(q, self.conn, params=(vehicle_id,) if vehicle_id is not None else ())
         if len(df):
             df["n_alerts"] = df["n_alerts"] - df["id"].map(self._research_alert_counts()).fillna(0).astype(int)
+            df["signals_json"] = df["signals_json"].map(_canonical_json_list)      # legacy names before T6
         return df
 
     def _research_alert_counts(self) -> dict[int, int]:
@@ -180,6 +190,13 @@ class Repository:
         if TIME_COL not in df:
             df[TIME_COL] = pd.Series(dtype=float)
         quality = json.loads(row["quality_json"]) if row["quality_json"] else None
+        if reattribute_scan_tool_voltage(df, meta):           # REV-008: imports saved before the fix
+            for sig in (quality or {}).get("signals", []):
+                if isinstance(sig, dict) and sig.get("name") == "control_module_voltage":
+                    sig["name"] = "scan_tool_voltage"
+        for sig in (quality or {}).get("signals", []):
+            if isinstance(sig, dict) and "name" in sig:
+                sig["name"] = canonical_name(sig["name"])
         return NormalizedSession(df.reset_index(drop=True), meta), quality
 
     def delete_session(self, session_id: int) -> None:
@@ -239,9 +256,10 @@ class Repository:
 
     @staticmethod
     def _row_to_alert(r: sqlite3.Row) -> Alert:
+        values = {canonical_name(k): v for k, v in json.loads(r["values_json"] or "{}").items()}
         return Alert(r["t_start_s"], r["t_end_s"], r["severity"], r["detector"], r["detector_kind"],
-                     json.loads(r["signals_json"]), r["explanation"], r["peak_score"], r["threshold"],
-                     r["model_version"], json.loads(r["values_json"] or "{}"), r["origin"])
+                     [canonical_name(s) for s in json.loads(r["signals_json"])], r["explanation"], r["peak_score"],
+                     r["threshold"], r["model_version"], values, r["origin"])
 
     def list_alerts(self, session_id: int | None = None, severity: str | None = None,
                     detector_kind: str | None = None, latest_run_only: bool = True) -> pd.DataFrame:
@@ -261,7 +279,11 @@ class Repository:
         if latest_run_only:
             q += " AND a.run_id = (SELECT MAX(id) FROM analysis_runs r WHERE r.session_id = a.session_id)"
         q += " ORDER BY a.session_id DESC, a.t_start_s"
-        return pd.read_sql_query(q, self.conn, params=params)
+        df = pd.read_sql_query(q, self.conn, params=params)
+        if len(df):     # rows saved before T6 carry legacy signal names
+            df["signals_json"] = df["signals_json"].map(_canonical_json_list)
+            df["values_json"] = df["values_json"].map(_canonical_json_keys)
+        return df
 
     # ---- settings -----------------------------------------------------
     def get_setting(self, key: str, default: Any = None) -> Any:

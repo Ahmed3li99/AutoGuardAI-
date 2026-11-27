@@ -11,7 +11,7 @@ log = logging.getLogger(__name__)
 NBM_DIR = MODELS_DIR / "normal_behavior"
 NBM_DRIVETRAIN_DIR = MODELS_DIR / "normal_behavior_drivetrain"
 FULL_INPUTS = ["rpm", "speed_kmh", "coolant_temp_c", "engine_load_pct", "throttle_pct",
-               "manifold_pressure_kpa", "intake_air_temp_c", "battery_voltage"]
+               "manifold_pressure_kpa", "intake_air_temp_c", "control_module_voltage"]
 FULL_MIN = 6      # at least 6 of the 8 inputs present -> full model
 
 

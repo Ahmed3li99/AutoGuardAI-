@@ -12,7 +12,7 @@
     "Absolute throttle position (%)": {"to": "throttle_pct", "unit": "%"},
     "Intake air temperature (°F)": {"to": "intake_air_temp_c", "unit": "degF"},
     "Intake manifold absolute pressure (inHg)": {"to": "manifold_pressure_kpa", "unit": "inHg"},
-    "Input voltage read by the scan tool (V)": {"to": "battery_voltage", "unit": "V"},
+    "Input voltage read by the scan tool (V)": {"to": "scan_tool_voltage", "unit": "V"},
     "Mass air flow rate (lb/min)": {"to": "mass_air_flow_g_per_s", "unit": "lb/min"},
     "Latitude (deg)": {"to": "latitude", "unit": "deg"},
     "Longitude (deg)": {"to": "longitude", "unit": "deg"}

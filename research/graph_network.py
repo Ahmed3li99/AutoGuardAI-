@@ -15,6 +15,7 @@ import numpy as np
 import pandas as pd
 
 from research.telemetry_learning import HISTORY, examples, features, load_npz, save_npz, scaling, values
+from core.schema import canonical_name
 
 
 @dataclass
@@ -145,7 +146,11 @@ class GraphModel:
         meta, a = load_npz(path)
         if meta.get("format") != "autoguard-graph-v1":
             raise ValueError("Not an AutoGuard graph model.")
-        s = meta["signals"]; n = len(s)
+        # Research artifacts written before T6 may still identify PID 0x42 as
+        # battery_voltage. Keep array/channel order intact; only translate the
+        # names used to index current normalized frames.
+        s = [canonical_name(signal) for signal in meta["signals"]]
+        n = len(s)
         if type(meta.get("residual",False)) is not bool or meta.get("loss","mse") not in ("mse","huber"):
             raise ValueError("Invalid graph prediction mode.")
         p = {k[2:]:v for k,v in a.items() if k.startswith("p_")}

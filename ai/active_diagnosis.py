@@ -11,7 +11,7 @@ import numpy as np
 
 PATTERNS = ["normal", "voltage_pattern", "thermal_pattern", "rpm_speed_pattern", "missing_readings"]
 BOUNDS = {"rpm":(500,4500),"speed_kmh":(2,130),"coolant_temp_c":(70,105),
-          "battery_voltage":(12.6,14.8),"engine_load_pct":(5,90),"throttle_pct":(2,90),
+          "control_module_voltage":(12.6,14.8),"engine_load_pct":(5,90),"throttle_pct":(2,90),
           "intake_air_temp_c":(-10,70),"manifold_pressure_kpa":(20,100)}
 
 
@@ -32,7 +32,7 @@ class ActiveScheduler:
         # outcomes: below expected band, inside, above, no response
         table=np.tile([.08,.82,.08,.02],(len(PATTERNS),1))
         table[4]=[.05,.20,.05,.70]
-        if signal=="battery_voltage": table[1]=[.65,.20,.13,.02]
+        if signal=="control_module_voltage": table[1]=[.65,.20,.13,.02]
         if signal in ("coolant_temp_c","intake_air_temp_c"): table[2]=[.08,.20,.70,.02]
         if signal in ("rpm","speed_kmh","engine_load_pct"): table[3]=[.35,.28,.35,.02]
         return table

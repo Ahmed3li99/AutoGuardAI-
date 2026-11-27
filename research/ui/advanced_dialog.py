@@ -141,7 +141,7 @@ class AdvancedDialog(QDialog):
             grid=self._grid(); path=self.forecast_path
             def work():
                 model=ForecastModel.load(path)
-                return {**model.forecast(grid,limits={"coolant_temp_c":105.,"battery_voltage":15.,"rpm":4500.}),
+                return {**model.forecast(grid,limits={"coolant_temp_c":105.,"control_module_voltage":15.,"rpm":4500.}),
                         "signals":model.signals,"model":model.meta}
             self._run("forecast",work)
         self._guard(start)

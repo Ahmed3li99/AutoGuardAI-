@@ -17,6 +17,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 from ai.thresholds import Threshold
+from core.schema import canonical_name
 from core.data_sources.files import sha256_file
 from core.preprocessing.features import window_features
 
@@ -78,8 +79,9 @@ class IFModel:
             meta["load_warning"] = (f"Trained with scikit-learn {meta.get('sklearn_version')}, "
                                     f"running {sklearn.__version__}")
         thr = Threshold(**meta["threshold"]) if meta.get("threshold") else None
-        return cls(joblib.load(directory / "iforest.joblib"), meta["signals"], meta["feature_names"],
-                   meta, thr)
+        # names saved before T6 use battery_voltage; the pipeline takes plain arrays, so translate names only
+        return cls(joblib.load(directory / "iforest.joblib"), [canonical_name(s) for s in meta["signals"]],
+                   [canonical_name(f) for f in meta["feature_names"]], meta, thr)
 
 
 def fit(train_frames: list[pd.DataFrame], signals: list[str], meta: dict) -> IFModel:

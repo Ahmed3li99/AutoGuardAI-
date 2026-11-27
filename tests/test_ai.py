@@ -33,7 +33,7 @@ def test_rule_low_voltage_only_with_engine_running():
     v = np.full(300, 11.5)
     rpm = np.zeros(300)
     rpm[150:] = 800
-    alerts = run_rules(frame(battery_voltage=v, rpm=rpm))
+    alerts = run_rules(frame(control_module_voltage=v, rpm=rpm))
     assert [a.detector for a in alerts] == ["rule:charging_voltage_low"]
     assert alerts[0].t_start_s == 150
 
