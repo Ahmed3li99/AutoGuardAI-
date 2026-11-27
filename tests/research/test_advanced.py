@@ -65,6 +65,28 @@ def test_graph_rejects_untrusted_arrays(graph, tmp_path):
     with pytest.raises(ValueError, match="numerical"): GraphModel.load(path)
 
 
+def test_legacy_voltage_metadata_loads_with_current_name(graph, tmp_path):
+    """T6 renames metadata only; model array/channel positions must not move."""
+    graph_path = tmp_path / "legacy-graph.npz"
+    graph.save(graph_path)
+    graph_meta, graph_arrays = load_npz(graph_path)
+    graph_meta["signals"] = ["rpm", "battery_voltage"]
+    save_npz(graph_path, graph_meta, graph_arrays)
+    loaded_graph = GraphModel.load(graph_path)
+    assert loaded_graph.signals == ["rpm", "control_module_voltage"]
+    assert loaded_graph.mean.shape == (2,) and loaded_graph.adjacency.shape == (2, 2)
+
+    forecast = ForecastModel.fit([trip()], [trip(2)], SIGNALS)
+    forecast_path = tmp_path / "legacy-forecast.npz"
+    forecast.save(forecast_path)
+    forecast_meta, forecast_arrays = load_npz(forecast_path)
+    forecast_meta["signals"] = ["rpm", "battery_voltage"]
+    save_npz(forecast_path, forecast_meta, forecast_arrays)
+    loaded_forecast = ForecastModel.load(forecast_path)
+    assert loaded_forecast.signals == ["rpm", "control_module_voltage"]
+    assert loaded_forecast.weights.shape[2] == 2 and loaded_forecast.mean.shape == (2,)
+
+
 def test_forecast_joint_paths_bands_roundtrip_and_missing(tmp_path):
     model = ForecastModel.fit([trip()], [trip(2)], SIGNALS)
     frame = trip(3)
@@ -117,7 +139,7 @@ def test_federated_clips_and_weights(graph):
 def test_active_scheduler_fairness_and_evidence():
     from ai.active_diagnosis import ActiveScheduler
     scheduler = ActiveScheduler(max_queries=2, budget_s=.25)
-    supported = ["rpm", "speed_kmh", "battery_voltage", "coolant_temp_c", "engine_load_pct"]
+    supported = ["rpm", "speed_kmh", "control_module_voltage", "coolant_temp_c", "engine_load_pct"]
     seen = set()
     for now in range(20):
         plan = scheduler.plan(supported, now)
@@ -126,7 +148,7 @@ def test_active_scheduler_fairness_and_evidence():
             seen.add(item["signal"]); scheduler.observe(item["signal"], None, now)
     assert seen == set(supported)
     scheduler = ActiveScheduler()
-    for now in range(10): scheduler.observe("battery_voltage", 10, now)
+    for now in range(10): scheduler.observe("control_module_voltage", 10, now)
     assert scheduler.summary()["patterns"]["voltage_pattern"] > .5
 
 

@@ -35,6 +35,7 @@ import numpy as np
 import pandas as pd
 
 from ai.thresholds import Threshold
+from core.schema import canonical_name
 from core.paths import MODELS_DIR
 
 SEQ_LEN = 512
@@ -102,7 +103,8 @@ class MomentScorer:
             raise MomentUnavailable(f"Could not load MOMENT on {device}: {type(e).__name__}: {e}") from e
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
         thr = Threshold(**meta["threshold"]) if meta.get("threshold") else None
-        return cls(model, device, meta["signals"], np.array(meta["mean"]), np.array(meta["std"]), meta, thr)
+        signals = [canonical_name(s) for s in meta["signals"]]          # legacy names before T6
+        return cls(model, device, signals, np.array(meta["mean"]), np.array(meta["std"]), meta, thr)
 
     def missing_signals(self, available: list[str]) -> list[str]:
         return [s for s in self.signals if s not in available]

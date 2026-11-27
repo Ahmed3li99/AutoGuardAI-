@@ -102,7 +102,7 @@ class LabDialog(QDialog):
         s = self.state.session
         avail = s.signals if s else []
         self.sig.clear()
-        for sig in (allowed or [x for x in ("rpm", "speed_kmh", "coolant_temp_c", "battery_voltage", "engine_load_pct",
+        for sig in (allowed or [x for x in ("rpm", "speed_kmh", "coolant_temp_c", "control_module_voltage", "engine_load_pct",
                                             "throttle_pct", "intake_air_temp_c", "manifold_pressure_kpa") if x in avail]):
             if sig in avail:
                 self.sig.addItem(signal_label(sig), sig)

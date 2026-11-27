@@ -84,7 +84,7 @@ def test_adaptation_learns_a_different_car():
         d, _ = resample_1hz(s.data, s.signals)
         d["rpm"] *= 1.18
         d["coolant_temp_c"] += 6.0
-        d["battery_voltage"] -= 0.35
+        d["control_module_voltage"] -= 0.35
         return d
     base = NormalBehaviorModel.load(MODELS_DIR / "normal_behavior")
     m = adapt_base_model(base, [car("live14.csv"), car("long4.csv")], [car("drive12.csv")], {"version": "t"})

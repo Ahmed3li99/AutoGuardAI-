@@ -12,7 +12,7 @@
     "Throttle position (%)": {"to": "throttle_pct", "unit": "%"},
     "Intake air temperature (℉)": {"to": "intake_air_temp_c", "unit": "degF"},
     "Ambient air temperature (℉)": {"to": "ambient_air_temp_c", "unit": "degF"},
-    "Control module voltage (V)": {"to": "battery_voltage", "unit": "V"},
+    "Control module voltage (V)": {"to": "control_module_voltage", "unit": "V"},
     "MAF air flow rate (g/sec)": {"to": "mass_air_flow_g_per_s", "unit": "g/s"},
     "Barometric pressure (kPa)": {"to": "baro_pressure_kpa", "unit": "kPa"},
     "Fuel level input (%) (%)": {"to": "fuel_level_pct", "unit": "%"},

@@ -82,20 +82,20 @@ def run_rules(df_1hz: pd.DataFrame, cfg: RuleConfig | None = None, origin: str =
              lambda s: f"Coolant reached {s['coolant_temp_c'].max():.1f} °C (≥ {cfg.coolant_attention_c:g}).",
              "coolant_temp_c", cfg.coolant_attention_c)
 
-    if "battery_voltage" in df_1hz and "rpm" in df_1hz:
-        v, running = df_1hz["battery_voltage"], df_1hz["rpm"] > cfg.running_rpm
+    if "control_module_voltage" in df_1hz and "rpm" in df_1hz:
+        v, running = df_1hz["control_module_voltage"], df_1hz["rpm"] > cfg.running_rpm
         warn = running & (v < cfg.charging_low_warning_v)
         att = running & (v < cfg.charging_low_attention_v) & ~warn
-        emit(warn, "charging_voltage_low", "warning", ["battery_voltage", "rpm"], cfg.voltage_min_duration_s,
-             lambda s: f"Voltage {s['battery_voltage'].min():.2f} V with engine running.",
-             "battery_voltage", cfg.charging_low_warning_v)
-        emit(att, "charging_voltage_low", "attention", ["battery_voltage", "rpm"], cfg.voltage_min_duration_s,
-             lambda s: f"Voltage {s['battery_voltage'].min():.2f} V with engine running.",
-             "battery_voltage", cfg.charging_low_attention_v)
-    if "battery_voltage" in df_1hz:
-        emit(df_1hz["battery_voltage"] > cfg.voltage_high_warning_v, "voltage_high", "warning",
-             ["battery_voltage"], cfg.voltage_min_duration_s,
-             lambda s: f"Voltage {s['battery_voltage'].max():.2f} V.", "battery_voltage", cfg.voltage_high_warning_v)
+        emit(warn, "charging_voltage_low", "warning", ["control_module_voltage", "rpm"], cfg.voltage_min_duration_s,
+             lambda s: f"Voltage {s['control_module_voltage'].min():.2f} V with engine running.",
+             "control_module_voltage", cfg.charging_low_warning_v)
+        emit(att, "charging_voltage_low", "attention", ["control_module_voltage", "rpm"], cfg.voltage_min_duration_s,
+             lambda s: f"Voltage {s['control_module_voltage'].min():.2f} V with engine running.",
+             "control_module_voltage", cfg.charging_low_attention_v)
+    if "control_module_voltage" in df_1hz:
+        emit(df_1hz["control_module_voltage"] > cfg.voltage_high_warning_v, "voltage_high", "warning",
+             ["control_module_voltage"], cfg.voltage_min_duration_s,
+             lambda s: f"Voltage {s['control_module_voltage'].max():.2f} V.", "control_module_voltage", cfg.voltage_high_warning_v)
 
     if "rpm" in df_1hz:
         emit(df_1hz["rpm"] > cfg.rpm_high_attention, "rpm_high", "attention", ["rpm"], cfg.rpm_min_duration_s,

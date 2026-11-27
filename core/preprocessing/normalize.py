@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 
 from core.mapping import ColumnMapping, convert_units, parse_time_column
-from core.schema import (CANONICAL_FIELDS, TIME_COL, DataOrigin, NormalizedSession,
+from core.schema import (CANONICAL_FIELDS, LEGACY_VOLTAGE_NOTE, TIME_COL, DataOrigin, NormalizedSession,
                          SessionMetadata, TimeBasis)
 from core.validation.quality import QualityReport, build_quality_report
 
@@ -85,6 +85,8 @@ def normalize(raw: pd.DataFrame, mapping: ColumnMapping, source_name: str,
     if n_time_nan:
         out = out[out[TIME_COL].notna()]
         notes.append(f"Dropped {n_time_nan} rows without a parseable time value.")
+    if any(src.strip() == "battery_voltage" and r.to == "control_module_voltage" for src, r in rules.items()):
+        notes.append(LEGACY_VOLTAGE_NOTE)                 # REV-008: no evidence of the measurement point
     n_nonmono = int((np.diff(out[TIME_COL].to_numpy()) < 0).sum())
     if n_nonmono:
         notes.append(f"Time went backwards {n_nonmono} times; rows were stably sorted by time.")

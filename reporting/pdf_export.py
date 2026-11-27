@@ -154,13 +154,13 @@ def _fig_to_image(fig, width_cm: float = 17.4) -> Image:
 
 
 LABELS = {"speed_kmh": ("السرعة", "Speed"), "rpm": ("لفات المحرك", "RPM"), "coolant_temp_c": ("حرارة المحرك", "Coolant"),
-          "battery_voltage": ("الفولت", "Voltage"), "engine_load_pct": ("حمل المحرك", "Load"),
+          "control_module_voltage": ("فولت وحدة التحكم", "ECU voltage"), "engine_load_pct": ("حمل المحرك", "Load"),
           "throttle_pct": ("البوابة", "Throttle"), "intake_air_temp_c": ("هوا السحب", "Intake air"),
           "manifold_pressure_kpa": ("ضغط السحب", "MAP")}
 
 
 def _signals_chart(session: NormalizedSession, fs, tx: _Text) -> Image | None:
-    order = ["speed_kmh", "rpm", "coolant_temp_c", "battery_voltage", "engine_load_pct", "throttle_pct"]
+    order = ["speed_kmh", "rpm", "coolant_temp_c", "control_module_voltage", "engine_load_pct", "throttle_pct"]
     sigs = [s for s in order if s in session.signals][:5]
     if not sigs:
         return None
@@ -295,6 +295,14 @@ def build_pdf_report(path: str | Path, session: NormalizedSession, quality: dict
     if vehicle_profile:
         rows.append((tx.pick("بيانات العربية (من المستخدم)", "Vehicle profile (user-entered)"),
                      " ".join(str(vehicle_profile.get(k) or "") for k in ("name", "make", "model", "year")).strip()))
+    volts = []                       # R05/REV-008: which voltage was measured where, from which column
+    for field_name, ar, en in (("control_module_voltage", "فولت الـECU (PID 0x42)", "ECU voltage (PID 0x42)"),
+                               ("scan_tool_voltage", "فولت جهاز الفحص", "scan-tool voltage")):
+        if field_name in session.data and session.data[field_name].notna().any():
+            src = [k for k, v in m.column_map.items() if v == field_name]
+            volts.append(tx.pick(ar, en) + (f" ← {', '.join(src)}" if src else ""))
+    if volts:
+        rows.append((tx.pick("مصدر الفولت", "Voltage source"), "; ".join(volts)))
     if m.unit_conversions:
         rows.append((tx.pick("تحويل وحدات", "Unit conversions"), "; ".join(f"{k}: {v}" for k, v in m.unit_conversions.items())))
     if quality:

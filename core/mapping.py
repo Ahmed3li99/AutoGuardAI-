@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from core.paths import MAPPINGS_DIR
-from core.schema import CANONICAL_FIELDS, TimeBasis
+from core.schema import CANONICAL_FIELDS, TimeBasis, canonical_name
 
 # Conversions to the canonical unit of each field. Keys are (from_unit, canonical_unit).
 _CONVERSIONS: dict[tuple[str, str], Callable[[pd.Series], pd.Series]] = {
@@ -109,8 +109,9 @@ class ColumnMapping:
 
     def resolved_columns(self, source_columns: list[str]) -> dict[str, ColumnRule]:
         if self.canonical_passthrough:
-            return {c: ColumnRule(c, CANONICAL_FIELDS[c].unit) for c in source_columns
-                    if c in CANONICAL_FIELDS}
+            # files exported before T6 carry legacy canonical names (battery_voltage)
+            return {c: ColumnRule(canonical_name(c), CANONICAL_FIELDS[canonical_name(c)].unit)
+                    for c in source_columns if canonical_name(c) in CANONICAL_FIELDS}
         return {k: v for k, v in self.columns.items() if k in source_columns}
 
 
@@ -141,7 +142,7 @@ _ALIASES: dict[str, list[str]] = {
     "engine_load_pct": ["engine_load", "engine_load_pct", "load", "load_pct", "calculated_engine_load"],
     "intake_air_temp_c": ["intake_air_temp", "intake_air_temp_c", "iat", "intake_air_temperature"],
     "ambient_air_temp_c": ["ambient_air_temp", "aat", "ambient_temperature", "ambient_air_temperature"],
-    "battery_voltage": ["battery_voltage", "control_module_voltage", "vpwr", "voltage", "battery"],
+    "control_module_voltage": ["control_module_voltage", "battery_voltage", "vpwr", "voltage", "battery"],
     "throttle_pct": ["throttle", "throttle_pct", "throttle_position", "absolute_throttle_position", "tps"],
     "manifold_pressure_kpa": ["map", "manifold_pressure", "intake_manifold_pressure",
                               "intake_manifold_absolute_pressure", "manifold_pressure_kpa"],

@@ -326,7 +326,7 @@ class CarsDialog(QDialog):
 
 
 # reference points of the base car (Toyota Etios, warm engine) used to put the learned map into words
-_REF = {"coolant_temp_c": 88.0, "battery_voltage": 13.7, "intake_air_temp_c": 45.0, "rpm": 2000.0}
+_REF = {"coolant_temp_c": 88.0, "control_module_voltage": 13.7, "intake_air_temp_c": 45.0, "rpm": 2000.0}
 
 
 def describe_car_map(car_map: dict) -> str:
@@ -345,13 +345,13 @@ def describe_car_map(car_map: dict) -> str:
             continue
         d = yours - ref
         unit_ar, unit_en, thr = {"coolant_temp_c": ("°م", "°C", 1.0), "intake_air_temp_c": ("°م", "°C", 2.0),
-                                 "battery_voltage": ("فولت", "V", 0.1)}[sig]
+                                 "control_module_voltage": ("فولت", "V", 0.1)}[sig]
         if abs(d) >= thr:
             name_ar, name_en = {"coolant_temp_c": ("حرارة محركها", "engine runs"),
                                 "intake_air_temp_c": ("حرارة هوا السحب", "intake air is"),
-                                "battery_voltage": ("فولت الشحن", "charging voltage is")}[sig]
+                                "control_module_voltage": ("فولت الشحن", "charging voltage is")}[sig]
             parts_ar.append(f"{name_ar} {'أعلى' if d > 0 else 'أقل'} بحوالي {abs(d):.1f} {unit_ar}")
-            word = ("hotter" if d > 0 else "cooler") if sig != "battery_voltage" else ("higher" if d > 0 else "lower")
+            word = ("hotter" if d > 0 else "cooler") if sig != "control_module_voltage" else ("higher" if d > 0 else "lower")
             parts_en.append(f"{name_en} {abs(d):.1f} {unit_en} {word}")
     if not parts_ar:
         return pick("الطبيعي بتاع عربيتك قريب جداً من الموديل العام.", "Your car's normal is very close to the general model.")

@@ -1,7 +1,13 @@
 """Ordered schema migrations. Append new (version, sql) tuples; never edit applied ones."""
-from core.schema import NUMERIC_FIELDS
+# Migration 1 is applied on existing databases, so its columns are frozen with their historical names.
+# Renames and new fields are later migrations (v3: battery_voltage -> control_module_voltage).
+V1_READING_FIELDS = ["rpm", "speed_kmh", "coolant_temp_c", "engine_load_pct", "intake_air_temp_c",
+                     "ambient_air_temp_c", "battery_voltage", "throttle_pct", "manifold_pressure_kpa",
+                     "baro_pressure_kpa", "mass_air_flow_g_per_s", "fuel_level_pct", "fuel_rail_pressure_kpa",
+                     "timing_advance_deg", "short_fuel_trim_pct", "long_fuel_trim_pct", "catalyst_temp_c",
+                     "latitude", "longitude"]
 
-_READING_COLS = ",\n    ".join(f"{c} REAL" for c in NUMERIC_FIELDS)
+_READING_COLS = ",\n    ".join(f"{c} REAL" for c in V1_READING_FIELDS)
 
 MIGRATIONS: list[tuple[int, str]] = [
     (1, f"""
@@ -95,5 +101,13 @@ CREATE TABLE settings (
 ALTER TABLE sessions ADD COLUMN is_reference INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE vehicles ADD COLUMN model_json TEXT;
 CREATE INDEX idx_sessions_vehicle ON sessions(vehicle_profile_id);
+"""),
+    # v3: PID 0x42 is the control-module voltage, not a battery measurement (docs/decisions/0003-...)
+    (3, """
+ALTER TABLE readings RENAME COLUMN battery_voltage TO control_module_voltage;
+"""),
+    # v4: scan-tool input voltage is kept apart from PID 0x42 (REV-008)
+    (4, """
+ALTER TABLE readings ADD COLUMN scan_tool_voltage REAL;
 """),
 ]

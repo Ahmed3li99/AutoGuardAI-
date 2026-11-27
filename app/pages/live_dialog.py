@@ -15,7 +15,7 @@ from core.data_sources.base import DataSourceError, Reading
 from core.data_sources.obd_optional import OBDDataSource, load_obd_module
 from core.validation.quality import build_quality_report
 
-LIVE_CARDS = ["speed_kmh", "rpm", "coolant_temp_c", "battery_voltage", "engine_load_pct", "throttle_pct"]
+LIVE_CARDS = ["speed_kmh", "rpm", "coolant_temp_c", "control_module_voltage", "engine_load_pct", "throttle_pct"]
 
 
 class _Signals(QObject):

@@ -13,7 +13,7 @@
     "IAT": {"to": "intake_air_temp_c", "unit": "degF", "unit_inferred": true},
     "FRP": {"to": "fuel_rail_pressure_kpa", "unit": "psi", "unit_inferred": true},
     "BARO": {"to": "baro_pressure_kpa", "unit": "psi", "unit_inferred": true},
-    "VPWR": {"to": "battery_voltage", "unit": "V"},
+    "VPWR": {"to": "control_module_voltage", "unit": "V"},
     "AAT": {"to": "ambient_air_temp_c", "unit": "degF", "unit_inferred": true}
   }
 }

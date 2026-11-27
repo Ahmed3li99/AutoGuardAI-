@@ -23,17 +23,18 @@ MERGE_GAP_S = 20
 
 # Signal "families": a rule on voltage+rpm and a model alert on voltage are one finding.
 # RPM and speed share the "drivetrain" family: a contradiction between them is ONE finding.
-FAMILY = {"coolant_temp_c": "coolant", "battery_voltage": "voltage", "rpm": "drivetrain",
+FAMILY = {"coolant_temp_c": "coolant", "control_module_voltage": "voltage", "rpm": "drivetrain",
           "speed_kmh": "drivetrain", "manifold_pressure_kpa": "intake", "engine_load_pct": "load",
           "intake_air_temp_c": "iat", "throttle_pct": "load", "mass_air_flow_g_per_s": "maf",
           "baro_pressure_kpa": "baro"}
-PRIMARY = {"rule:charging_voltage_low": "battery_voltage", "rule:voltage_high": "battery_voltage",
+PRIMARY = {"rule:charging_voltage_low": "control_module_voltage", "rule:voltage_high": "control_module_voltage",
            "rule:coolant_high": "coolant_temp_c", "rule:rpm_high": "rpm", "rule:rpm_stuck": "rpm",
            "consistency:moving_rpm0": "rpm"}
 
 NAMES = {
     "coolant_temp_c": ("حرارة المحرك", "Engine temperature", "°C"),
-    "battery_voltage": ("فولت البطارية / الشحن", "Battery / charging voltage", "V"),
+    "control_module_voltage": ("فولت كمبيوتر العربية (ECU)", "Control-module voltage (ECU)", "V"),
+    "scan_tool_voltage": ("فولت جهاز الفحص", "Scan-tool voltage", "V"),
     "rpm": ("سرعة دوران المحرك (اللفات)", "Engine speed (RPM)", "rpm"),
     "speed_kmh": ("سرعة العربية", "Vehicle speed", "km/h"),
     "manifold_pressure_kpa": ("ضغط هواء السحب", "Intake manifold pressure", "kPa"),
@@ -58,13 +59,13 @@ KNOWLEDGE = {
         "Engine runs colder than normal after warm-up; possibly a thermostat stuck open or a sensor issue.",
         "راقب مؤشر الحرارة؛ لو فضل واطي اعرضها على ميكانيكي.",
         "Watch the temperature gauge; if it stays low, have the thermostat/sensor checked."),
-    ("battery_voltage", "low"): (
+    ("control_module_voltage", "low"): (
         "الشحن أقل من الطبيعي والمحرك شغال؛ ممكن الدينامو، السير، أو البطارية، أو مجرد خطأ تسجيل.",
         "Charging voltage below normal with the engine running; possibly alternator, belt, battery - "
         "or a logging artefact.",
         "افحص البطارية والدينامو والسير عند كهربائي سيارات، خصوصاً لو لمبة البطارية نوّرت.",
         "Have the battery, alternator and belt tested, especially if the battery warning light comes on."),
-    ("battery_voltage", "high"): (
+    ("control_module_voltage", "high"): (
         "الفولت أعلى من الطبيعي؛ ممكن شحن زيادة (منظم الدينامو) أو خطأ قراءة.",
         "Voltage above normal; possibly over-charging (regulator) or a reading error.",
         "اعرضها على كهربائي سيارات؛ الشحن الزيادة ممكن يضر البطارية.",
@@ -634,8 +635,8 @@ def trip_summary(session: NormalizedSession, language: str = "en") -> list[tuple
             out.append(("متوسط السرعة (وهي ماشية)", "Avg speed (moving)", f"{d.loc[moving, 'speed_kmh'].mean():.0f} km/h"))
     if "coolant_temp_c" in d and d["coolant_temp_c"].notna().any():
         out.append(("حرارة المحرك", "Engine temp", f"{d['coolant_temp_c'].min():.0f}–{d['coolant_temp_c'].max():.0f} °C"))
-    if "battery_voltage" in d and d["battery_voltage"].notna().any():
-        out.append(("فولت الشحن (متوسط)", "Charging voltage (median)", f"{d['battery_voltage'].median():.1f} V"))
+    if "control_module_voltage" in d and d["control_module_voltage"].notna().any():
+        out.append(("فولت الشحن (متوسط)", "Charging voltage (median)", f"{d['control_module_voltage'].median():.1f} V"))
     if "rpm" in d and d["rpm"].notna().any():
         out.append(("أقصى لفات", "Max RPM", f"{d['rpm'].max():.0f}"))
     return out
@@ -668,7 +669,7 @@ def display_name(source_name: str, lang: str = "en") -> str:
 
 
 MODEL_INPUTS = ["rpm", "speed_kmh", "coolant_temp_c", "engine_load_pct", "throttle_pct",
-                "manifold_pressure_kpa", "intake_air_temp_c", "battery_voltage"]
+                "manifold_pressure_kpa", "intake_air_temp_c", "control_module_voltage"]
 
 
 def coverage(result: AnalysisResult | None, session: NormalizedSession, quality: dict | None) -> list[dict]:

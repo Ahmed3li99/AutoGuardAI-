@@ -18,7 +18,7 @@ def test_toyota_trailing_delimiter_alignment(toyota_sample):
     assert s.meta.time_basis == TimeBasis.RELATIVE_RECORDED
     assert s.data["t_s"].is_monotonic_increasing
     assert s.data["rpm"].max() < 5000            # would be ~2000+ run-time seconds if shifted
-    assert 13 < s.data["battery_voltage"].median() < 15
+    assert 13 < s.data["control_module_voltage"].median() < 15
     assert s.data["coolant_temp_c"].between(-40, 130).all()
 
 

@@ -38,7 +38,7 @@ from core.schema import TIME_COL
 SEED = 7
 INJECTIONS = [  # kind, signal, duration_s
     ("coolant_overheat", "coolant_temp_c", 180),
-    ("voltage_drop", "battery_voltage", 60),
+    ("voltage_drop", "control_module_voltage", 60),
     ("flatline", "rpm", 60),
     ("spike_noise", "speed_kmh", 30),
     # sensor faults (targets of the sensor-consistency check)

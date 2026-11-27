@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 SIGNALS = ["rpm", "speed_kmh", "coolant_temp_c", "engine_load_pct", "throttle_pct",
-           "manifold_pressure_kpa", "intake_air_temp_c", "battery_voltage"]
+           "manifold_pressure_kpa", "intake_air_temp_c", "control_module_voltage"]
 HISTORY = 10
 
 

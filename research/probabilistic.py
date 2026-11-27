@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from research.telemetry_learning import HISTORY, examples, features, load_npz, save_npz, scaling
+from core.schema import canonical_name
 
 
 def design(x):
@@ -96,7 +97,11 @@ class ForecastModel:
         m,a=load_npz(path)
         if m.get("format")!="autoguard-forecast-v1":
             raise ValueError("Not an AutoGuard forecast model.")
-        signals=m["signals"]; horizons=tuple(m["horizons"]); n=len(signals); h=len(horizons)
+        # Preserve the stored channel order/arrays while exposing current
+        # canonical names to telemetry helpers and callers.
+        signals = [canonical_name(signal) for signal in m["signals"]]
+        horizons = tuple(m["horizons"])
+        n, h = len(signals), len(horizons)
         if not 2<=n<=32 or len(set(signals))!=n or not 1<=h<=10 or list(horizons)!=sorted(set(horizons)) or min(horizons)<1 or max(horizons)>300:
             raise ValueError("Invalid forecast schema.")
         if (a["mean"].shape!=(n,) or a["scale"].shape!=(n,) or a["weights"].shape!=(1+8*n,h,n)

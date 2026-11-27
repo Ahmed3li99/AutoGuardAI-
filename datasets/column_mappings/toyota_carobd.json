@@ -18,6 +18,6 @@
     "INTAKE_AIR_TEMP": {"to": "intake_air_temp_c", "unit": "degC"},
     "TIMING_ADVANCE": {"to": "timing_advance_deg", "unit": "deg"},
     "CATALYST_TEMPERATURE_BANK1_SENSOR1": {"to": "catalyst_temp_c", "unit": "degC"},
-    "CONTROL_MODULE_VOLTAGE": {"to": "battery_voltage", "unit": "V"}
+    "CONTROL_MODULE_VOLTAGE": {"to": "control_module_voltage", "unit": "V"}
   }
 }

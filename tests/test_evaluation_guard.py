@@ -174,3 +174,49 @@ def test_no_eligible_seconds_is_insufficient_evidence():
     trip = _trip(20)                           # shorter than the warm-up
     with pytest.raises(ValueError, match="insufficient evidence"):
         abstention_rate(eligible_seconds(trip), eligible_seconds(trip))
+
+
+# REV-005 (reopened): passing needs the pooled rate AND both contexts, each a valid comparable rate.
+@pytest.mark.parametrize(("baseline", "candidate"), [
+    ({"all": 0.4}, {"all": 0.2}),                                                      # no context evidence
+    ({"all": 0.4, "stationary": 0.5}, {"all": 0.2, "stationary": 0.3}),                # one context missing
+    ({"all": 0.4, "stationary": 0.5, "moving": 0.3}, {"all": 0.2, "stationary": float("nan"), "moving": 0.1}),
+    ({"all": 0.4, "stationary": 0.5, "moving": 0.3}, {"all": 0.2, "stationary": None, "moving": 0.1}),
+    ({"all": 0.4, "stationary": 0.5, "moving": 0.3}, {"all": 0.2, "stationary": -0.1, "moving": 0.1}),
+    ({"all": float("inf"), "stationary": 0.5, "moving": 0.3}, {"all": 0.2, "stationary": 0.3, "moving": 0.1}),
+    ({"all": 0.4, "stationary": 0.5, "moving": 0.3}, {"all": "0.2", "stationary": 0.3, "moving": 0.1}),
+    ({"all": 0.4, "stationary": 0.5, "moving": 0.3}, {"all": True, "stationary": 0.3, "moving": 0.1}),
+])
+def test_false_alarm_comparison_withholds_a_pass_without_full_valid_evidence(baseline, candidate):
+    from evaluation.criteria import false_alarm_comparison
+    ok, reasons = false_alarm_comparison(baseline, candidate)
+    assert not ok and reasons
+
+
+# REV-006 (reopened): the denominator is the eligible mask; answers are aligned to it, missing = not answered.
+def test_abstention_aligns_answers_and_treats_missing_as_unanswered():
+    import pandas as pd
+    from evaluation.criteria import abstention_rate, eligible_seconds
+    trip = _trip()
+    eligible = eligible_seconds(trip)
+    idx = eligible[eligible].index
+    assert abstention_rate(eligible, pd.Series(True, index=idx[:80])) == pytest.approx(0.20)   # 80 indexes only
+    na = pd.Series(True, index=idx, dtype=object)
+    na[idx[80:]] = pd.NA
+    assert abstention_rate(eligible, na) == pytest.approx(0.20)                                # 20 pd.NA
+    nullable = pd.Series(True, index=idx, dtype="boolean")
+    nullable[idx[80:]] = pd.NA
+    assert abstention_rate(eligible, nullable) == pytest.approx(0.20)
+    floats = pd.Series(1.0, index=idx)
+    floats[idx[80:]] = float("nan")
+    assert abstention_rate(eligible, floats) == pytest.approx(0.20)                            # NaN = no answer
+    extra = pd.Series(True, index=trip.index)                                                  # outside answers ignored
+    assert abstention_rate(eligible, extra) == 0.0
+
+
+def test_abstention_refuses_answers_it_cannot_align():
+    import numpy as np
+    from evaluation.criteria import abstention_rate, eligible_seconds
+    eligible = eligible_seconds(_trip())
+    with pytest.raises(ValueError, match="align"):
+        abstention_rate(eligible, np.ones(5, dtype=bool))       # wrong length, no index
