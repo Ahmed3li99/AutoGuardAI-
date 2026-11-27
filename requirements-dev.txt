@@ -1,5 +1,6 @@
 -r requirements.txt
 pytest==9.1.1
+pytest-qt==4.5.0    # qtbot fixture: asserts on real widgets, not just their data
 pymupdf==2.0        # reads generated PDFs in tests
 psutil==7.2.2
 pyinstaller==6.22.3
