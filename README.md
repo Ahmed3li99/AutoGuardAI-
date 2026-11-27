@@ -12,10 +12,11 @@ do. It runs fully offline, and all data stays on the PC.
 
 ## The app (4 screens, Arabic/English, "Black Box" identity)
 
-**Research tools (not in the app since 2026-11-27):** sensor-graph analysis, multi-horizon forecasts,
-active PID acquisition, WAV/accelerometer/OBD fusion, federated training and the scenario lab live in
-`research/` and are no longer reachable from the app or packaged
-([decision](docs/decisions/0002-move-research-extras-AR.md), [usage and limits](docs/ADVANCED_ANALYSIS.md)).
+**Research tools (not in the app since 2026-11-27):** WAV/accelerometer/OBD fusion and the scenario lab
+live in `research/` and are not reachable from the app or packaged
+([decision](docs/decisions/0002-move-research-extras-AR.md)). Sensor-graph analysis, forecasts and
+federated training were deleted with their models ([decision](docs/decisions/0004-delete-old-models-AR.md));
+[ADVANCED_ANALYSIS](docs/ADVANCED_ANALYSIS.md) is kept as a historical record.
 
 | Screen | What it does |
 |---|---|
@@ -43,7 +44,8 @@ direct battery-terminal measurement.
 Since 2026-11-27 only models approved in `models/approvals.json` can shape the verdict; none is approved yet,
 so the verdict uses the limit rules, sensor consistency and the trouble-code scan, and the expected-vs-actual
 model is shown as experimental in the technical details. Isolation Forest and MOMENT were removed from the app
-(`docs/decisions/0001-remove-iforest-moment-AR.md`); the results below are historical.
+(`docs/decisions/0001-remove-iforest-moment-AR.md`) and their files deleted on 2026-11-27
+(`docs/decisions/0004-delete-old-models-AR.md`); the results below are historical.
 
 ## Key results (executed; see [docs/EVALUATION.md](docs/EVALUATION.md))
 26 held-out trips (8.8 h) of a Toyota Etios, never used for training or threshold setting:
@@ -142,11 +144,11 @@ catalog](docs/DATA_CATALOG_AR.md).
 ```
 app/        PySide6 UI: pages (home, trip, results, report, live, settings, tech details), i18n, theme, icons, assets (logo)
 ai/         rules, expected-vs-actual, approval gate, thresholds, pipeline, explain
-research/   Isolation Forest and MOMENT, removed from the app (docs/decisions/0001-remove-iforest-moment-AR.md)
+research/   audio/motion fusion and the scenario lab (outside the app); old models deleted (docs/decisions/0004-delete-old-models-AR.md)
 core/       schema, mapping, sources (files, synthetic demo, OBD, simulated adapter), validation, replay
 database/   SQLite migrations + repositories        reporting/  PDF (AR/EN) + CSV
 experiments/ audit, training, calibration, adaptation, evaluation, sanity check
-models/     normal_behavior*/ (used), approvals.json (approval ledger); iforest/ and moment-1-small*/ are research only
+models/     normal_behavior*/ (current, experimental), approvals.json (approval ledger)
 ```
 
 ## Known limitations

@@ -9,7 +9,9 @@ Part B - SYNTHETIC injection stress test: documented anomalies are injected
          real-world fault-detection performance.
 Part C - latency / memory.
 
-Usage:  python experiments/evaluate_anomalies.py [--device cuda|cpu|auto]
+Usage:  python experiments/evaluate_anomalies.py
+Isolation Forest and MOMENT were deleted on 2026-11-27 (docs/decisions/0004-...); their historical
+results stay in docs/EVALUATION.md.
 Output: data/processed/evaluation_results.json
 """
 from __future__ import annotations
@@ -19,19 +21,15 @@ import json
 import math
 import os
 import time
-import tracemalloc
 
 import numpy as np
 from sklearn.metrics import average_precision_score, roc_auc_score
 
 from common import PROCESSED, ROOT, load_partition, toyota_split
 
-from research.isolation_forest_baseline import IFModel
 from ai.normal_behavior import NormalBehaviorModel
-from research.moment_inference import ADAPTED_MODEL_DIR, BASE_MODEL_DIR, MomentScorer
 from ai.consistency import run_consistency
 from ai.rules_baseline import run_rules
-from ai.thresholds import scores_to_alerts
 from core.analytics.injection import InjectedEvent, changes_data, inject, label_vector
 from core.schema import TIME_COL
 
@@ -59,21 +57,13 @@ def wilson(k: int, n: int, z: float = 1.96) -> list[float] | None:
     return [round(c - h, 3), round(c + h, 3)]
 
 
-def detect_all(df, ifm, moments: dict, nbm=None, origin="recorded"):
+def detect_all(df, nbm=None, origin="recorded"):
     """Returns {detector: (per-second scores or None, alerts, seconds)}."""
     out = {}
     t0 = time.perf_counter()
     out["rules"] = (None, run_rules(df, origin=origin), time.perf_counter() - t0)
     t0 = time.perf_counter()
     out["consistency"] = (None, run_consistency(df, origin=origin), time.perf_counter() - t0)
-    t0 = time.perf_counter()
-    s, c = ifm.score(df)
-    out["isolation_forest"] = (s, scores_to_alerts(df, s, ifm.threshold, "if", ifm.version, c),
-                               time.perf_counter() - t0)
-    for key, mom in moments.items():
-        t0 = time.perf_counter()
-        s, c, _ = mom.score(df)
-        out[key] = (s, scores_to_alerts(df, s, mom.threshold, key, mom.version, c), time.perf_counter() - t0)
     if nbm is not None:
         t0 = time.perf_counter()
         pred = nbm.predict(df)
@@ -83,28 +73,18 @@ def detect_all(df, ifm, moments: dict, nbm=None, origin="recorded"):
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--device", default="auto")
-    args = ap.parse_args()
+    argparse.ArgumentParser().parse_args()
     split = toyota_split()
     test = load_partition(split["test"])
-    ifm = IFModel.load(ROOT / "models" / "iforest")
-    moments = {}
-    for key, mdir in (("moment", BASE_MODEL_DIR), ("moment_adapted", ADAPTED_MODEL_DIR)):
-        try:
-            moments[key] = MomentScorer.load(mdir, args.device)
-        except Exception as e:
-            print(f"{key} unavailable:", e)
     try:
         nbm = NormalBehaviorModel.load(ROOT / "models" / "normal_behavior")
     except FileNotFoundError:
         nbm = None
-    dets = ["rules", "consistency", "isolation_forest", *moments] + (["expected_vs_actual"] if nbm else [])
-    scorers = {"isolation_forest": ifm, **moments, "expected_vs_actual": nbm}
+    dets = ["rules", "consistency"] + (["expected_vs_actual"] if nbm else [])
+    scorers = {"expected_vs_actual": nbm}
     res = {"test_trips": split["test"], "n_test_trips": len(test),
            "test_seconds": int(sum(len(f) for f in test.values())),
-           "versions": {d: getattr(scorers.get(d), "version", {"rules": "rules-v1", "consistency": "consistency-v1"}.get(d)) for d in dets},
-           "moment_device": next(iter(moments.values())).device if moments else None}
+           "versions": {d: getattr(scorers.get(d), "version", {"rules": "rules-v1", "consistency": "consistency-v1"}.get(d)) for d in dets}}
 
     # ---- A: unmodified test trips --------------------------------------
     a = {d: {"alerts": 0, "alert_seconds": 0, "above_thr_seconds": 0, "scored_seconds": 0,
@@ -113,7 +93,7 @@ def main() -> None:
     clean_alerts: dict[str, dict] = {}       # trip -> detector -> alerts on the UNMODIFIED trip
     for name, df in test.items():
         cat = name.rstrip(".csv").rstrip("0123456789")
-        out = detect_all(df, ifm, moments, nbm)
+        out = detect_all(df, nbm)
         clean_alerts[name] = {d: out[d][1] for d in dets}
         for d in dets:
             sc, alerts, sec = out[d]
@@ -160,7 +140,7 @@ def main() -> None:
                 invalid[kind] += 1
                 continue
             y = label_vector(dfi[TIME_COL].to_numpy(), [ev])
-            out = detect_all(dfi, ifm, moments, nbm, origin="synthetic")
+            out = detect_all(dfi, nbm, origin="synthetic")
             app_hit = False
             for d in dets:
                 sc, alerts, _ = out[d]
@@ -210,20 +190,6 @@ def main() -> None:
         s = sum(y for _, y in timing[d])
         c[d] = {"seconds_total": round(s, 3), "ms_per_hour_of_data": round(1000 * s / (n / 3600), 1)}
     big = max(test.values(), key=len)
-    for key, mom in moments.items():
-        import torch
-        if mom.device == "cuda":
-            torch.cuda.reset_peak_memory_stats()
-            mom.score(big)
-            c[key]["cuda_peak_mb_longest_trip"] = round(torch.cuda.max_memory_allocated() / 2**20, 1)
-        cpu = MomentScorer.load(BASE_MODEL_DIR if key == "moment" else ADAPTED_MODEL_DIR, "cpu")
-        tracemalloc.start()
-        t0 = time.perf_counter()
-        cpu.score(big)
-        c[key]["cpu_seconds_longest_trip"] = round(time.perf_counter() - t0, 2)
-        c[key]["cpu_python_heap_peak_mb"] = round(tracemalloc.get_traced_memory()[1] / 2**20, 1)
-        tracemalloc.stop()
-        c[key]["longest_trip_seconds"] = len(big)
     if nbm is not None:
         t0 = time.perf_counter()
         nbm.score(big)

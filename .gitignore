@@ -8,11 +8,8 @@ build/
 dist/
 # Raw third-party datasets: downloaded locally, not redistributed via git
 data/raw/
-# Large third-party weights: provisioned by tools/download_moment.py (hashes in PROVENANCE.json)
-models/moment-1-small/model.safetensors
 models/_eval*/
 *.sqlite3
-models/moment-1-small-carobd/
 
 # Local caches built from raw datasets (rebuild with experiments/build_clean_dataset.py)
 data/processed/*.pkl
