@@ -21,3 +21,5 @@ data/processed/*.pkl
 .local-review/
 # Tool-local backup written by `graphify install`
 .claude/settings.json.graphify-bak
+# Knowledge graph built locally by graphify (owner decision 2026-11-27: not committed)
+graphify-out/
