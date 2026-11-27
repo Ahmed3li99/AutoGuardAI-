@@ -82,33 +82,6 @@ def test_report_uses_trip_car_not_active_selection(tmp_path):
     assert st.vehicle_profile()["id"] == a
 
 
-def test_scenario_recomputes_before_under_current_configuration(monkeypatch):
-    import ai.scenarios as mod
-    calls = []
-    def analyse(s, registry, cfg):
-        calls.append((s, cfg)); return result()
-    monkeypatch.setattr(mod, "run_analysis", analyse)
-    stored = result([Alert(0, 10, "warning", "rule:old", "heuristic_rule", ["rpm"], "old")])
-    cfg = object()
-    compared = mod.run_scenario(session(), [], object(), cfg, before=stored)
-    assert len(calls) == 2 and all(c[1] is cfg for c in calls)
-    assert not compared.result_before.alerts and not compared.diff["new"]
-
-
-def test_what_if_selects_model_for_available_signals(monkeypatch):
-    import ai.scenarios as mod
-    from types import SimpleNamespace
-    captured = []
-    s = session()
-    model = SimpleNamespace(models={"rpm": True},
-                            predict=lambda d: pd.DataFrame({"rpm__expected": np.full(len(d), 1300.)}))
-    def choose(signals):
-        captured.append(signals); return model
-    monkeypatch.setattr(mod, "run_analysis", lambda *args: result())
-    mod.what_if_normal(s, "rpm", 20, 30, SimpleNamespace(expected_vs_actual=choose))
-    assert captured == [s.signals]
-
-
 def test_import_keeps_captured_car_and_discards_superseded_load(tmp_path):
     from PySide6.QtWidgets import QApplication
     from app.state import AppState

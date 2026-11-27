@@ -6,10 +6,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ai.graph_network import GraphModel
-from ai.probabilistic import ForecastModel
-from ai.telemetry_learning import examples, features, load_npz, save_npz
-from ai.federation import ClientUpdate, aggregate, local_update, new_round
+from research.graph_network import GraphModel
+from research.probabilistic import ForecastModel
+from research.telemetry_learning import examples, features, load_npz, save_npz
+from research.federation import ClientUpdate, aggregate, local_update, new_round
 
 SIGNALS = ["rpm", "engine_load_pct"]
 
@@ -144,7 +144,7 @@ def test_active_obd_only_supported_read_queries():
 
 
 def test_multimodal_files_alignment_and_event(tmp_path):
-    from ai.multimodal import analyse_files, audio_features, export_event_clip
+    from research.multimodal import analyse_files, audio_features, export_event_clip
     from core.schema import NormalizedSession, SessionMetadata, DataOrigin, TimeBasis
     rate, seconds = 2000, 160
     t = np.arange(rate*seconds) / rate
@@ -180,7 +180,7 @@ def test_advanced_dialog_renders_graph_forecast(graph, tmp_path):
     from database.connection import connect
     from database.repositories import Repository
     from app.state import AppState
-    from app.pages.advanced_dialog import AdvancedDialog
+    from research.ui.advanced_dialog import AdvancedDialog
     app = QApplication.instance() or QApplication([])
     state = AppState(Repository(connect(tmp_path / "ui.db")))
     dialog = AdvancedDialog(state)

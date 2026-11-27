@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from ai.telemetry_learning import HISTORY, examples, features, load_npz, save_npz, scaling
+from research.telemetry_learning import HISTORY, examples, features, load_npz, save_npz, scaling
 
 
 def design(x):

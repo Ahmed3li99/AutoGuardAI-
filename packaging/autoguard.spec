@@ -13,7 +13,6 @@ datas = [
     (str(ROOT / "models" / "approvals.json"), "models"),   # approval gate; without it nothing is approved
     (str(ROOT / "models" / "normal_behavior"), "models/normal_behavior"),
     (str(ROOT / "models" / "normal_behavior_drivetrain"), "models/normal_behavior_drivetrain"),
-    (str(ROOT / "models" / "advanced"), "models/advanced"),
     (str(ROOT / "app" / "assets"), "app/assets"),
     (str(ROOT / "ATTRIBUTION.md"), "."),
 ]

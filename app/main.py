@@ -61,16 +61,12 @@ def selftest(out_dir: str) -> int:
         sim.open()
         sim_vals = sim.poll_once().values
         sim.close()
-        # v0.3 features inside the frozen build: scenario lab, what-if, car adaptation
+        # car adaptation inside the frozen build (scenario lab and what-if moved to research/, T4)
         from ai.normal_behavior import NormalBehaviorModel
         from ai.personal import adapt_base_model
-        from ai.scenarios import run_scenario, what_if_normal
-        from core.analytics.injection import InjectedEvent
         from core.preprocessing.resample import resample_1hz
         from core.schema import DataOrigin, NormalizedSession, SessionMetadata, TimeBasis
         lab_reg = ModelRegistry()
-        lab = run_scenario(s, [InjectedEvent("voltage_decline", "battery_voltage", 1000, 1600, "selftest", 11.6)], lab_reg)
-        wf = what_if_normal(demo, "battery_voltage", 1150, 1350, lab_reg)
         frames = [resample_1hz(x.data, x.signals)[0] for x in (s, RecordedFileSource(SAMPLE_DIR / "toyota_carobd_ufpe7.csv").read_session())]
         for f in frames:                    # a "hotter" car, so the adaptation code path really runs
             f["coolant_temp_c"] = f["coolant_temp_c"] + 6.0
@@ -98,9 +94,7 @@ def selftest(out_dir: str) -> int:
         assert all(res["brand_assets"].values())
         res["spike_check"] = sorted({a.detector for a in run_consistency(glitch) if a.detector.endswith("_spike")})
         assert res["spike_check"] == ["consistency:rpm_spike"]
-        res.update(lab_detection={d: v["delay_s"] for d, v in lab.per_detector.items()},
-                   what_if_gone=[f.en["title"] for f in wf.diff["gone"] if f.confidence != "low"],
-                   adaptation_car_map=adapted.meta.get("car_map"),
+        res.update(adaptation_car_map=adapted.meta.get("car_map"),
                    consistency_status=r.detector_status.get("consistency", {}).get("status"))
         assert isinstance(base_nbm, NormalBehaviorModel)
         res.update(ok=True, rows=len(s.data), quality=src.quality.status, n_alerts=len(r.alerts),

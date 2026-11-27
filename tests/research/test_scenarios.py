@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 
 from ai.model_registry import ModelRegistry
-from ai.scenarios import run_scenario, what_if_normal
+from research.scenarios import run_scenario, what_if_normal
 from core.analytics.injection import InjectedEvent, inject
 from core.data_sources.files import RecordedFileSource
 from core.data_sources.synthetic_demo import SyntheticDemoDataSource
@@ -72,7 +72,7 @@ def test_lab_dialog_runs(tmp_path):
     from PySide6.QtWidgets import QApplication
 
     from app.main_window import MainWindow
-    from app.pages.lab_dialog import LabDialog
+    from research.ui.lab_dialog import LabDialog
     from app.state import AppState
     from database.connection import connect
     from database.repositories import Repository

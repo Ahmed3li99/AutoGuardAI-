@@ -4,8 +4,8 @@ import numpy as np
 
 from common import ROOT, load_partition, toyota_split
 from evaluate_other_cars import ved_frames, load_1hz, segments_by_gap, APM
-from ai.graph_network import GraphModel
-from ai.probabilistic import ForecastModel
+from research.graph_network import GraphModel
+from research.probabilistic import ForecastModel
 from ai.events import segments
 from core.analytics.injection import inject, InjectedEvent
 

@@ -21,8 +21,8 @@ import time
 from urllib.parse import urlsplit
 from urllib.request import Request
 
-from ai.federation import ClientUpdate, validate_update
-from ai.graph_network import GraphModel
+from research.federation import ClientUpdate, validate_update
+from research.graph_network import GraphModel
 
 MAX_BYTES = 2 * 1024 * 1024
 

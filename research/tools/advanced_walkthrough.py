@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 import sys
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 OUT = ROOT / ".test-tmp" / "advanced-ui"
@@ -15,7 +15,7 @@ from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QFontDatabase
 from PySide6.QtCore import QEventLoop, QTimer
 from app.state import AppState
-from app.pages.advanced_dialog import AdvancedDialog
+from research.ui.advanced_dialog import AdvancedDialog
 from app.theme import QSS, configure_pyqtgraph
 from core.data_sources.files import RecordedFileSource
 from core.paths import SAMPLE_DIR

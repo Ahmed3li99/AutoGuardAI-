@@ -6,7 +6,7 @@ import types
 
 from PyInstaller.archive.readers import CArchiveReader
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def signature(code):
@@ -21,10 +21,10 @@ def main():
     archive = CArchiveReader(str(ROOT / "dist/AutoGuardAI/AutoGuardAI.exe"))
     assert not (ROOT / "dist/AutoGuardAI/_internal/icuuc.dll").exists(), "Bundled ICU shadows the Windows API used by Qt"
     pyz = archive.open_embedded_archive("PYZ.pyz")
-    modules = ["ai.federated_transport", "ai.active_diagnosis", "ai.advanced_service", "ai.graph_network", "ai.federation",
-               "ai.multimodal", "ai.probabilistic", "ai.telemetry_learning", "ai.scenarios",
+    modules = ["research.federated_transport", "ai.active_diagnosis", "research.advanced_service", "research.graph_network", "research.federation",
+               "research.multimodal", "research.probabilistic", "research.telemetry_learning", "research.scenarios",
                "ai.consistency", "ai.pipeline", "app.state", "app.main_window",
-               "app.pages.advanced_dialog", "app.pages.live_dialog", "app.pages.results_page",
+               "research.ui.advanced_dialog", "app.pages.live_dialog", "app.pages.results_page",
                "database.repositories", "core.data_sources.obd_optional"]
     for name in modules:
         path = ROOT / (name.replace(".", "/") + ".py")

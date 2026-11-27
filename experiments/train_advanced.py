@@ -2,7 +2,7 @@
 import json
 
 from common import ROOT, load_partition, toyota_split
-from ai.advanced_service import train_models
+from research.advanced_service import train_models
 
 
 def main():
