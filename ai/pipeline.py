@@ -15,7 +15,7 @@ from ai.model_registry import ModelRegistry
 from ai.rules_baseline import RuleConfig, run_rules
 from ai.thresholds import scores_to_alerts
 from core.preprocessing.resample import resample_1hz
-from core.schema import TIME_COL, NormalizedSession, TimeBasis
+from core.schema import SIGNAL_ATTRIBUTION, TIME_COL, NormalizedSession, TimeBasis
 
 log = logging.getLogger(__name__)
 MIN_SECONDS_FOR_MODELS = 60
@@ -121,6 +121,7 @@ def run_analysis(session: NormalizedSession, registry: ModelRegistry,
                           {"rules": rule_cfg.to_dict(), "resample": {"seconds": rinfo.seconds,
                                                                      "filled_cells": rinfo.filled_cells},
                            "notes": notes,
+                           "signal_attribution": SIGNAL_ATTRIBUTION,
                            "approval_gate": {"version": GATE_VERSION, "ledger": str(ledger_path),
                                              "ledger_error": ledger.get("error")}})
 

@@ -96,11 +96,24 @@ LEGACY_VOLTAGE_NOTE = ("Voltage column 'battery_voltage' from a file exported be
                        "control-module voltage (PID 0x42), but the file does not record where it was measured.")
 
 
+# Analyses computed with the corrected voltage attribution carry this mark in their config. A saved
+# analysis without it, on a session whose import mis-filed a scan-tool voltage, is held back (REV-008).
+SIGNAL_ATTRIBUTION = "voltage-attribution-v2"
+STALE_VOLTAGE_REASON = ("This saved analysis was computed before 2026-11-27, when the scan-tool voltage of this "
+                        "file was read as control-module voltage. Its voltage results are held back; "
+                        "re-analyse the trip to update them (REV-008).")
+
+
+def legacy_scan_tool_sources(column_map: dict) -> list[str]:
+    """Source headers of a scan-tool voltage that an older import stored as control_module_voltage."""
+    return [src for src, dst in (column_map or {}).items()
+            if dst == "control_module_voltage" and src.strip() in SCAN_TOOL_VOLTAGE_HEADERS]
+
+
 def reattribute_scan_tool_voltage(df, meta) -> bool:
     """Move a scan-tool voltage that an older import stored as control_module_voltage back to
     scan_tool_voltage, using the session's recorded source header. Returns True when it moved."""
-    sources = [src for src, dst in meta.column_map.items()
-               if dst == "control_module_voltage" and src.strip() in SCAN_TOOL_VOLTAGE_HEADERS]
+    sources = legacy_scan_tool_sources(meta.column_map)
     if not sources or "control_module_voltage" not in df or "scan_tool_voltage" in df:
         return False
     df.columns = ["scan_tool_voltage" if c == "control_module_voltage" else c for c in df.columns]   # same frame

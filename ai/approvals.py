@@ -84,7 +84,9 @@ def decision_alerts(result: AnalysisResult | None) -> list[Alert]:
     runs saved before the gate carry no mark and are therefore treated as research."""
     if result is None:
         return []
-    return [a for a in result.alerts if alert_in_decision(a.detector, result.detector_status)]
+    stale = set(result.config.get("stale_signals") or [])     # REV-008: computed from a mis-filed signal
+    return [a for a in result.alerts if alert_in_decision(a.detector, result.detector_status)
+            and not stale.intersection(a.signals)]
 
 
 def research_alerts(result: AnalysisResult | None) -> list[Alert]:

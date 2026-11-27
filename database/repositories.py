@@ -11,8 +11,8 @@ import pandas as pd
 
 from ai.approvals import alert_in_decision
 from ai.events import Alert, AnalysisResult, DetectorScores
-from core.schema import (NUMERIC_FIELDS, TIME_COL, NormalizedSession, SessionMetadata, canonical_name,
-                         reattribute_scan_tool_voltage)
+from core.schema import (NUMERIC_FIELDS, SIGNAL_ATTRIBUTION, STALE_VOLTAGE_REASON, TIME_COL, NormalizedSession,
+                         SessionMetadata, canonical_name, legacy_scan_tool_sources, reattribute_scan_tool_voltage)
 
 
 def _j(x: Any) -> str:
@@ -112,8 +112,23 @@ class Repository:
         df = pd.read_sql_query(q, self.conn, params=(vehicle_id,) if vehicle_id is not None else ())
         if len(df):
             df["n_alerts"] = df["n_alerts"] - df["id"].map(self._research_alert_counts()).fillna(0).astype(int)
+            df["n_alerts"] = df["n_alerts"] - df["id"].map(self._stale_alert_counts()).fillna(0).astype(int)
             df["signals_json"] = df["signals_json"].map(_canonical_json_list)      # legacy names before T6
         return df
+
+    def _stale_alert_counts(self) -> dict[int, int]:
+        """Non-model voltage alerts held back in each session's latest run (REV-008)."""
+        rows = self.conn.execute(
+            """SELECT a.session_id, a.signals_json, r.config_json FROM alerts a JOIN analysis_runs r ON r.id = a.run_id
+               WHERE a.detector NOT LIKE 'model:%'
+                 AND a.run_id = (SELECT MAX(id) FROM analysis_runs r2 WHERE r2.session_id = a.session_id)""").fetchall()
+        out: dict[int, int] = {}
+        for sid, signals_json, config_json in rows:
+            signals = {canonical_name(s) for s in json.loads(signals_json)}
+            if ("control_module_voltage" in signals
+                    and self._run_predates_voltage_fix(sid, json.loads(config_json or "{}"))):
+                out[sid] = out.get(sid, 0) + 1
+        return out
 
     def _research_alert_counts(self) -> dict[int, int]:
         """Model alerts in each session's latest run that the approval gate keeps out of the verdict.
@@ -250,9 +265,18 @@ class Repository:
                                                    json.loads(r["threshold_json"]) if r["threshold_json"] else None)
         alerts = [self._row_to_alert(r) for r in
                   self.conn.execute("SELECT * FROM alerts WHERE run_id=? ORDER BY t_start_s", (run["id"],))]
+        config = json.loads(run["config_json"] or "{}")
+        if self._run_predates_voltage_fix(session_id, config):      # REV-008: stored rows stay untouched
+            config["stale_signals"] = ["control_module_voltage"]
+            config["stale_reason"] = STALE_VOLTAGE_REASON
         return run["id"], AnalysisResult(alerts, scores, json.loads(run["detector_status_json"]),
-                                         json.loads(run["timing_json"] or "{}"),
-                                         json.loads(run["config_json"] or "{}"))
+                                         json.loads(run["timing_json"] or "{}"), config)
+
+    def _run_predates_voltage_fix(self, session_id: int, config: dict) -> bool:
+        if config.get("signal_attribution") == SIGNAL_ATTRIBUTION:
+            return False
+        row = self.conn.execute("SELECT meta_json FROM sessions WHERE id=?", (session_id,)).fetchone()
+        return bool(row and legacy_scan_tool_sources(json.loads(row["meta_json"]).get("column_map")))
 
     @staticmethod
     def _row_to_alert(r: sqlite3.Row) -> Alert:

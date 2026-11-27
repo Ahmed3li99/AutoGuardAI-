@@ -545,6 +545,12 @@ def scan_brief(meta: dict | str | None, language: str) -> str:
 def verdict(fs: list[Finding], result: AnalysisResult | None, session: NormalizedSession) -> dict:
     summary = _sensor_verdict(fs, result, session)
     scan = session.meta.diagnostic_scan or {}
+    if result is not None and result.config.get("stale_signals"):           # REV-008
+        summary = {**summary, "partial": True, "reanalysis_needed": True,
+                   "ar_sub": summary["ar_sub"] + " جزء من هذا التحليل المحفوظ قديم ومحجوب؛ "
+                             "أعد تحليل الرحلة لتحديثه.",
+                   "en_sub": summary["en_sub"] + " Part of this saved analysis is outdated and held back; "
+                             "re-analyse the trip to update it."}
     incomplete = scan_incomplete(scan)
     summary = {**summary, "scan_incomplete": incomplete, "partial": summary.get("partial", False) or incomplete}
     gap_ar = " أحد فحصَي الأكواد لم يكتمل؛ التفاصيل في أدلة الفحص." if incomplete else ""

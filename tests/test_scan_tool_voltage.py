@@ -115,3 +115,92 @@ def test_historical_export_without_measurement_evidence_is_flagged(tmp_path):
     loaded, _ = repo.load_session(sid)
     assert LEGACY_VOLTAGE_NOTE in loaded.meta.notes
     assert "does not record where it was measured" in _pdf_text(tmp_path, loaded, sid)
+
+
+# REV-008 (reopened): an analysis saved before the correction must not keep its scan-tool charging verdict.
+def _legacy_chrysler_db_with_analysis(db):
+    """A database the app left before REV-008: a 400 s Chrysler session at 11 V stored as
+    control_module_voltage, with the charging analysis that the old import produced."""
+    import numpy as np
+
+    from ai.model_registry import ModelRegistry
+    from ai.pipeline import run_analysis
+    from core.schema import DataOrigin, NormalizedSession, SessionMetadata, TimeBasis
+    conn = sqlite3.connect(db)
+    conn.execute("CREATE TABLE schema_version (version INTEGER NOT NULL, applied_at TEXT NOT NULL "
+                 "DEFAULT (datetime('now')))")
+    for version, sql in MIGRATIONS:
+        if version <= 3:
+            conn.executescript(sql)
+            conn.execute("INSERT INTO schema_version (version) VALUES (?)", (version,))
+    n = 400
+    meta = {"source_name": "chrysler.csv", "origin": "recorded", "time_basis": "relative_recorded",
+            "mapping_id": "apmonitor_chrysler_v1", "notes": [],
+            "column_map": {SCAN: "control_module_voltage", "Engine RPM (RPM)": "rpm",
+                           "Vehicle speed (MPH)": "speed_kmh"}}
+    conn.execute("INSERT INTO sessions (id, source_name, origin, time_basis, n_rows, duration_s, signals_json, "
+                 "meta_json) VALUES (1, 'chrysler.csv', 'recorded', 'relative_recorded', ?, ?, ?, ?)",
+                 (n, float(n - 1), json.dumps(["rpm", "speed_kmh", "control_module_voltage"]), json.dumps(meta)))
+    conn.executemany("INSERT INTO readings (session_id, idx, t_s, rpm, speed_kmh, control_module_voltage) "
+                     "VALUES (1, ?, ?, 2000, 48, 11.0)", [(i, float(i)) for i in range(n)])
+    conn.commit()
+    conn.close()
+    repo = Repository(connect(db))                       # migrates to the current schema
+    old = NormalizedSession(pd.DataFrame({"t_s": np.arange(n, dtype=float), "rpm": 2000.0, "speed_kmh": 48.0,
+                                          "control_module_voltage": 11.0}),
+                            SessionMetadata("chrysler.csv", DataOrigin.RECORDED, TimeBasis.RELATIVE_RECORDED))
+    result = run_analysis(old, ModelRegistry())          # what the old import made of it
+    assert any(a.detector == "rule:charging_voltage_low" for a in result.alerts)
+    result.config.pop("signal_attribution", None)       # runs saved before REV-008 carry no attribution mark
+    repo.save_analysis(1, result)
+    return repo
+
+
+def test_saved_analysis_from_before_the_correction_is_held_back_on_open(tmp_path):
+    pytest.importorskip("PySide6")
+    from PySide6.QtWidgets import QApplication
+
+    from ai.explain import verdict
+    from app.state import AppState
+    app = QApplication.instance() or QApplication([])          # noqa: F841 - AppState is a QObject
+    repo = _legacy_chrysler_db_with_analysis(tmp_path / "legacy.sqlite3")
+    stored = [a.detector for a in repo.load_latest_analysis(1)[1].alerts]
+    state = AppState(repo)
+    state.open_saved_session(1)                                # the user's entry point, no re-analysis
+    assert "scan_tool_voltage" in state.session.data
+    assert not any(f.signal in ("control_module_voltage", "scan_tool_voltage") for f in state.findings)
+    v = verdict(state.findings, state.result, state.session)
+    assert v["level"] != "warning" and v["partial"] and v.get("reanalysis_needed")
+    assert "re-analy" in v["en_sub"].lower()
+    pymupdf = pytest.importorskip("pymupdf")
+    from reporting.pdf_export import build_pdf_report
+    pdf = build_pdf_report(tmp_path / "held.pdf", state.session, state.quality, state.result, 1, lang="en")
+    with pymupdf.open(pdf) as doc:
+        text = " ".join(" ".join(p.get_text() for p in doc).split())
+    assert "re-analy" in text.lower()
+    assert "charging" not in text.lower().split("technical details")[0]   # no charging finding in the body
+    # the original analysis is preserved, not rewritten
+    assert [a.detector for a in repo.load_latest_analysis(1)[1].alerts] == stored
+    assert any(d == "rule:charging_voltage_low" for d in stored)
+
+
+def test_history_counter_does_not_count_the_held_back_alert(tmp_path):
+    from ai.approvals import decision_alerts
+    repo = _legacy_chrysler_db_with_analysis(tmp_path / "legacy.sqlite3")
+    _, result = repo.load_latest_analysis(1)
+    kept = decision_alerts(result)
+    assert not any("control_module_voltage" in a.signals for a in kept)
+    assert int(repo.list_sessions().loc[0, "n_alerts"]) == len(kept)      # the unrelated RPM alert stays
+
+
+def test_a_fresh_analysis_after_the_correction_is_not_flagged(tmp_path):
+    from ai.explain import verdict
+    from ai.model_registry import ModelRegistry
+    from ai.pipeline import run_analysis
+    repo = _legacy_chrysler_db_with_analysis(tmp_path / "legacy.sqlite3")
+    session, _ = repo.load_session(1)
+    repo.save_analysis(1, run_analysis(session, ModelRegistry()))
+    _, result = repo.load_latest_analysis(1)
+    assert not result.config.get("stale_signals")
+    assert not verdict([], result, session).get("reanalysis_needed")
+    assert not any(a.detector == "rule:charging_voltage_low" for a in result.alerts)
