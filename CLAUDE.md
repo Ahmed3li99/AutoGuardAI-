@@ -15,3 +15,15 @@ Rules:
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
 - After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
 - A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.
+
+## Context Preservation Protocol
+
+- Maintain a persistent PROJECT_STATE.md file.
+- Update it after every significant change.
+- Record current objectives, architecture, completed tasks, modified files, verified test results, unresolved bugs, rejected approaches, and exact next steps.
+- Before compaction, preserve all critical decisions and unfinished work.
+- After compaction or session restart, read PROJECT_STATE.md before making changes.
+- Never repeat failed approaches without new evidence.
+- Delegate verbose research and log analysis to subagents where available.
+- Never mark untested work as completed.
+- Preserve existing functionality and user constraints.
