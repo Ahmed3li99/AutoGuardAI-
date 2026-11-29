@@ -542,6 +542,76 @@ _IMPORT_AR = [
 ]
 
 
+# The status notes ai/pipeline.py, ai/model_registry.py and ai/approvals.py write for each check, worded for
+# the Technical details screen (T17). Numbers, names and exception details stay as written; a note that is
+# not listed here is shown as it is.
+_DETECTOR_NOTE_AR = [
+    (r"^not loaded$", lambda m: "مااتحمّلش."),
+    (r"^Model file not found \(run training script\)\.$", lambda m: "ملف الموديل مش موجود (محتاج سكربت التدريب)."),
+    (r"^Required signals missing: (.+)$", lambda m: f"إشارات مطلوبة ناقصة: {m[1]}"),
+    (r"^No calibrated threshold\.$", lambda m: "مفيش حد إنذار متعاير."),
+    (r"^Only (\d+) s with all required signals \(< (\d+)\)\.$",
+     lambda m: f"{m[1]} ثانية بس فيها كل الإشارات المطلوبة (أقل من {m[2]})."),
+    (r"^Threshold was calibrated on '(.*)' data; this session is '(.*)', so the score scale is UNCALIBRATED here\.$",
+     lambda m: f"الحد اتعاير على داتا «{m[1]}» والجلسة دي «{m[2]}»، فمقياس الدرجات هنا غير معاير."),
+    (r"^Hybrid/electric car profile: 'moving with 0 RPM' is not checked\.$",
+     lambda m: "العربية متسجلة هايبرد أو كهربا: فحص «ماشية واللفات صفر» مااتعملش."),
+    (r"^Trained with scikit-learn (.+)$", lambda m: f"اتدرّب بإصدار scikit-learn {m[1]}"),
+    (r"^Not listed in the approval ledger\.$", lambda m: "مش مذكور في سجل الاعتماد."),
+    (r"^Approval ledger unreadable \((.*)\); nothing is approved\.$",
+     lambda m: f"سجل الاعتماد مش مقروء ({m[1]})، فمفيش أي موديل معتمد."),
+    (r"^Invalid ledger entry \(not an object\); not approved\.$", lambda m: "بند غير صالح في سجل الاعتماد، فمش معتمد."),
+    (r"^Invalid ledger entry: 'versions' must be a list of exact version strings\.$",
+     lambda m: "بند غير صالح في سجل الاعتماد: الإصدارات لازم تكون قائمة بأسماء إصدارات محددة."),
+    (r"^Approved versions (.*) did not run here \(got (.*)\)\.$",
+     lambda m: f"الإصدارات المعتمدة {m[1]} مااشتغلتش هنا (اشتغل {m[2]})."),
+]
+CHECK_STATUS_NAMES = {"ok": ("اشتغل", "ran"), "unavailable": ("مش متاح", "unavailable"),
+                      "skipped": ("اتخطّى", "skipped"), "failed": ("فشل", "failed"),
+                      "insufficient_data": ("الداتا مش كفاية", "not enough data"), "error": ("حصل خطأ", "error")}
+APPROVAL_NAMES = {"research": ("بحثي", "research"), "approved": ("معتمد", "approved"),
+                  "approved_unavailable": ("معتمد بس مش متاح", "approved, unavailable"),
+                  "disabled": ("متوقف", "disabled")}
+
+
+def detector_note(note: str, language: str) -> str:
+    """One check's status note in the interface language; an unlisted note is shown as it is."""
+    if language != "ar" or not note:
+        return note
+    for pattern, arabic in _DETECTOR_NOTE_AR:
+        m = re.match(pattern, note, re.DOTALL)
+        if m:
+            return arabic(m)
+    return note
+
+
+def check_status_word(status: str | None, language: str) -> str:
+    """A check's run status in words; an unknown code is shown as it is."""
+    if status not in CHECK_STATUS_NAMES:
+        return "" if status is None else str(status)
+    return CHECK_STATUS_NAMES[status][0 if language == "ar" else 1]
+
+
+def check_note(status: dict, language: str) -> str:
+    """The note of one check's status row: why it did not run, its calibration note, its load warning, or
+    else why its model is not approved. In the interface language where the wording is known."""
+    note = (status.get("reason") or status.get("note") or status.get("warning")
+            or status.get("approval_reason") or "")
+    return detector_note(note, language)
+
+
+def approval_word(status: str | None, language: str) -> str:
+    status = status or "research"
+    if status not in APPROVAL_NAMES:
+        return status
+    return APPROVAL_NAMES[status][0 if language == "ar" else 1]
+
+
+def finding_of(alert: Alert, found: list[Finding]) -> Finding | None:
+    """The plain-language finding an alert belongs to (the same object, not an equal one)."""
+    return next((f for f in found if any(a is alert for a in f.alerts)), None)
+
+
 def import_error(message: str, language: str) -> str:
     """Why a file could not be imported, in the interface language. The worker's exception class name is
     dropped; an unknown reason is shown as it is."""

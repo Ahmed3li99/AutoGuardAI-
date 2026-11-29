@@ -1,6 +1,8 @@
 """Technical details for specialists: detector status, scores vs threshold, alert evidence (Arabic / English)."""
 from __future__ import annotations
 
+import html
+
 import numpy as np
 import pandas as pd
 import pyqtgraph as pg
@@ -8,17 +10,15 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QGroupBox, QHBoxLayout, QLabel, QPushButton, QSplitter, QTextEdit, QVBoxLayout, QWidget
 
 from ai.approvals import decision_alerts, in_decision
+from ai.explain import approval_word, check_note, check_status_word, finding_of, findings
 from app import theme
-from app.i18n import pick, tr
+from app.i18n import lang, pick, tr
 from app.state import AppState
 from app.widgets.common import fill_table, h1, muted, readonly_table, signal_label
 from core.schema import TIME_COL
 
 EVIDENCE_MARGIN_S = 90
 # Words for the codes the detectors report (T17: Arabic and English, not internal ids). Unknown codes stay as is.
-STATUS_NAMES = {"ok": ("اشتغل", "ran"), "unavailable": ("مش متاح", "unavailable"),
-                "skipped": ("اتخطّى", "skipped"), "failed": ("فشل", "failed"),
-                "insufficient_data": ("الداتا مش كفاية", "not enough data")}
 KIND_NAMES = {"heuristic_rule": ("قاعدة", "rule"), "data_consistency": ("فحص اتساق", "consistency check"),
               "ml_anomaly": ("موديل", "model")}
 
@@ -106,8 +106,8 @@ class AIPage(QWidget):
             return
         rows = []
         for det, st in res.detector_status.items():
-            approval = st.get("approval") or "research"
-            rows.append({pick("الفحص", "Check"): det, pick("الحالة", "Status"): _word(STATUS_NAMES, st.get("status")),
+            approval = approval_word(st.get("approval"), lang())
+            rows.append({pick("الفحص", "Check"): det, pick("الحالة", "Status"): check_status_word(st.get("status"), lang()),
                          pick("النوع", "Kind"): _word(KIND_NAMES, st.get("kind", "")),
                          pick("في الحكم", "In verdict"): pick("أيوه", "yes") if in_decision(det, st)
                          else pick(f"لأ ({approval})", f"no ({approval})"),
@@ -116,8 +116,7 @@ class AIPage(QWidget):
                          pick("المعايرة", "Calibration"): st.get("calibration", ""),
                          pick("الوقت [ث]", "Run time [s]"):
                              round(res.timing_s[det], 3) if det in res.timing_s else None,
-                         pick("السبب / ملاحظة", "Reason / note"): st.get("reason") or st.get("note")
-                         or st.get("warning") or ""})
+                         pick("السبب / ملاحظة", "Reason / note"): check_note(st, lang())})
         fill_table(self.status_tbl, pd.DataFrame(rows))
 
         first = None
@@ -187,8 +186,20 @@ class AIPage(QWidget):
                                      f"{signal_label(k)}: {v}" for k, v in a.values.items())
         model, origin = pick("الموديل", "model"), pick("المصدر", "origin")
         peak = pick("القيم عند الذروة", "Values at peak")
+        # The check writes its own text in English. In Arabic the finding it belongs to says the same in
+        # Arabic, and the check's text stays below it, marked, for the specialist.
+        explanation = html.escape(a.explanation)
+        found = finding_of(a, findings(self.state.result, s)) if lang() == "ar" else None
+        if found is not None:
+            words = found.text("ar")
+            arabic = " ".join(html.escape(words[k]) for k in ("what", "meaning") if words.get(k))
+            explanation = (f"الملاحظة اللي التنبيه ده جزء منها: {arabic}<br><span style='color:{theme.MUTED}'>"
+                           f"نص الفحص زي ما هو (بالإنجليزي): <span dir='ltr'>{explanation}</span></span>")
+        elif lang() == "ar":          # not part of a finding (e.g. a research model): only the check's own text
+            explanation = (f"<span style='color:{theme.MUTED}'>نص الفحص زي ما هو (بالإنجليزي): </span>"
+                           f"<span dir='ltr'>{explanation}</span>")
         self.ev_text.setHtml(f"<b>{_severity(a.severity)}</b> · {a.detector} ({_word(KIND_NAMES, a.detector_kind)}) · {model} "
-                             f"{a.model_version} · {origin}: {a.origin}<br>{a.explanation}<br>"
+                             f"{a.model_version} · {origin}: {a.origin}<br>{explanation}<br>"
                              f"<span style='color:{theme.MUTED}'>{peak}: {vals}</span>")
         if self.state.engine:
             self.state.seek(max(0.0, a.t_start_s - self.state.engine.start_s))
