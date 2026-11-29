@@ -18,6 +18,7 @@ import pandas as pd
 from ai.approvals import check_ran, decision_alerts, in_decision
 from ai.events import Alert, AnalysisResult
 from core.analytics.motion import motion_label
+from core.data_sources.files import obd_link_problem
 from core.schema import TIME_COL, NormalizedSession, TimeBasis
 
 MERGE_GAP_S = 20
@@ -616,12 +617,30 @@ def counters_summary(session: NormalizedSession, language: str) -> str:
     return "\n".join(counter_lines(counters, language))
 
 
+# REV-010: why the sidecar of a tools/obd_mcp recording was not linked to the opened CSV.
+_OBD_LINK_REASONS = {
+    "missing": ("ملف الفحص المرافق للتسجيل (JSON بنفس الاسم) غير موجود بجانبه، فنتيجة الأكواد واللمبة غير معروفة.",
+                ("The recording's companion scan file (JSON of the same name) is missing, so the codes and MIL "
+                 "are unknown.")),
+    "unreadable": ("ملف الفحص المرافق للتسجيل تالف أو غير مقروء، فنتيجة الأكواد واللمبة غير معروفة.",
+                   "The recording's companion scan file could not be read, so the codes and MIL are unknown."),
+    "no_identity": ("ملف الفحص المرافق قديم ولا يحمل بصمة التسجيل، فلم يُربط به. نتيجة الأكواد واللمبة غير معروفة.",
+                    ("The companion scan file predates recording fingerprints and was not linked. The codes and "
+                     "MIL are unknown.")),
+    "mismatch": ("ملف الفحص المرافق لا يطابق بيانات هذا التسجيل، فلم يُربط به. نتيجة الأكواد واللمبة غير معروفة.",
+                 ("The companion scan file does not match this recording's data and was not linked. The codes "
+                  "and MIL are unknown.")),
+}
+
+
 def diagnostic_summary(session: NormalizedSession, language: str) -> str:
     """Plain text of the saved code scan: stored and pending codes, MIL, source and time."""
     ar = language == "ar"
     scan = session.meta.diagnostic_scan
     if not scan:
-        return "لا يوجد فحص أكواد محفوظ مع الجلسة." if ar else "No diagnostic scan was saved with this session."
+        base = "لا يوجد فحص أكواد محفوظ مع الجلسة." if ar else "No diagnostic scan was saved with this session."
+        why = _OBD_LINK_REASONS.get(obd_link_problem(session.meta.notes) or "")
+        return f"{base} {why[0] if ar else why[1]}" if why else base
     details = scan.get("details") or []
     lines = []
     for kind, label_ar, label_en, part in (("stored", "الأكواد المسجّلة", "Stored codes", scan),

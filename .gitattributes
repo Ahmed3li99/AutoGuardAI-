@@ -1,0 +1,3 @@
+# The fingerprints in data/sample/SAMPLES.json are of CRLF files (the owner's Windows checkout).
+# Keep that byte form on every OS so a clean clone passes tests/test_data_catalog.py.
+data/sample/*.csv text eol=crlf
