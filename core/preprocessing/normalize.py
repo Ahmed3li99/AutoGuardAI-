@@ -111,7 +111,7 @@ def normalize(raw: pd.DataFrame, mapping: ColumnMapping, source_name: str,
         coverage=file_coverage({k: v.to for k, v in rules.items()}, out),
     )
     session = NormalizedSession(out, meta)
-    unmapped = [c for c in raw.columns if c not in rules and c != mapping.time_column]
+    unmapped = [c for c in raw.columns if c not in rules and c not in (mapping.time_column, "data_origin")]
     report = build_quality_report(session, raw_rows=len(raw), parse_failures=parse_failures,
                                   invalid=invalid, non_monotonic=n_nonmono, unmapped=unmapped)
     return session, report
