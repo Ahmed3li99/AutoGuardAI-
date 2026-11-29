@@ -1,0 +1,2220 @@
+{
+  "source_id": "mechanics_stackexchange",
+  "source_archive": "data/raw/mechanics_stackexchange/mechanics.stackexchange.com.7z",
+  "archive_sha256": "d5082b227fe67845d6050f043a96492456b434baac6caaad09bc6ca3956145eb",
+  "archive_md5": "c1aedc402bac3cbc90e741e0c4d0ba0e",
+  "fingerprints_ref": "datasets/fingerprints/mechanics_stackexchange.json",
+  "selection_method": "Questions in Posts.xml with AcceptedAnswerId, OBD-II code regex \\b[PBCU][0-3][0-9A-F]{3}\\b (case-insensitive), and OP confirmation/test/repair keywords across question edits or OP comments.",
+  "total_candidates": 33,
+  "summary_counts": {
+    "complete": 10,
+    "partial": 9,
+    "incomplete": 14
+  },
+  "candidates": [
+    {
+      "rank": 1,
+      "question_id": 40279,
+      "url": "https://mechanics.stackexchange.com/questions/40279",
+      "title": "Replace or Repair Mazda MPV 2000 faulty ECU?",
+      "vehicle": "2000 Mazda MPV",
+      "dtcs": [
+        "P1512",
+        "P1520"
+      ],
+      "tags": "|electrical|troubleshooting|electronic-control-module|dtc|",
+      "question_author": {
+        "user_id": "24510",
+        "display_name": "ElectronicsNewbie"
+      },
+      "question_created": "2016-12-27T11:00:54.293",
+      "question_license": "CC BY-SA 3.0",
+      "accepted_answer": {
+        "answer_id": 40296,
+        "author": {
+          "user_id": "11911",
+          "display_name": "vini_i"
+        },
+        "created": "2016-12-27T22:11:02.933",
+        "license": "CC BY-SA 3.0",
+        "self_answered": false
+      },
+      "pre_solution": {
+        "initial_post_history_id": "112686",
+        "initial_date": "2016-12-27T11:00:54.293",
+        "summary": "PH 112686 (2016-12-27T11:00:54.293): كودا P1520 وP1512 بعد إزالة أقفال الضفيرة والسؤال عن إصلاح/استبدال الـECU."
+      },
+      "later_edits": {
+        "question_edit_count": 6,
+        "question_edits": [
+          {
+            "post_history_id": "112714",
+            "date": "2016-12-27T16:31:09.453",
+            "uid": "24510",
+            "user": "ElectronicsNewbie",
+            "license": "CC BY-SA 3.0",
+            "note": "Added additional information"
+          },
+          {
+            "post_history_id": "112715",
+            "date": "2016-12-27T16:42:01.340",
+            "uid": "24510",
+            "user": "ElectronicsNewbie",
+            "license": "CC BY-SA 3.0",
+            "note": "added 25 characters in body"
+          },
+          {
+            "post_history_id": "112755",
+            "date": "2016-12-27T19:51:55.137",
+            "uid": "24510",
+            "user": "ElectronicsNewbie",
+            "license": "CC BY-SA 3.0",
+            "note": "Additional details as well as diagrams added "
+          },
+          {
+            "post_history_id": "112791",
+            "date": "2016-12-28T01:31:33.067",
+            "uid": "24510",
+            "user": "ElectronicsNewbie",
+            "license": "CC BY-SA 3.0",
+            "note": "Added one more image and explained how the IMRC works"
+          },
+          {
+            "post_history_id": "112920",
+            "date": "2016-12-28T20:48:28.963",
+            "uid": "24510",
+            "user": "ElectronicsNewbie",
+            "license": "CC BY-SA 3.0",
+            "note": "Further details, additional clarification sought, troubleshooting dtc attached"
+          },
+          {
+            "post_history_id": "124080",
+            "date": "2017-04-13T12:47:18.920",
+            "uid": "-1",
+            "user": "Community",
+            "license": "CC BY-SA 3.0",
+            "note": "replaced http://mechanics.stackexchange.com/ with https://mechanics.stackexchange.com/"
+          }
+        ],
+        "summary": "PH 112714/112715/112755/112791/112920 (2016-12-27..28): إضافة تفاصيل عزل قصر أسلاك حساس الأكسجين الخلفي الأيسر وقياسات جهد IMRC Terminal 1 و5 وردود على الإجابة."
+      },
+      "inspection_evidence": "PH 112755 وC 67925 (ElectronicsNewbie, uid=24510, 2016-12-27..28): قياس جهد IMRC Term 1 (<1V بدل B+، مع وجود B+ على PCM Pin 42 عند فصله) وTerm 2 (B+)؛ ورصد أسلاك مقشرة بحساس O2.",
+      "repair_evidence": "C 67882 (ElectronicsNewbie, uid=24510, 2016-12-27T19:57:36.113): عزل أسلاك حساس الأكسجين الأيسر الخلفي فقط؛ لا يوجد سجل لتبديل IMRC أو PCM.",
+      "outcome_evidence": "C 67882 (ElectronicsNewbie, 2016-12-27T19:57:36.113): اختفى قصر الدائرة، لكن المشكلة الأصلية (تعطل IMRC/ECU) لم يُؤكد إصلاحها ولا نتيجتها النهائية.",
+      "confirmed_by": "ElectronicsNewbie (uid=24510) — لعزل القصر فقط، غير مؤكد للعطل النهائي",
+      "confirmed_at": "2016-12-27T19:57:36.113",
+      "completeness": "incomplete",
+      "completeness_ar": "ناقصة",
+      "gap_or_limit": "إصلاح IMRC/ECU النهائي ونتيجته بعد الإصلاح غير موجودين."
+    },
+    {
+      "rank": 2,
+      "question_id": 79795,
+      "url": "https://mechanics.stackexchange.com/questions/79795",
+      "title": "Can a bad timing chain result in only a single cylinder misfiring?",
+      "vehicle": "2002 Nissan Maxima",
+      "dtcs": [
+        "P0306"
+      ],
+      "tags": "|nissan|misfire|timing-chain|",
+      "question_author": {
+        "user_id": "60412",
+        "display_name": "Ethan Bierlein"
+      },
+      "question_created": "2020-09-20T00:52:31.677",
+      "question_license": "CC BY-SA 4.0",
+      "accepted_answer": {
+        "answer_id": 79798,
+        "author": {
+          "user_id": "16882",
+          "display_name": "Moab"
+        },
+        "created": "2020-09-20T11:13:17.023",
+        "license": "CC BY-SA 4.0",
+        "self_answered": false
+      },
+      "pre_solution": {
+        "initial_post_history_id": "229845",
+        "initial_date": "2020-09-20T00:52:31.677",
+        "summary": "PH 229845 (2020-09-20T00:52:31.677): خشونة سلانسيه وتسارع ضعيف + P0306؛ بدّل بوجيه 6 وأضاف منظف بخاخات بلا تحسن (لا توجد تعديلات لاحقة على السؤال)."
+      },
+      "later_edits": {
+        "question_edit_count": 0,
+        "question_edits": [],
+        "summary": "لا توجد تعديلات لاحقة على السؤال (PH type=5 = 0). التأكيد جاء في تعليق C 135043."
+      },
+      "inspection_evidence": "PH 229845 (Ethan Bierlein, uid=60412, 2020-09-20T00:52:31.677): قراءة OBD لكود P0306 واستبعاد البوجيه باستبداله؛ لم يُجرَ اختبار تبديل الكويل بين أسطوانتين أو فحص ضغط الأسطوانة قبل التغيير.",
+      "repair_evidence": "C 135043 (Ethan Bierlein, uid=60412, 2020-09-20T03:14:06.383): استبدال كويل الإشعال لأسطوانة 6.",
+      "outcome_evidence": "C 135043 (Ethan Bierlein, uid=60412, 2020-09-20T03:14:06.383): \"swapped in a new ignition coil and took the car for a spin - cylinder misfires are gone and every other effect of it as well.\"",
+      "confirmed_by": "Ethan Bierlein (uid=60412)",
+      "confirmed_at": "2020-09-20T03:14:06.383",
+      "completeness": "partial",
+      "completeness_ar": "جزئية",
+      "gap_or_limit": "غياب اختبار تشخيصي مباشر يثبت عطل الكويل قبل تغييره، ومتابعة قصيرة المدى (~20 دقيقة)."
+    },
+    {
+      "rank": 3,
+      "question_id": 32444,
+      "url": "https://mechanics.stackexchange.com/questions/32444",
+      "title": "Overheat, coolant loss, P0170/P0117, hard start, smoke, delayed throttle, no vtec",
+      "vehicle": "2001 Honda Prelude SH",
+      "dtcs": [
+        "P0117",
+        "P0170",
+        "P0177"
+      ],
+      "tags": "|engine|honda|troubleshooting|overheating|prelude|",
+      "question_author": {
+        "user_id": "9884",
+        "display_name": "Jason C"
+      },
+      "question_created": "2016-07-04T23:36:40.617",
+      "question_license": "CC BY-SA 3.0",
+      "accepted_answer": {
+        "answer_id": 32453,
+        "author": {
+          "user_id": "9884",
+          "display_name": "Jason C"
+        },
+        "created": "2016-07-05T03:18:20.477",
+        "license": "CC BY-SA 3.0",
+        "self_answered": true
+      },
+      "pre_solution": {
+        "initial_post_history_id": "89530",
+        "initial_date": "2016-07-04T23:36:40.617",
+        "summary": "PH 89530 & PH 89533 (2016-07-04T23:36..46): P0170 حُل بتغيير MAP وفلتر الهواء، ثم سخونة 309°F وP0177 (P0117 بالعنوان) وانطفاء وهواء بارد بالدفاية."
+      },
+      "later_edits": {
+        "question_edit_count": 11,
+        "question_edits": [
+          {
+            "post_history_id": "89533",
+            "date": "2016-07-04T23:46:02.300",
+            "uid": "9884",
+            "user": "Jason C",
+            "license": "CC BY-SA 3.0",
+            "note": "added 180 characters in body"
+          },
+          {
+            "post_history_id": "89673",
+            "date": "2016-07-06T00:54:53.290",
+            "uid": "9884",
+            "user": "Jason C",
+            "license": "CC BY-SA 3.0",
+            "note": "added 2049 characters in body; edited tags"
+          },
+          {
+            "post_history_id": "89681",
+            "date": "2016-07-06T01:00:28.917",
+            "uid": "9884",
+            "user": "Jason C",
+            "license": "CC BY-SA 3.0",
+            "note": "added 2049 characters in body; edited tags"
+          },
+          {
+            "post_history_id": "89682",
+            "date": "2016-07-06T01:07:14.687",
+            "uid": "9884",
+            "user": "Jason C",
+            "license": "CC BY-SA 3.0",
+            "note": "added 2049 characters in body; edited tags"
+          },
+          {
+            "post_history_id": "89683",
+            "date": "2016-07-06T01:23:25.660",
+            "uid": "9884",
+            "user": "Jason C",
+            "license": "CC BY-SA 3.0",
+            "note": "added 137 characters in body; edited title"
+          },
+          {
+            "post_history_id": "89688",
+            "date": "2016-07-06T01:28:57.053",
+            "uid": "9884",
+            "user": "Jason C",
+            "license": "CC BY-SA 3.0",
+            "note": "added 137 characters in body; edited title"
+          },
+          {
+            "post_history_id": "89689",
+            "date": "2016-07-06T01:45:35.110",
+            "uid": "9884",
+            "user": "Jason C",
+            "license": "CC BY-SA 3.0",
+            "note": "added 23 characters in body"
+          },
+          {
+            "post_history_id": "89730",
+            "date": "2016-07-06T13:41:09.790",
+            "uid": "9884",
+            "user": "Jason C",
+            "license": "CC BY-SA 3.0",
+            "note": "deleted 11 characters in body"
+          },
+          {
+            "post_history_id": "89733",
+            "date": "2016-07-06T14:13:40.753",
+            "uid": "9884",
+            "user": "Jason C",
+            "license": "CC BY-SA 3.0",
+            "note": "added 3 characters in body"
+          },
+          {
+            "post_history_id": "89744",
+            "date": "2016-07-06T15:10:14.933",
+            "uid": "9884",
+            "user": "Jason C",
+            "license": "CC BY-SA 3.0",
+            "note": "added 58 characters in body"
+          },
+          {
+            "post_history_id": "123750",
+            "date": "2017-04-13T12:47:18.880",
+            "uid": "-1",
+            "user": "Community",
+            "license": "CC BY-SA 3.0",
+            "note": "replaced http://mechanics.stackexchange.com/ with https://mechanics.stackexchange.com/"
+          }
+        ],
+        "summary": "PH 89673..89744 (2016-07-06) وAccA 32453 PH 89558..90518 (2016-07-05..12): ملء الردياتير، تكرار السخونة بعد 170 ميلًا، ثم فحص UV dye وكشف تسريب غطاء خزان التمدد."
+      },
+      "inspection_evidence": "C 53489 (2016-07-05) وAccA 32453 PH 90468 (Jason C, uid=9884, 2016-07-12T05:06:24.987): الردياتير فارغ، واختبار صبغة UV أظهر تسريبًا غزيرًا من غطاء خزان التمدد التالف عند رفع RPM، وفحص الزيت أظهر خلوه من المبرد.",
+      "repair_evidence": "PH 90468 (2016-07-12) وC 54186 (2016-07-13): طلب خزانًا وأغطية وخراطيم جديدة وفك الخزان القديم؛ لا يوجد تأكيد للتركيب.",
+      "outcome_evidence": "ناقصة: إعادة الملء المؤقتة نجحت 45 دقيقة ثم فرغ بعد 170 ميلًا؛ ولا يوجد تأكيد بعد تركيب القطع الجديدة.",
+      "confirmed_by": "Jason C (uid=9884) — لاكتشاف التسريب فقط، لا لنتيجة الإصلاح النهائي",
+      "confirmed_at": "2016-07-12T05:06:24.987",
+      "completeness": "incomplete",
+      "completeness_ar": "ناقصة",
+      "gap_or_limit": "لم يُوثّق تركيب القطع المطلوبة ولا نتيجة التشغيل بعدها."
+    },
+    {
+      "rank": 4,
+      "question_id": 24145,
+      "url": "https://mechanics.stackexchange.com/questions/24145",
+      "title": "2005 Honda Accord 4cyl revving idle when warm",
+      "vehicle": "2005 Honda Accord I4",
+      "dtcs": [
+        "P0507"
+      ],
+      "tags": "|honda|accord|rough-idle|",
+      "question_author": {
+        "user_id": "13042",
+        "display_name": "moof2k"
+      },
+      "question_created": "2016-01-03T19:07:38.630",
+      "question_license": "CC BY-SA 3.0",
+      "accepted_answer": {
+        "answer_id": 24146,
+        "author": {
+          "user_id": "4152",
+          "display_name": "Pᴀᴜʟsᴛᴇʀ2"
+        },
+        "created": "2016-01-03T19:14:38.317",
+        "license": "CC BY-SA 3.0",
+        "self_answered": false
+      },
+      "pre_solution": {
+        "initial_post_history_id": "66164",
+        "initial_date": "2016-01-03T19:07:38.630",
+        "summary": "PH 66164 (2016-01-03T19:07:38.630): تذبذب سلانسيه 1200-2000 RPM عند السخونة وكود P0507 سابق؛ فُحص الفلتر وفصل MAF ونُظّفت البوابة وIAC بلا جدوى."
+      },
+      "later_edits": {
+        "question_edit_count": 7,
+        "question_edits": [
+          {
+            "post_history_id": "66168",
+            "date": "2016-01-03T19:15:37.643",
+            "uid": "13042",
+            "user": "moof2k",
+            "license": "CC BY-SA 3.0",
+            "note": "added 342 characters in body"
+          },
+          {
+            "post_history_id": "66192",
+            "date": "2016-01-03T22:28:18.990",
+            "uid": "13042",
+            "user": "moof2k",
+            "license": "CC BY-SA 3.0",
+            "note": "added 304 characters in body"
+          },
+          {
+            "post_history_id": "66193",
+            "date": "2016-01-03T22:38:51.217",
+            "uid": "13042",
+            "user": "moof2k",
+            "license": "CC BY-SA 3.0",
+            "note": "added 125 characters in body"
+          },
+          {
+            "post_history_id": "66199",
+            "date": "2016-01-03T23:41:31.220",
+            "uid": "13042",
+            "user": "moof2k",
+            "license": "CC BY-SA 3.0",
+            "note": "added 224 characters in body"
+          },
+          {
+            "post_history_id": "66410",
+            "date": "2016-01-05T06:00:06.027",
+            "uid": "13042",
+            "user": "moof2k",
+            "license": "CC BY-SA 3.0",
+            "note": "added 542 characters in body"
+          },
+          {
+            "post_history_id": "66414",
+            "date": "2016-01-05T06:09:33.587",
+            "uid": "13042",
+            "user": "moof2k",
+            "license": "CC BY-SA 3.0",
+            "note": "added 542 characters in body"
+          },
+          {
+            "post_history_id": "123989",
+            "date": "2017-04-13T12:47:18.900",
+            "uid": "-1",
+            "user": "Community",
+            "license": "CC BY-SA 3.0",
+            "note": "replaced http://mechanics.stackexchange.com/ with https://mechanics.stackexchange.com/"
+          }
+        ],
+        "summary": "PH 66168..66199 (2016-01-03): فحص 14.5V وفصل IAC/MAP وسدّ السحب؛ ثم PH 66410/66414 (2016-01-05): تقرير فحص الميكانيكي والحل النهائي."
+      },
+      "inspection_evidence": "PH 66192..66199 (2016-01-03) وPH 66410 (moof2k, uid=13042, 2016-01-05T06:00:06.027): اختبر الميكانيكي تسريبات الهواء ولم يجد تسريبًا وشخّص صمام IAC.",
+      "repair_evidence": "C 36707 (moof2k, uid=13042, 2016-01-05T05:50:24.993): \"Replaced the IAC.\"",
+      "outcome_evidence": "C 36707 (2016-01-05T05:50:24.993) وPH 66410 (2016-01-05T06:00:06.027): \"Replaced the IAC. Problem gone. :)\" / \"Resolved: It was the Idle Air Control (IAC) valve.\"",
+      "confirmed_by": "moof2k (uid=13042)",
+      "confirmed_at": "2016-01-05T05:50:24.993",
+      "completeness": "complete",
+      "completeness_ar": "مكتملة ومؤكدة",
+      "gap_or_limit": null
+    },
+    {
+      "rank": 5,
+      "question_id": 35850,
+      "url": "https://mechanics.stackexchange.com/questions/35850",
+      "title": "06 Solstice - weird hesitation / bogging under heavy throttle",
+      "vehicle": "2006 Pontiac Solstice (aftermarket turbo)",
+      "dtcs": [
+        "P0010",
+        "P0011",
+        "P0171",
+        "P0455",
+        "P0507"
+      ],
+      "tags": "|fuel-system|cel|acceleration|solstice|solstice-of-sorrow|",
+      "question_author": {
+        "user_id": "10824",
+        "display_name": "3Dave"
+      },
+      "question_created": "2016-08-31T14:14:40.993",
+      "question_license": "CC BY-SA 3.0",
+      "accepted_answer": {
+        "answer_id": 36202,
+        "author": {
+          "user_id": "10824",
+          "display_name": "3Dave"
+        },
+        "created": "2016-09-12T14:05:39.507",
+        "license": "CC BY-SA 3.0",
+        "self_answered": true
+      },
+      "pre_solution": {
+        "initial_post_history_id": "97940",
+        "initial_date": "2016-08-31T14:14:40.993",
+        "summary": "PH 97940 (2016-08-31T14:14:40.993): تقطيع تحت دعسة >60-75% دون 3000 RPM مع AFR 10-10.5 وأكواد P0010, P0011, P0455, P0507."
+      },
+      "later_edits": {
+        "question_edit_count": 2,
+        "question_edits": [
+          {
+            "post_history_id": "98249",
+            "date": "2016-09-03T13:41:39.567",
+            "uid": "10824",
+            "user": "3Dave",
+            "license": "CC BY-SA 3.0",
+            "note": "added 637 characters in body"
+          },
+          {
+            "post_history_id": "98532",
+            "date": "2016-09-06T14:56:19.180",
+            "uid": "10824",
+            "user": "3Dave",
+            "license": "CC BY-SA 3.0",
+            "note": "More information, not sure if I should open another question since it's the same problem."
+          }
+        ],
+        "summary": "PH 98249 (09-03) وPH 98532 (09-06): بدّل مشغلات الكامة فظهر صوت ديزل وهبوط تفريغ + P0171؛ ثم AccA 36202 (PH 99082, 2016-09-12)."
+      },
+      "inspection_evidence": "AccA 36202 PH 99082 (3Dave, uid=10824, 2016-09-12T14:05:39.507): فك مشغل العادم الجديد (Dorman) ووجد مصفاته مكسورة داخل الرأس.",
+      "repair_evidence": "AccA 36202 PH 99082 (2016-09-12T14:05:39.507): أعاد تركيب مشغل الكامة القديم.",
+      "outcome_evidence": "AccA 36202 PH 99082 (2016-09-12): زال صوت الديزل، لكن الشكوى الأصلية عادت: \"Unfortunately, the low-RPM / WOT hesitation problem I had before is back\".",
+      "confirmed_by": "3Dave (uid=10824)",
+      "confirmed_at": "2016-09-12T14:05:39.507",
+      "completeness": "incomplete",
+      "completeness_ar": "ناقصة / لم يُحل الأصلي",
+      "gap_or_limit": "المشكلة الأصلية (تقطيع RPM المنخفض) لم تُحل."
+    },
+    {
+      "rank": 6,
+      "question_id": 41539,
+      "url": "https://mechanics.stackexchange.com/questions/41539",
+      "title": "Check Engine light soon after starting car",
+      "vehicle": "2005 Honda Civic (1.7L, 112k mi)",
+      "dtcs": [
+        "P2647"
+      ],
+      "tags": "|engine|honda|civic|cel|driving|",
+      "question_author": {
+        "user_id": "25638",
+        "display_name": "Prodnegel"
+      },
+      "question_created": "2017-02-02T14:57:02.407",
+      "question_license": "CC BY-SA 3.0",
+      "accepted_answer": {
+        "answer_id": 41563,
+        "author": {
+          "user_id": "25638",
+          "display_name": "Prodnegel"
+        },
+        "created": "2017-02-03T13:36:35.880",
+        "license": "CC BY-SA 3.0",
+        "self_answered": true
+      },
+      "pre_solution": {
+        "initial_post_history_id": "116729",
+        "initial_date": "2017-02-02T14:57:02.407",
+        "summary": "PH 116729..116734 (2017-02-02T14:57..15:25): تغير صوت المحرك بعد التشغيل بـ20 ثانية وإضاءة CEL (الكود P2647 لم يكن معروفًا وقت السؤال)."
+      },
+      "later_edits": {
+        "question_edit_count": 3,
+        "question_edits": [
+          {
+            "post_history_id": "116733",
+            "date": "2017-02-02T15:15:21.890",
+            "uid": "25638",
+            "user": "Prodnegel",
+            "license": "CC BY-SA 3.0",
+            "note": "added 50 characters in body"
+          },
+          {
+            "post_history_id": "116734",
+            "date": "2017-02-02T15:25:42.060",
+            "uid": "25638",
+            "user": "Prodnegel",
+            "license": "CC BY-SA 3.0",
+            "note": "added 101 characters in body"
+          },
+          {
+            "post_history_id": "116907",
+            "date": "2017-02-04T00:19:35.127",
+            "uid": "25638",
+            "user": "Prodnegel",
+            "license": "CC BY-SA 3.0",
+            "note": "added 132 characters in body"
+          }
+        ],
+        "summary": "AccA 41563 PH 116822/116841/116906 (2017-02-03..04) وPH 116907 (2017-02-04): إضافة قراءة P2647 وتزويد الزيت وزوال اللمبة."
+      },
+      "inspection_evidence": "PH 116841 (Prodnegel, uid=25638, 2017-02-03T15:43:22.660): قراءة P2647 وفحص مقياس الزيت (أقل من النقطة السفلى).",
+      "repair_evidence": "PH 116841 (2017-02-03T15:43:22.660): إضافة ~2 كوارت زيت محرك.",
+      "outcome_evidence": "C 70205 (2017-02-04T00:15:27.157) وPH 116906 (2017-02-04T00:18:43.043): \"THE CEL IS GONE!!!\"",
+      "confirmed_by": "Prodnegel (uid=25638)",
+      "confirmed_at": "2017-02-04T00:15:27.157",
+      "completeness": "complete",
+      "completeness_ar": "مكتملة (عَرَضية)",
+      "gap_or_limit": "تأكيد قصير المدى وسبب نقص/تسرب الزيت الأصلي لم يُفحص."
+    },
+    {
+      "rank": 7,
+      "question_id": 14703,
+      "url": "https://mechanics.stackexchange.com/questions/14703",
+      "title": "Random Cylinder Misfire in Cylinders 2, 5, 6, and 8; P0300; Chevy Silverado 1500 4WD",
+      "vehicle": "2000 Chevrolet Silverado 1500 4WD (4.8L V8)",
+      "dtcs": [
+        "P0300"
+      ],
+      "tags": "|chevrolet|truck|misfire|silverado|",
+      "question_author": {
+        "user_id": "7859",
+        "display_name": "StephenH"
+      },
+      "question_created": "2014-12-23T13:38:09.580",
+      "question_license": "CC BY-SA 3.0",
+      "accepted_answer": {
+        "answer_id": 14704,
+        "author": {
+          "user_id": "4152",
+          "display_name": "Pᴀᴜʟsᴛᴇʀ2"
+        },
+        "created": "2014-12-23T14:59:38.677",
+        "license": "CC BY-SA 3.0",
+        "self_answered": false
+      },
+      "pre_solution": {
+        "initial_post_history_id": "39887",
+        "initial_date": "2014-12-23T13:38:09.580",
+        "summary": "PH 39887 (2014-12-23T13:38:09.580): وميض CEL، سلانسيه خشن، وتقطيع >1500 RPM على أسطوانات 2 و5 و6 و8 (P0300)؛ جرّب كويل 2 وEGR ورش كربراتير وفصل MAF بلا أثر (لا تعديلات لاحقة على السؤال)."
+      },
+      "later_edits": {
+        "question_edit_count": 0,
+        "question_edits": [],
+        "summary": "لا توجد تعديلات على السؤال. الفحص والإصلاح والنتيجة وردت في تعليقات C 17835 وC 18978 وC 32304."
+      },
+      "inspection_evidence": "C 17835 (StephenH, uid=7859, 2015-01-05T15:47:52.307): قياس ضغط الوقود عند Schrader (49 psi مقابل 55-62)، وفحص الميكانيكي أثبت سحب هواء في مجمع السحب (\"after testing it that the intake manifold is indeed sucking in air\").",
+      "repair_evidence": "C 32304 (StephenH, uid=7859, 2015-10-14T13:17:53.407): استبدل الميكانيكي جوان مجمع السحب العلوي وجوانات الكويلات.",
+      "outcome_evidence": "C 32304 (StephenH, uid=7859, 2015-10-14T13:17:53.407): \"My mechanic ended up replacing the upper intake manifold gasket as well as the coil gaskets (it's all part of the same gasket kit). It did solve the problem.\"",
+      "confirmed_by": "StephenH (uid=7859)",
+      "confirmed_at": "2015-10-14T13:17:53.407",
+      "completeness": "complete",
+      "completeness_ar": "مكتملة ومؤكدة",
+      "gap_or_limit": null
+    },
+    {
+      "rank": 8,
+      "question_id": 48760,
+      "url": "https://mechanics.stackexchange.com/questions/48760",
+      "title": "Cause for a P0306 misfire code on a 2002 Toyota Sienna?",
+      "vehicle": "2002 Toyota Sienna",
+      "dtcs": [
+        "P0100",
+        "P0101",
+        "P0110",
+        "P0171",
+        "P0174",
+        "P0302",
+        "P0306"
+      ],
+      "tags": "|toyota|misfire|sienna|",
+      "question_author": {
+        "user_id": "2078",
+        "display_name": "James-Jesse Drinkard"
+      },
+      "question_created": "2017-10-15T18:46:34.623",
+      "question_license": "CC BY-SA 3.0",
+      "accepted_answer": {
+        "answer_id": 48956,
+        "author": {
+          "user_id": "2078",
+          "display_name": "James-Jesse Drinkard"
+        },
+        "created": "2017-10-24T00:51:16.947",
+        "license": "CC BY-SA 4.0",
+        "self_answered": true
+      },
+      "pre_solution": {
+        "initial_post_history_id": "140152",
+        "initial_date": "2017-10-15T18:46:34.623",
+        "summary": "PH 140152 (2017-10-15T18:46:34.623): تضمن إصلاحات سابقة (MAF لـP0100/0101/0110 ووردات شفة العادم لـP0171/0174) وبقاء P0306 رغم قياس الضغط (130 مقابل 150) وleak-down وnoid light."
+      },
+      "later_edits": {
+        "question_edit_count": 0,
+        "question_edits": [],
+        "summary": "AccA 48956 PH 140788 (2017-10-24)، PH 141121 (2017-10-27)، PH 179140 (2018-11-27)، وC 86199 (2017-11-17): تشخيص الميكانيكي وتحديث ما بعد سنة."
+      },
+      "inspection_evidence": "AccA 48956 PH 140788 (2017-10-24) وC 86199 (James-Jesse Drinkard, uid=2078, 2017-11-17T17:07:59.803): فحص ميكانيكي بجهاز Snap-on واختبار شرارة الكويلات مباشرة فأظهر غياب الشرارة بكويلين.",
+      "repair_evidence": "PH 141121 (2017-10-27) وC 86199 (2017-11-17): استبدال جميع الكويلات والبوجيهات بقطع Denso OEM.",
+      "outcome_evidence": "PH 141121 (2017-10-27T23:04:52.047): \"totally fixed the misfire\"؛ وPH 179140 (2018-11-27T19:24:31.663): \"still running great after a year later.\"",
+      "confirmed_by": "James-Jesse Drinkard (uid=2078)",
+      "confirmed_at": "2017-10-27T23:04:52.047 (وتأكيد سنة في 2018-11-27T19:24:31.663)",
+      "completeness": "complete",
+      "completeness_ar": "مكتملة ومؤكدة (بمتابعة سنة)",
+      "gap_or_limit": null
+    },
+    {
+      "rank": 9,
+      "question_id": 35638,
+      "url": "https://mechanics.stackexchange.com/questions/35638",
+      "title": "P0305 cylinder 5 misfire detected",
+      "vehicle": "2006 VW Jetta 2.5L",
+      "dtcs": [
+        "P0300",
+        "P0305"
+      ],
+      "tags": "|vw|jetta|misfire|",
+      "question_author": {
+        "user_id": "21915",
+        "display_name": "Marc"
+      },
+      "question_created": "2016-08-25T22:58:34.000",
+      "question_license": "CC BY-SA 3.0",
+      "accepted_answer": {
+        "answer_id": 35803,
+        "author": {
+          "user_id": "20273",
+          "display_name": "TRIGGA"
+        },
+        "created": "2016-08-30T13:33:37.343",
+        "license": "CC BY-SA 3.0",
+        "self_answered": false
+      },
+      "pre_solution": {
+        "initial_post_history_id": "97269",
+        "initial_date": "2016-08-25T22:58:34.000",
+        "summary": "PH 97269 (2016-08-25T22:58:34.000) وPH 97334 (08-26): P0305 واهتزاز بعد jump start؛ نقل الكويلات وظل P0305 على أسطوانة 5."
+      },
+      "later_edits": {
+        "question_edit_count": 2,
+        "question_edits": [
+          {
+            "post_history_id": "97334",
+            "date": "2016-08-26T13:24:50.320",
+            "uid": "21915",
+            "user": "Marc",
+            "license": "CC BY-SA 3.0",
+            "note": "added 5 characters in body"
+          },
+          {
+            "post_history_id": "97795",
+            "date": "2016-08-30T11:58:41.297",
+            "uid": "21915",
+            "user": "Marc",
+            "license": "CC BY-SA 3.0",
+            "note": "added 183 characters in body"
+          }
+        ],
+        "summary": "PH 97795 (2016-08-30T11:58:41.297): ظهور P0300؛ ثم C 60278 (2016-09-10) بحل التقطيع وظهور P2279."
+      },
+      "inspection_evidence": "PH 97269 (Marc, uid=21915, 2016-08-25): اختبار نقل الكويلات بين الأسطوانات (ظل الكود بأسطوانة 5).",
+      "repair_evidence": "C 60278 (Marc, uid=21915, 2016-09-10T21:10:48.460): \"I cleaned the the coil packs and the wires and replaced the spark plugs.\"",
+      "outcome_evidence": "C 60278 (Marc, uid=21915, 2016-09-10T21:10:48.460): \"Problem solved... Now I have a p2279 intake air leak, is it related?\"",
+      "confirmed_by": "Marc (uid=21915)",
+      "confirmed_at": "2016-09-10T21:10:48.460",
+      "completeness": "partial",
+      "completeness_ar": "جزئية (حُل التقطيع وظهر P2279)",
+      "gap_or_limit": "ظهر كود جديد P2279 بعد الإصلاح ولم يُؤكَّد حله."
+    },
+    {
+      "rank": 10,
+      "question_id": 43501,
+      "url": "https://mechanics.stackexchange.com/questions/43501",
+      "title": "How to replace the transmission temp sensor?",
+      "vehicle": "2011 Ford Fusion SEL 3.0L (6-speed)",
+      "dtcs": [
+        "P1783"
+      ],
+      "tags": "|ford|transmission|temperature|fusion|",
+      "question_author": {
+        "user_id": "26958",
+        "display_name": "Quesofat"
+      },
+      "question_created": "2017-04-07T01:41:20.490",
+      "question_license": "CC BY-SA 3.0",
+      "accepted_answer": {
+        "answer_id": 52098,
+        "author": {
+          "user_id": "26958",
+          "display_name": "Quesofat"
+        },
+        "created": "2018-02-27T18:18:28.630",
+        "license": "CC BY-SA 3.0",
+        "self_answered": true
+      },
+      "pre_solution": {
+        "initial_post_history_id": "122726",
+        "initial_date": "2017-04-07T01:41:20.490",
+        "summary": "PH 122726/122746/122765 (2017-04-07): لمبة wrench + صوت مروحة + تقطيع على سرعة >80 mph بعد 15-30 دقيقة، وكود P1783 (صُحّح من p1787 في PH 122746)."
+      },
+      "later_edits": {
+        "question_edit_count": 2,
+        "question_edits": [
+          {
+            "post_history_id": "122746",
+            "date": "2017-04-07T12:32:34.597",
+            "uid": "26958",
+            "user": "Quesofat",
+            "license": "CC BY-SA 3.0",
+            "note": "edited body"
+          },
+          {
+            "post_history_id": "122765",
+            "date": "2017-04-07T16:15:44.130",
+            "uid": "26958",
+            "user": "Quesofat",
+            "license": "CC BY-SA 3.0",
+            "note": "added 634 characters in body"
+          }
+        ],
+        "summary": "C 79314 (2017-07-11)، C 81432 (2017-08-18)، AccA 52098 PH 151031 (2018-02-27)، وC 94952 (2018-05-04)."
+      },
+      "inspection_evidence": "C 79314 (2017-07-11) وC 81432 (Quesofat, uid=26958, 2017-08-18T14:47:14.240): فحص ميكانيكي للسائل/الخطوط/الحساس/TCC، ثم وكالة Ford فحصت ووجدت زيت الفتيس زائدًا (\"saw the trans fluid was overfull\").",
+      "repair_evidence": "C 81432 (2017-08-18) وAccA 52098 PH 151031 (2018-02-27): ضبط مستوى زيت الفتيس + تحديث برمجية PCM/الفتيس.",
+      "outcome_evidence": "C 81432 (2017-08-18T14:47:14.240): \"This seems to have fixed the issue.\" وPH 151031 (2018-02-27T18:18:28.630): \"the transmission ran a lot cooler.\"",
+      "confirmed_by": "Quesofat (uid=26958)",
+      "confirmed_at": "2017-08-18T14:47:14.240 (ومتابعة 2018-02-27T18:18:28.630)",
+      "completeness": "complete",
+      "completeness_ar": "مكتملة ومؤكدة",
+      "gap_or_limit": null
+    },
+    {
+      "rank": 11,
+      "question_id": 67907,
+      "url": "https://mechanics.stackexchange.com/questions/67907",
+      "title": "Car jerks intermittently - Corolla 2007",
+      "vehicle": "2007 Toyota Corolla",
+      "dtcs": [
+        "P0341",
+        "P0420"
+      ],
+      "tags": "|corolla|",
+      "question_author": {
+        "user_id": "21915",
+        "display_name": "Marc"
+      },
+      "question_created": "2019-06-09T21:58:56.880",
+      "question_license": "CC BY-SA 4.0",
+      "accepted_answer": {
+        "answer_id": 67927,
+        "author": {
+          "user_id": "12770",
+          "display_name": "Cullub"
+        },
+        "created": "2019-06-10T15:30:50.477",
+        "license": "CC BY-SA 4.0",
+        "self_answered": false
+      },
+      "pre_solution": {
+        "initial_post_history_id": "197890",
+        "initial_date": "2019-06-09T21:58:56.880",
+        "summary": "PH 197890 (2019-06-09T21:58:56.880): نفضة متقطعة على الطريق السريع + P0341 ثم P0420 بعد يومين (فُحصت O2 sensors وقيل إنها سليمة)."
+      },
+      "later_edits": {
+        "question_edit_count": 3,
+        "question_edits": [
+          {
+            "post_history_id": "197903",
+            "date": "2019-06-10T00:28:59.503",
+            "uid": "21915",
+            "user": "Marc",
+            "license": "CC BY-SA 4.0",
+            "note": "added 15 characters in body"
+          },
+          {
+            "post_history_id": "197947",
+            "date": "2019-06-10T14:53:49.613",
+            "uid": "21915",
+            "user": "Marc",
+            "license": "CC BY-SA 4.0",
+            "note": "added 391 characters in body"
+          },
+          {
+            "post_history_id": "228675",
+            "date": "2020-08-27T12:26:15.550",
+            "uid": "21915",
+            "user": "Marc",
+            "license": "CC BY-SA 4.0",
+            "note": "added 766 characters in body"
+          }
+        ],
+        "summary": "PH 197947 (06-10)، C 120069 (2019-08-01)، وPH 228675 (2020-08-27): استبدال حساسي O2 بالورشة وعودة النفضة مع صوت خشخشة."
+      },
+      "inspection_evidence": "PH 197890 (Marc, uid=21915, 2019-06-09): P0341 لم يتكرر؛ فحص حساسات O2 عند P0420 ثم اشتبهت الورشة بحساسات O2.",
+      "repair_evidence": "C 120069 (Marc, uid=21915, 2019-08-01T11:25:34.723): \"They changed the 2 o2 sensors\".",
+      "outcome_evidence": "C 120069 (2019-08-01T11:25:34.723): \"I don't think the problem is fixed. Also the check engine light is still on.\" وفي PH 228675 (2020-08-27) ما زالت تنفض.",
+      "confirmed_by": "Marc (uid=21915) — أكد فشل الحل",
+      "confirmed_at": "2019-08-01T11:25:34.723",
+      "completeness": "incomplete",
+      "completeness_ar": "ناقصة / لم يُحل",
+      "gap_or_limit": "العطل الأساسي لم يُحل وبقيت اللمبة مضاءة."
+    },
+    {
+      "rank": 12,
+      "question_id": 82101,
+      "url": "https://mechanics.stackexchange.com/questions/82101",
+      "title": "Brand New EGR Defective, wiring harness problem or both?",
+      "vehicle": "Peugeot Partner II 1.6L HDI",
+      "dtcs": [
+        "P0405"
+      ],
+      "tags": "|wiring|peugeot|egr|",
+      "question_author": {
+        "user_id": "7132",
+        "display_name": "Robert S. Barnes"
+      },
+      "question_created": "2021-03-07T16:16:12.693",
+      "question_license": "CC BY-SA 4.0",
+      "accepted_answer": {
+        "answer_id": 82108,
+        "author": {
+          "user_id": "7132",
+          "display_name": "Robert S. Barnes"
+        },
+        "created": "2021-03-08T10:38:38.907",
+        "license": "CC BY-SA 4.0",
+        "self_answered": true
+      },
+      "pre_solution": {
+        "initial_post_history_id": "238701",
+        "initial_date": "2021-03-07T16:16:12.693",
+        "summary": "PH 238701 (2021-03-07T16:16:12.693): P0405 دائم بعد تركيب EGR جديد واختبار ثنائي الاتجاه؛ فحص مبدئي بالملتيميتر والضفيرة."
+      },
+      "later_edits": {
+        "question_edit_count": 0,
+        "question_edits": [],
+        "summary": "AccA 82108 PH 238730..239077 (2021-03-08..17): إعادة قياس المقاومات بالأومميتر وتوثيق مخطط الأطراف."
+      },
+      "inspection_evidence": "AccA 82108 PH 238730 & PH 238799 (Robert S. Barnes, uid=7132, 2021-03-08..10): قياسات مقاومة بين أطراف EGR الأصلي والبديل، وجهد 5V/أرضي على الفيشة مع KOEO، وفحص الاستمرارية بين 2 و3 (175 MOhm).",
+      "repair_evidence": "لا يوجد إصلاح منفذ (في C 140170 بتاريخ 2021-03-08 فكر بإرجاع الـEGR الأصلي مغلقًا فقط).",
+      "outcome_evidence": "ناقصة: لا يوجد تأكيد إصلاح أو زوال كود P0405.",
+      "confirmed_by": "Robert S. Barnes (uid=7132) — للقياسات فقط",
+      "confirmed_at": "2021-03-10T11:31:01.503",
+      "completeness": "incomplete",
+      "completeness_ar": "ناقصة",
+      "gap_or_limit": "لم يُنفَّذ إصلاح ECU/EGR ولا توجد نتيجة بعد الإصلاح."
+    },
+    {
+      "rank": 13,
+      "question_id": 22272,
+      "url": "https://mechanics.stackexchange.com/questions/22272",
+      "title": "2002 Honda CRV Suddenly Throwing Multiple Codes and then a Dead Battery",
+      "vehicle": "2002 Honda CR-V",
+      "dtcs": [
+        "P0122",
+        "P0139",
+        "P0420",
+        "P1456"
+      ],
+      "tags": "|honda|battery|cel|o2-sensor|throttle-position-sensor|",
+      "question_author": {
+        "user_id": "166",
+        "display_name": "Nilloc"
+      },
+      "question_created": "2015-11-03T16:24:56.867",
+      "question_license": "CC BY-SA 3.0",
+      "accepted_answer": {
+        "answer_id": 22288,
+        "author": {
+          "user_id": "11847",
+          "display_name": "HandyHowie"
+        },
+        "created": "2015-11-03T20:59:27.497",
+        "license": "CC BY-SA 3.0",
+        "self_answered": false
+      },
+      "pre_solution": {
+        "initial_post_history_id": "60457",
+        "initial_date": "2015-11-03T16:24:56.867",
+        "summary": "PH 60457 (2015-11-03T16:24:56.867): أربعة أكواد (P0122, P0139, P0420, P1456) ثم ضعف شديد بالبطارية وقياس 8-9V على أقطابها (لا تعديلات على السؤال)."
+      },
+      "later_edits": {
+        "question_edit_count": 0,
+        "question_edits": [],
+        "summary": "لا توجد تعديلات على السؤال. المتابعة في C 33474 (2015-11-10) وC 35418 (2015-12-21)."
+      },
+      "inspection_evidence": "PH 60457 (Nilloc, uid=166, 2015-11-03T16:24:56.867): قياس جهد البطارية 8-9V؛ لكن لم يُذكر رقم فحص جهد الدينامو أثناء التشغيل (13-14V) المطلوب في AccA 22288.",
+      "repair_evidence": "C 33474 (2015-11-10) وC 35418 (Nilloc, uid=166, 2015-12-21T15:48:33.737): شحن البطارية ثم استبدالها ببطارية جديدة.",
+      "outcome_evidence": "C 35418 (Nilloc, uid=166, 2015-12-21T15:48:33.737): \"The codes cleared and didn't return after charging the battery, and the battery was later replaced and no CEL returned. It also passed inspection a week or so later.\"",
+      "confirmed_by": "Nilloc (uid=166)",
+      "confirmed_at": "2015-12-21T15:48:33.737",
+      "completeness": "partial",
+      "completeness_ar": "جزئية (نقص قياس الدينامو)",
+      "gap_or_limit": "لم يُسجل قياس فولت الشحن/الدينامو رقميًا."
+    },
+    {
+      "rank": 14,
+      "question_id": 73902,
+      "url": "https://mechanics.stackexchange.com/questions/73902",
+      "title": "Check engine light, p0420 error and o2 sensor voltages",
+      "vehicle": "2009 Kia Ceed 1.4L (120k km)",
+      "dtcs": [
+        "P0420"
+      ],
+      "tags": "|exhaust|catalytic-converter|p0420|",
+      "question_author": {
+        "user_id": "54641",
+        "display_name": "dimpep"
+      },
+      "question_created": "2020-01-16T12:18:08.320",
+      "question_license": "CC BY-SA 4.0",
+      "accepted_answer": {
+        "answer_id": 73906,
+        "author": {
+          "user_id": "23528",
+          "display_name": "user9181"
+        },
+        "created": "2020-01-16T17:06:47.630",
+        "license": "CC BY-SA 4.0",
+        "self_answered": false
+      },
+      "pre_solution": {
+        "initial_post_history_id": "214055",
+        "initial_date": "2020-01-16T12:18:08.320",
+        "summary": "PH 214055 (2020-01-16T12:18:08.320): كود P0420 وزيادة استهلاك الوقود (~10.5 L/100km) مع قراءات Torque/OBD Fusion وفحص العادم (لا تعديلات لاحقة على السؤال)."
+      },
+      "later_edits": {
+        "question_edit_count": 0,
+        "question_edits": [],
+        "summary": "لا توجد تعديلات على السؤال. النتيجة وردت في C 127908 (2020-01-31)."
+      },
+      "inspection_evidence": "PH 214055 (dimpep, uid=54641, 2020-01-16T12:18:08.320): تذبذب جهد O2 الخلفي مطابقًا للأمامي بعد دقيقتين عند 90°C، حرارة حفاز ~400°C، وقيم عادم (CO 0.12%، HC 64/71 ppm، λ=0.991).",
+      "repair_evidence": "C 127908 (dimpep, uid=54641, 2020-01-31T13:52:23.940): \"I changed the cat\".",
+      "outcome_evidence": "C 127908 (dimpep, uid=54641, 2020-01-31T13:52:23.940): \"I changed the cat and the problem gone.\"",
+      "confirmed_by": "dimpep (uid=54641)",
+      "confirmed_at": "2020-01-31T13:52:23.940",
+      "completeness": "complete",
+      "completeness_ar": "مكتملة ومؤكدة",
+      "gap_or_limit": null
+    },
+    {
+      "rank": 15,
+      "question_id": 90730,
+      "url": "https://mechanics.stackexchange.com/questions/90730",
+      "title": "what causes a sienna to keep fouling spark plugs (misfire cylinder)",
+      "vehicle": "2005 Toyota Sienna",
+      "dtcs": [
+        "P0304"
+      ],
+      "tags": "|toyota|sparkplugs|misfire|sienna|",
+      "question_author": {
+        "user_id": "4157",
+        "display_name": "rogerdpack"
+      },
+      "question_created": "2023-01-06T06:52:49.563",
+      "question_license": "CC BY-SA 4.0",
+      "accepted_answer": {
+        "answer_id": 90731,
+        "author": {
+          "user_id": "4157",
+          "display_name": "rogerdpack"
+        },
+        "created": "2023-01-06T06:52:49.563",
+        "license": "CC BY-SA 4.0",
+        "self_answered": true
+      },
+      "pre_solution": {
+        "initial_post_history_id": "273799",
+        "initial_date": "2023-01-06T06:52:49.563",
+        "summary": "PH 273799 (2023-01-06T06:52:49.563): P0304 متكرر واتساخ بوجيه 4، وفحص ضغط الأسطوانات طبيعي."
+      },
+      "later_edits": {
+        "question_edit_count": 0,
+        "question_edits": [],
+        "summary": "AccA 90731 PH 273803 (01-06) وPH 273967 (2023-01-09) وC 155862 (01-06): توضيح أن ميكانيكيًا شخص الكويل وبدّله قبل أكثر من سنة."
+      },
+      "inspection_evidence": "PH 273799 (rogerdpack, uid=4157, 2023-01-06): اختبار ضغط أسطوانات سليم؛ أما فحص الميكانيكي للكويل فغير معلوم: \"I'm not sure how but a mechanic diagnosed it\" (C 155862).",
+      "repair_evidence": "C 155862 (2023-01-06T18:42:37.703) وPH 273967 (2023-01-09T17:45:56.830): استبدال كويل الإشعال على يد ميكانيكي.",
+      "outcome_evidence": "PH 273967 (rogerdpack, uid=4157, 2023-01-09T17:45:56.830): \"replacing that ignition coil seems to have cleared up the problem for more than a year, same spark plug.\"",
+      "confirmed_by": "rogerdpack (uid=4157)",
+      "confirmed_at": "2023-01-06T18:42:37.703 (والتعديل 2023-01-09T17:45:56.830)",
+      "completeness": "partial",
+      "completeness_ar": "جزئية (تشخيص الورشة مجهول)",
+      "gap_or_limit": "طريقة الفحص التي اعتمدها الميكانيكي لتشخيص الكويل غير موثقة."
+    },
+    {
+      "rank": 16,
+      "question_id": 92722,
+      "url": "https://mechanics.stackexchange.com/questions/92722",
+      "title": "If there are only two symptoms of a blown head gasket, is it really a head gasket problem?",
+      "vehicle": "2006 Honda Civic EX (84k mi)",
+      "dtcs": [
+        "P2646"
+      ],
+      "tags": "|honda|civic|head-gasket|oil-in-coolant|sealant|",
+      "question_author": {
+        "user_id": "32256",
+        "display_name": "Stay-at-home-dad"
+      },
+      "question_created": "2023-05-02T16:45:48.067",
+      "question_license": "CC BY-SA 4.0",
+      "accepted_answer": {
+        "answer_id": 92729,
+        "author": {
+          "user_id": "426",
+          "display_name": "R.. GitHub STOP HELPING ICE"
+        },
+        "created": "2023-05-03T01:38:33.663",
+        "license": "CC BY-SA 4.0",
+        "self_answered": false
+      },
+      "pre_solution": {
+        "initial_post_history_id": "279891",
+        "initial_date": "2023-05-02T16:45:48.067",
+        "summary": "PH 279891 (2023-05-02T16:45:48.067): نقص مبرد متكرر، دفاية باردة يمينًا، زيت حليبي تحت الغطاء، فقاعات باختبار القمع، وكود P2646 قديم مُسح ولم يعد."
+      },
+      "later_edits": {
+        "question_edit_count": 3,
+        "question_edits": [
+          {
+            "post_history_id": "279895",
+            "date": "2023-05-02T16:55:00.757",
+            "uid": "32256",
+            "user": "Stay-at-home-dad",
+            "license": "CC BY-SA 4.0",
+            "note": "added 54 characters in body"
+          },
+          {
+            "post_history_id": "279913",
+            "date": "2023-05-02T21:19:53.720",
+            "uid": "32256",
+            "user": "Stay-at-home-dad",
+            "license": "CC BY-SA 4.0",
+            "note": "added 84 characters in body"
+          },
+          {
+            "post_history_id": "279962",
+            "date": "2023-05-03T19:43:34.127",
+            "uid": "32256",
+            "user": "Stay-at-home-dad",
+            "license": "CC BY-SA 4.0",
+            "note": "added 68 characters in body"
+          }
+        ],
+        "summary": "PH 279895/279913/279962 (2023-05-02..03): تفاصيل السرعة (75 mph) ونظافة عصا الزيت وعداد CarFax 84k."
+      },
+      "inspection_evidence": "PH 279891 (Stay-at-home-dad, uid=32256, 2023-05-02): اختبار قمع الردياتير (فقاعة كل دقيقة) وفحص غطاء الزيت وعصا الزيت.",
+      "repair_evidence": "لا يوجد إصلاح منفذ (\"It's sat in my driveway for the past four months\").",
+      "outcome_evidence": "ناقصة: لا يوجد إصلاح أو نتيجة.",
+      "confirmed_by": "غير مؤكد",
+      "confirmed_at": null,
+      "completeness": "incomplete",
+      "completeness_ar": "ناقصة",
+      "gap_or_limit": "لم يتم إصلاح جوان وش السلندر ولا توجد نتيجة."
+    },
+    {
+      "rank": 17,
+      "question_id": 28297,
+      "url": "https://mechanics.stackexchange.com/questions/28297",
+      "title": "Are widebands known to go lazy over time?",
+      "vehicle": "2009 Mercedes GLK 280",
+      "dtcs": [
+        "P0171",
+        "P0174"
+      ],
+      "tags": "|o2-sensor|dtc|p0171|wideband|",
+      "question_author": {
+        "user_id": "675",
+        "display_name": "Zaid"
+      },
+      "question_created": "2016-04-14T21:33:25.587",
+      "question_license": "CC BY-SA 3.0",
+      "accepted_answer": {
+        "answer_id": 28585,
+        "author": {
+          "user_id": "675",
+          "display_name": "Zaid"
+        },
+        "created": "2016-04-19T21:22:41.243",
+        "license": "CC BY-SA 3.0",
+        "self_answered": true
+      },
+      "pre_solution": {
+        "initial_post_history_id": "79156",
+        "initial_date": "2016-04-14T21:33:25.587",
+        "summary": "PH 79156 & PH 79258 (2016-04-14..15): P0171/P0174 عند التوقف؛ wideband lambda 0.8-1.2 وLTFT -0.8% وSTFT -15%..+20% ولقطات شاشة."
+      },
+      "later_edits": {
+        "question_edit_count": 4,
+        "question_edits": [
+          {
+            "post_history_id": "79258",
+            "date": "2016-04-15T11:53:36.197",
+            "uid": "675",
+            "user": "Zaid",
+            "license": "CC BY-SA 3.0",
+            "note": "added screenshots"
+          },
+          {
+            "post_history_id": "79260",
+            "date": "2016-04-15T12:02:08.193",
+            "uid": "675",
+            "user": "Zaid",
+            "license": "CC BY-SA 3.0",
+            "note": "added 26 characters in body"
+          },
+          {
+            "post_history_id": "79946",
+            "date": "2016-04-19T20:33:05.233",
+            "uid": "85",
+            "user": "Move More Comments Link To Top",
+            "license": "CC BY-SA 3.0",
+            "note": "added 2 characters in body"
+          },
+          {
+            "post_history_id": "124109",
+            "date": "2017-04-13T12:47:19.200",
+            "uid": "-1",
+            "user": "Community",
+            "license": "CC BY-SA 3.0",
+            "note": "replaced http://mechanics.stackexchange.com/ with https://mechanics.stackexchange.com/"
+          }
+        ],
+        "summary": "AccA 28585 PH 79951 (2016-04-19): إصلاح عزل علبة الفلتر وظهور تسريب آخر؛ ثم PH 81434 (2016-04-28): كشف شرخ خرطوم التهوية."
+      },
+      "inspection_evidence": "PH 79951 (04-19) وPH 81434 (Zaid, uid=675, 2016-04-28T20:33:37.303): فحص STFT عند الضغط على الفرامل، ثم سد سحب الهواء ورش brake cleaner لكشف شرخ part-load breather hose.",
+      "repair_evidence": "PH 79951 (تثبيت علبة فلتر الهواء) + PH 81434 (2016-04-28T20:33:37.303): سد الشرخ مؤقتًا بشريط لاصق (duct tape).",
+      "outcome_evidence": "PH 79951 (اختفاء تذبذب STFT بعد تثبيت علبة الهواء) وPH 81434 (2016-04-28T20:33:37.303): \"the car felt much crisper in response to throttle changes. There was no need to replace the wideband sensors after all!\"",
+      "confirmed_by": "Zaid (uid=675)",
+      "confirmed_at": "2016-04-28T20:33:37.303",
+      "completeness": "partial",
+      "completeness_ar": "جزئية (إصلاح مؤقت بلا إعادة قياس)",
+      "gap_or_limit": "الإصلاح بشريط لاصق مؤقت فقط ولم يُعد تسجيل fuel trims بعده (\"didn't get the chance to log the fuel trims\")."
+    },
+    {
+      "rank": 18,
+      "question_id": 68966,
+      "url": "https://mechanics.stackexchange.com/questions/68966",
+      "title": "Can I rotate a camshaft backwards on a Toyota DOHC engine if no timing belt is installed?",
+      "vehicle": "2002 Toyota Sienna 3.0L V6",
+      "dtcs": [
+        "P1346"
+      ],
+      "tags": "|toyota|camshaft|cam-timing|",
+      "question_author": {
+        "user_id": "2078",
+        "display_name": "James-Jesse Drinkard"
+      },
+      "question_created": "2019-07-17T00:11:46.897",
+      "question_license": "CC BY-SA 4.0",
+      "accepted_answer": {
+        "answer_id": 68975,
+        "author": {
+          "user_id": "17671",
+          "display_name": "SteveRacer"
+        },
+        "created": "2019-07-17T07:36:00.483",
+        "license": "CC BY-SA 4.0",
+        "self_answered": false
+      },
+      "pre_solution": {
+        "initial_post_history_id": "200887",
+        "initial_date": "2019-07-17T00:11:46.897",
+        "summary": "PH 200887 (2019-07-17T00:11:46.897): P1346 بعد تغيير طلمبة المياه وسير الكاتينة واستبدال حساس الكامة (عاد الكود خلال ساعة)."
+      },
+      "later_edits": {
+        "question_edit_count": 10,
+        "question_edits": [
+          {
+            "post_history_id": "200890",
+            "date": "2019-07-17T00:44:43.170",
+            "uid": "2078",
+            "user": "James-Jesse Drinkard",
+            "license": "CC BY-SA 4.0",
+            "note": "added 199 characters in body"
+          },
+          {
+            "post_history_id": "200899",
+            "date": "2019-07-17T05:01:18.147",
+            "uid": "2078",
+            "user": "James-Jesse Drinkard",
+            "license": "CC BY-SA 4.0",
+            "note": "added 266 characters in body"
+          },
+          {
+            "post_history_id": "200999",
+            "date": "2019-07-18T04:08:28.770",
+            "uid": "2078",
+            "user": "James-Jesse Drinkard",
+            "license": "CC BY-SA 4.0",
+            "note": "added 12 characters in body"
+          },
+          {
+            "post_history_id": "201000",
+            "date": "2019-07-18T04:22:16.723",
+            "uid": "2078",
+            "user": "James-Jesse Drinkard",
+            "license": "CC BY-SA 4.0",
+            "note": "Added more explanation."
+          },
+          {
+            "post_history_id": "201409",
+            "date": "2019-07-23T01:57:31.880",
+            "uid": "2078",
+            "user": "James-Jesse Drinkard",
+            "license": "CC BY-SA 4.0",
+            "note": "added 869 characters in body"
+          },
+          {
+            "post_history_id": "203529",
+            "date": "2019-08-23T00:43:45.977",
+            "uid": "2078",
+            "user": "James-Jesse Drinkard",
+            "license": "CC BY-SA 4.0",
+            "note": "Added more explanation."
+          },
+          {
+            "post_history_id": "203537",
+            "date": "2019-08-23T01:29:57.927",
+            "uid": "2078",
+            "user": "James-Jesse Drinkard",
+            "license": "CC BY-SA 4.0",
+            "note": "added 165 characters in body"
+          },
+          {
+            "post_history_id": "203860",
+            "date": "2019-08-27T00:12:30.507",
+            "uid": "2078",
+            "user": "James-Jesse Drinkard",
+            "license": "CC BY-SA 4.0",
+            "note": "added 1473 characters in body"
+          },
+          {
+            "post_history_id": "204766",
+            "date": "2019-09-07T20:53:02.510",
+            "uid": "2078",
+            "user": "James-Jesse Drinkard",
+            "license": "CC BY-SA 4.0",
+            "note": "added 401 characters in body"
+          },
+          {
+            "post_history_id": "206238",
+            "date": "2019-09-14T01:25:03.263",
+            "uid": "2078",
+            "user": "James-Jesse Drinkard",
+            "license": "CC BY-SA 4.0",
+            "note": "added 149 characters in body"
+          }
+        ],
+        "summary": "PH 201409..206238 (2019-07-23..09-14): إعادة ضبط السير 3 مرات بالـfeeler gauge، ثم عودة P1346 متقطعًا وبيع السيارة."
+      },
+      "inspection_evidence": "PH 203860 (James-Jesse Drinkard, uid=2078, 2019-08-27): رصد انحراف بكرة كامة bank 1 بسن واحد والتحقق بمقياس الخلوص (feeler gauge).",
+      "repair_evidence": "PH 203860 (2019-08-27T00:12:30.507): إعادة ضبط سير الكاتينة.",
+      "outcome_evidence": "PH 204766 (2019-09-07) وPH 206238 (2019-09-14T01:25:03.263): \"I'm still getting a P1346 code... off and on... so I sold [the car].\"",
+      "confirmed_by": "James-Jesse Drinkard (uid=2078) — أكد استمرار الكود متقطعًا",
+      "confirmed_at": "2019-09-14T01:25:03.263",
+      "completeness": "incomplete",
+      "completeness_ar": "ناقصة / عاد الكود وبيعت السيارة",
+      "gap_or_limit": "عاد الكود P1346 متقطعًا وبيعت السيارة دون حسم السبب الكهربائي."
+    },
+    {
+      "rank": 19,
+      "question_id": 40788,
+      "url": "https://mechanics.stackexchange.com/questions/40788",
+      "title": "How Long does engine take to relearn lean condition is resolved?",
+      "vehicle": "2004 Chevrolet Suburban 1500",
+      "dtcs": [
+        "P0171",
+        "P0174"
+      ],
+      "tags": "|engine|chevrolet|fuel-system|suburban|",
+      "question_author": {
+        "user_id": "25106",
+        "display_name": "HunterX3"
+      },
+      "question_created": "2017-01-11T12:06:54.883",
+      "question_license": "CC BY-SA 3.0",
+      "accepted_answer": {
+        "answer_id": 40789,
+        "author": {
+          "user_id": "17671",
+          "display_name": "SteveRacer"
+        },
+        "created": "2017-01-11T12:20:41.987",
+        "license": "CC BY-SA 3.0",
+        "self_answered": false
+      },
+      "pre_solution": {
+        "initial_post_history_id": "114438",
+        "initial_date": "2017-01-11T12:06:54.883",
+        "summary": "PH 114438 (2017-01-11T12:06:54.883): P0171 وP0174؛ استُبدل MAF مكسور وفُحصت وصلات السحب بصريًا وعادت الأكواد بعد ~100 ميل (لا تعديلات على السؤال)."
+      },
+      "later_edits": {
+        "question_edit_count": 0,
+        "question_edits": [],
+        "summary": "لا توجد تعديلات على السؤال. المتابعة في C 68764..69083 (2017-01-11..16)."
+      },
+      "inspection_evidence": "PH 114438 (2017-01-11): فحص MAF المكسور وفحص بصري للخراطيم؛ لم يُوثَّق اختبار carb cleaner المقترح في C 68781 قبل تغيير الجوان.",
+      "repair_evidence": "C 69083 (HunterX3, uid=25106, 2017-01-16T16:44:55.740): استبدال جوان مجمع السحب (intake manifold gasket).",
+      "outcome_evidence": "C 69083 (HunterX3, uid=25106, 2017-01-16T16:44:55.740): \"Just a follow up, the issue was solved by replacing the intake manifold gasket.\"",
+      "confirmed_by": "HunterX3 (uid=25106)",
+      "confirmed_at": "2017-01-16T16:44:55.740",
+      "completeness": "partial",
+      "completeness_ar": "جزئية (دليل فحص الجوان غير مفصل)",
+      "gap_or_limit": "لم يُذكر الاختبار الذي أثبت تسريب جوان مجمع السحب قبل استبداله."
+    },
+    {
+      "rank": 20,
+      "question_id": 4988,
+      "url": "https://mechanics.stackexchange.com/questions/4988",
+      "title": "Sputtering while driving & idling",
+      "vehicle": "2004 Mazda 3",
+      "dtcs": [
+        "P0335",
+        "P2178",
+        "P2188",
+        "P2196"
+      ],
+      "tags": "|engine|mazda|exhaust|o2-sensor|maf|",
+      "question_author": {
+        "user_id": "145",
+        "display_name": "Trev"
+      },
+      "question_created": "2012-12-20T23:43:18.273",
+      "question_license": "CC BY-SA 3.0",
+      "accepted_answer": {
+        "answer_id": 5027,
+        "author": {
+          "user_id": "145",
+          "display_name": "Trev"
+        },
+        "created": "2012-12-27T17:13:02.120",
+        "license": "CC BY-SA 3.0",
+        "self_answered": true
+      },
+      "pre_solution": {
+        "initial_post_history_id": "13179",
+        "initial_date": "2012-12-20T23:43:18.273",
+        "summary": "PH 13179 (2012-12-20T23:43:18.273): تقطيع ورائحة بيض فاسد دون ذكر أي أكواد (الأكواد P2178, P0335, P2196 أُضيفت في PH 13191 بتاريخ 2012-12-21T15:51:54.673)."
+      },
+      "later_edits": {
+        "question_edit_count": 3,
+        "question_edits": [
+          {
+            "post_history_id": "13191",
+            "date": "2012-12-21T15:51:54.673",
+            "uid": "145",
+            "user": "Trev",
+            "license": "CC BY-SA 3.0",
+            "note": "formatting change"
+          },
+          {
+            "post_history_id": "13216",
+            "date": "2012-12-23T12:49:14.553",
+            "uid": "145",
+            "user": "Trev",
+            "license": "CC BY-SA 3.0",
+            "note": "update on progress "
+          },
+          {
+            "post_history_id": "13279",
+            "date": "2012-12-27T16:54:45.017",
+            "uid": "145",
+            "user": "Trev",
+            "license": "CC BY-SA 3.0",
+            "note": "status update"
+          }
+        ],
+        "summary": "PH 13191 (12-21): الأكواد؛ PH 13216 (12-23): تبديل O2 sensor وفشله بعودة P2196/P2188؛ PH 13279 & AccA 5027 (2012-12-27): تنظيف MAF والحل."
+      },
+      "inspection_evidence": "PH 13216 وPH 13279 (Trev, uid=145, 2012-12-23..27): الورشة أمضت 5 ساعات تشخيص ثم وجدت حساس MAF متآكلًا/مصدئًا (\"shop found that the MAF sensor was corroded\")، دون تفاصيل الفحص الكهربائي.",
+      "repair_evidence": "AccA 5027 PH 13281 (Trev, uid=145, 2012-12-27T17:13:02.120): استبدال O2 sensor (غير كافٍ وحده) ثم تنظيف حساس MAF.",
+      "outcome_evidence": "PH 13279 (Trev, uid=145, 2012-12-27T16:54:45.017): \"The car is now fixed - at least it seems to be. I've driven it a few days and the symptoms have not returned.\"",
+      "confirmed_by": "Trev (uid=145)",
+      "confirmed_at": "2012-12-27T16:54:45.017",
+      "completeness": "partial",
+      "completeness_ar": "جزئية (تفاصيل فحص الورشة غير مذكورة)",
+      "gap_or_limit": "الأكواد أُضيفت بعد السؤال الأول، وطريقة فحص الورشة غير مفصلة."
+    },
+    {
+      "rank": 21,
+      "question_id": 55930,
+      "url": "https://mechanics.stackexchange.com/questions/55930",
+      "title": "Fuel Rail Pressure dropping & engine shutting down - Whats the cause?",
+      "vehicle": "2006 Ford Focus Tunier 1.6 TDCi (145k km)",
+      "dtcs": [
+        "P0087"
+      ],
+      "tags": "|fuel-system|pressure|",
+      "question_author": {
+        "user_id": "38943",
+        "display_name": "Yannick Huber"
+      },
+      "question_created": "2018-07-12T08:46:15.393",
+      "question_license": "CC BY-SA 4.0",
+      "accepted_answer": {
+        "answer_id": 55933,
+        "author": {
+          "user_id": "17594",
+          "display_name": "GdD"
+        },
+        "created": "2018-07-12T12:40:46.313",
+        "license": "CC BY-SA 4.0",
+        "self_answered": false
+      },
+      "pre_solution": {
+        "initial_post_history_id": "164344",
+        "initial_date": "2018-07-12T08:46:15.393",
+        "summary": "PH 164344/164350/164359/164361 (2018-07-12T08:46..12:30): انطفاء المحرك تحت الحمل الكامل مع رسم تسجيل OBD-II لهبوط ضغط مسطرة الوقود؛ أُضيف كود P0087 في PH 164361 قبل الإجابة بـ10 دقائق."
+      },
+      "later_edits": {
+        "question_edit_count": 11,
+        "question_edits": [
+          {
+            "post_history_id": "164350",
+            "date": "2018-07-12T08:59:08.763",
+            "uid": "38943",
+            "user": "Yannick Huber",
+            "license": "CC BY-SA 4.0",
+            "note": "added 93 characters in body"
+          },
+          {
+            "post_history_id": "164359",
+            "date": "2018-07-12T11:04:27.470",
+            "uid": "38943",
+            "user": "Yannick Huber",
+            "license": "CC BY-SA 4.0",
+            "note": "added 41 characters in body"
+          },
+          {
+            "post_history_id": "164361",
+            "date": "2018-07-12T12:30:33.197",
+            "uid": "38943",
+            "user": "Yannick Huber",
+            "license": "CC BY-SA 4.0",
+            "note": "Added errorcode"
+          },
+          {
+            "post_history_id": "164374",
+            "date": "2018-07-12T14:44:20.660",
+            "uid": "38943",
+            "user": "Yannick Huber",
+            "license": "CC BY-SA 4.0",
+            "note": "edited body"
+          },
+          {
+            "post_history_id": "164388",
+            "date": "2018-07-12T20:08:31.027",
+            "uid": "38943",
+            "user": "Yannick Huber",
+            "license": "CC BY-SA 4.0",
+            "note": "Added idle mode graph"
+          },
+          {
+            "post_history_id": "164430",
+            "date": "2018-07-13T06:01:54.400",
+            "uid": "38943",
+            "user": "Yannick Huber",
+            "license": "CC BY-SA 4.0",
+            "note": "Added information mentioned in comments"
+          },
+          {
+            "post_history_id": "164433",
+            "date": "2018-07-13T09:12:56.440",
+            "uid": "38943",
+            "user": "Yannick Huber",
+            "license": "CC BY-SA 4.0",
+            "note": "added 15 characters in body"
+          },
+          {
+            "post_history_id": "164460",
+            "date": "2018-07-13T18:26:01.347",
+            "uid": "38943",
+            "user": "Yannick Huber",
+            "license": "CC BY-SA 4.0",
+            "note": "added 18 characters in body"
+          },
+          {
+            "post_history_id": "165558",
+            "date": "2018-07-14T23:10:51.300",
+            "uid": "38943",
+            "user": "Yannick Huber",
+            "license": "CC BY-SA 4.0",
+            "note": "added 261 characters in body"
+          },
+          {
+            "post_history_id": "165794",
+            "date": "2018-07-17T09:03:09.423",
+            "uid": "38943",
+            "user": "Yannick Huber",
+            "license": "CC BY-SA 4.0",
+            "note": "added 40 characters in body"
+          },
+          {
+            "post_history_id": "165896",
+            "date": "2018-07-18T09:12:49.450",
+            "uid": "38943",
+            "user": "Yannick Huber",
+            "license": "CC BY-SA 4.0",
+            "note": "Added link to the mentioned list"
+          }
+        ],
+        "summary": "PH 164388 (12T20:08): رسم ضغط السلانسيه المستقر؛ PH 165558 (2018-07-14T23:10:51.300) وPH 165896 (07-18): إضافة الحل والنتيجة."
+      },
+      "inspection_evidence": "PH 164344 وPH 164388 (Yannick Huber, uid=38943, 2018-07-12): تسجيل OBD-II حي أظهر هبوط Fuel Rail Pressure قبل الانطفاء تحت الحمل مع ثباته في السلانسيه.",
+      "repair_evidence": "PH 165558 (Yannick Huber, uid=38943, 2018-07-14T23:10:51.300): استبدال فلتر الوقود (\"The replacement of the fuel-filter\").",
+      "outcome_evidence": "PH 165558 (Yannick Huber, uid=38943, 2018-07-14T23:10:51.300): \"The replacement of the fuel-filter solved the problem. The engine works again and the error code doesn't appear anymore after it was deleted.\"",
+      "confirmed_by": "Yannick Huber (uid=38943)",
+      "confirmed_at": "2018-07-14T23:10:51.300",
+      "completeness": "complete",
+      "completeness_ar": "مكتملة ومؤكدة",
+      "gap_or_limit": null
+    },
+    {
+      "rank": 22,
+      "question_id": 13093,
+      "url": "https://mechanics.stackexchange.com/questions/13093",
+      "title": "How to fix P1167 in a 2001 Honda Accord, with a F23A4 engine",
+      "vehicle": "2001 Honda Accord (F23A4)",
+      "dtcs": [
+        "P1166",
+        "P1167"
+      ],
+      "tags": "|honda|accord|cel|dtc|",
+      "question_author": {
+        "user_id": "7016",
+        "display_name": "ususer"
+      },
+      "question_created": "2014-11-09T04:34:45.183",
+      "question_license": "CC BY-SA 3.0",
+      "accepted_answer": {
+        "answer_id": 13096,
+        "author": {
+          "user_id": "3975",
+          "display_name": "Allan Osborne"
+        },
+        "created": "2014-11-09T12:09:08.707",
+        "license": "CC BY-SA 3.0",
+        "self_answered": false
+      },
+      "pre_solution": {
+        "initial_post_history_id": "37262",
+        "initial_date": "2014-11-09T04:34:45.183",
+        "summary": "PH 37262 (2014-11-09T04:34:45.183): كودا P1166 وP1167؛ استُبدل حساس O2 فزال P1166 وعاد P1167 بعد يوم؛ فحص فيوز #6 (15A) ووجده سليمًا."
+      },
+      "later_edits": {
+        "question_edit_count": 0,
+        "question_edits": [],
+        "summary": "لا توجد تعديلات لاحقة. في C 17476 (2014-12-14) سأل كيف يختبر الريليه أو الحساس."
+      },
+      "inspection_evidence": "PH 37262 (ususer, uid=7016, 2014-11-09): فحص فيوز #6 (15A) فقط؛ لم يُفحص الريليه أو سخان حساس A/F.",
+      "repair_evidence": "استُبدل حساس O2 قبل السؤال (أغلق P1166 فقط)؛ لا إصلاح لـP1167.",
+      "outcome_evidence": "ناقصة: لا يوجد إصلاح أو نتيجة لكود P1167.",
+      "confirmed_by": "غير مؤكد",
+      "confirmed_at": null,
+      "completeness": "incomplete",
+      "completeness_ar": "ناقصة",
+      "gap_or_limit": "P1167 بقي دون تشخيص نهائي أو إصلاح."
+    },
+    {
+      "rank": 23,
+      "question_id": 45979,
+      "url": "https://mechanics.stackexchange.com/questions/45979",
+      "title": "Is hot desert weather the source of my recurring car problem?",
+      "vehicle": "2004 Ford Ranger 3.0L OHV V6 (137,100 mi)",
+      "dtcs": [
+        "P0506"
+      ],
+      "tags": "|starting|misfire|ranger|heat|dtc|",
+      "question_author": {
+        "user_id": "29798",
+        "display_name": "Z W"
+      },
+      "question_created": "2017-07-08T05:32:21.937",
+      "question_license": "CC BY-SA 3.0",
+      "accepted_answer": {
+        "answer_id": 45982,
+        "author": {
+          "user_id": "13825",
+          "display_name": "juhist"
+        },
+        "created": "2017-07-08T08:47:33.820",
+        "license": "CC BY-SA 3.0",
+        "self_answered": false
+      },
+      "pre_solution": {
+        "initial_post_history_id": "130886",
+        "initial_date": "2017-07-08T05:32:21.937",
+        "summary": "PH 130886 & PH 131931 (2017-07-08): تأخر تشغيل بالحر الشديد + سلانسيه منخفض (~0.5 krpm) + P0506 (تاريخ قديم لطلمبة وقود وأسلاك بوجيهات)."
+      },
+      "later_edits": {
+        "question_edit_count": 2,
+        "question_edits": [
+          {
+            "post_history_id": "131931",
+            "date": "2017-07-08T19:30:14.353",
+            "uid": "29798",
+            "user": "Z W",
+            "license": "CC BY-SA 3.0",
+            "note": "corrected units"
+          },
+          {
+            "post_history_id": "132336",
+            "date": "2017-07-12T20:09:26.657",
+            "uid": "29798",
+            "user": "Z W",
+            "license": "CC BY-SA 3.0",
+            "note": "added 416 characters in body"
+          }
+        ],
+        "summary": "PH 132336 (2017-07-12T20:09:26.657): إضافة نتيجة اختبار الدخان بالورشة."
+      },
+      "inspection_evidence": "PH 132336 (Z W, uid=29798, 2017-07-12T20:09:26.657): أجرى ميكانيكي اختبار دخان (smoke test) وكشف تسريبين: خرطوم سحب الهواء وجسم البوابة (throttle body).",
+      "repair_evidence": "PH 132336 (2017-07-12): أُصلح الخرطوم؛ وأجل استبدال البوابة ليقوم بها بنفسه لاحقًا.",
+      "outcome_evidence": "ناقصة: لا يوجد تأكيد لتنفيذ استبدال البوابة ولا لزوال P0506/تأخر التشغيل.",
+      "confirmed_by": "غير مؤكد",
+      "confirmed_at": null,
+      "completeness": "incomplete",
+      "completeness_ar": "ناقصة",
+      "gap_or_limit": "الإصلاح الأساسي (throttle body) والنتيجة بعده غير موثقين."
+    },
+    {
+      "rank": 24,
+      "question_id": 52917,
+      "url": "https://mechanics.stackexchange.com/questions/52917",
+      "title": "Rough idle and 02 sensor voltage drops to zero, cylinder 2 misfire",
+      "vehicle": "2007 Dodge Nitro R/T 4.0L",
+      "dtcs": [
+        "P0302"
+      ],
+      "tags": "|o2-sensor|misfire|egr|obd-ii|",
+      "question_author": {
+        "user_id": "26825",
+        "display_name": "Underminer"
+      },
+      "question_created": "2018-03-27T20:25:31.967",
+      "question_license": "CC BY-SA 3.0",
+      "accepted_answer": {
+        "answer_id": 52921,
+        "author": {
+          "user_id": "35294",
+          "display_name": "Milison"
+        },
+        "created": "2018-03-28T01:55:35.533",
+        "license": "CC BY-SA 3.0",
+        "self_answered": false
+      },
+      "pre_solution": {
+        "initial_post_history_id": "154736",
+        "initial_date": "2018-03-27T20:25:31.967",
+        "summary": "PH 154736 (2018-03-27T20:25:31.967): خشونة سلانسيه بعد السخونة في الزحام مع P0302 وتسجيل OBD2 لهبوط O2 B2S2 إلى 0V بالتزامن مع 0% commanded EGR."
+      },
+      "later_edits": {
+        "question_edit_count": 0,
+        "question_edits": [],
+        "summary": "لا توجد تعديلات على السؤال. C 92857 (2018-03-28) ذكر عدم عمل فحص الضغط بعد."
+      },
+      "inspection_evidence": "PH 154736 (Underminer, uid=26825, 2018-03-27): رسم بيانات OBD2 فقط.",
+      "repair_evidence": "لا يوجد إصلاح بعد الاستشارة (بوجيهات وكويلات وبخاخ قد استُبدلت سابقًا دون حل).",
+      "outcome_evidence": "ناقصة: لا يوجد إصلاح أو نتيجة.",
+      "confirmed_by": "غير مؤكد",
+      "confirmed_at": null,
+      "completeness": "incomplete",
+      "completeness_ar": "ناقصة",
+      "gap_or_limit": "لم تُنفذ اختبارات الضغط/الشفط ولا يوجد إصلاح أو نتيجة."
+    },
+    {
+      "rank": 25,
+      "question_id": 68719,
+      "url": "https://mechanics.stackexchange.com/questions/68719",
+      "title": "Narrowing down cause of misfire when engine is warm",
+      "vehicle": "2001 Toyota Tacoma 2WD 2.4L (<100k mi)",
+      "dtcs": [
+        "P0171",
+        "P0301"
+      ],
+      "tags": "|engine|toyota|misfire|tacoma|p030x|",
+      "question_author": {
+        "user_id": "1980",
+        "display_name": "sbuck"
+      },
+      "question_created": "2019-07-08T04:56:29.157",
+      "question_license": "CC BY-SA 4.0",
+      "accepted_answer": {
+        "answer_id": 69485,
+        "author": {
+          "user_id": "4152",
+          "display_name": "Pᴀᴜʟsᴛᴇʀ2"
+        },
+        "created": "2019-08-08T12:17:31.207",
+        "license": "CC BY-SA 4.0",
+        "self_answered": false
+      },
+      "pre_solution": {
+        "initial_post_history_id": "200229",
+        "initial_date": "2019-07-08T04:56:29.157",
+        "summary": "PH 200229 (2019-07-08T04:56:29.157): تقطيع ووميض CEL عند إعادة التشغيل دافئًا + P0301 (وP0171 مرة)؛ بدّل البوجيهات، بدّل الكويلين 1 و4 بلا تغير، نظّف MAF/TB، وصوّر fuel trims (لا تعديلات على السؤال)."
+      },
+      "later_edits": {
+        "question_edit_count": 0,
+        "question_edits": [],
+        "summary": "لا توجد تعديلات على السؤال. المتابعة في C 119619 (07-19)، C 120394 (08-08)، وC 122775 (2019-09-12)."
+      },
+      "inspection_evidence": "PH 200229 (2019-07-08) وC 122775 (sbuck, uid=1980, 2019-09-12T18:14:21.703): استبعاد البوجيهات والكويل (بالتبديل) ومنظف BG44k (C 120394)، ثم فك البخاخات ورصد **شرخ مرئي في بخاخ أسطوانة 1** مع توثيق مصوّر.",
+      "repair_evidence": "C 122775 (sbuck, uid=1980, 2019-09-12T18:14:21.703): استبدال البخاخات الأربعة بطقم Toyota مجدد.",
+      "outcome_evidence": "C 122775 (sbuck, uid=1980, 2019-09-12T18:14:21.703): \"Issue resolved! I ended up replacing all 4 injectors with a set of refurbished Toyota injectors. Check out the crack that was on the injector I pulled out of cylinder 1\"",
+      "confirmed_by": "sbuck (uid=1980)",
+      "confirmed_at": "2019-09-12T18:14:21.703",
+      "completeness": "complete",
+      "completeness_ar": "مكتملة ومؤكدة",
+      "gap_or_limit": null
+    },
+    {
+      "rank": 26,
+      "question_id": 4168,
+      "url": "https://mechanics.stackexchange.com/questions/4168",
+      "title": "Engine Revving/Misfiring - Formerly Running Lean - No Trouble Codes Now",
+      "vehicle": "1999 Toyota Avalon XLS (105k mi)",
+      "dtcs": [
+        "P0171"
+      ],
+      "tags": "|engine|toyota|cel|fuel-system|emissions|",
+      "question_author": {
+        "user_id": "891",
+        "display_name": "theonlylos"
+      },
+      "question_created": "2012-08-19T05:24:09.910",
+      "question_license": "CC BY-SA 3.0",
+      "accepted_answer": {
+        "answer_id": 4246,
+        "author": {
+          "user_id": "644",
+          "display_name": "Brian Knoblauch"
+        },
+        "created": "2012-08-30T13:36:47.810",
+        "license": "CC BY-SA 3.0",
+        "self_answered": false
+      },
+      "pre_solution": {
+        "initial_post_history_id": "10036",
+        "initial_date": "2012-08-19T05:24:09.910",
+        "summary": "PH 10036 (2012-08-19T05:24:09.910): كان لديه P0171 وفُحص بـVacuum Gauge وضغط الهواء وتبديل جوان السحب/حلقات، ثم عاد تذبذب السلانسيه بلا أكواد."
+      },
+      "later_edits": {
+        "question_edit_count": 1,
+        "question_edits": [
+          {
+            "post_history_id": "10179",
+            "date": "2012-08-27T18:26:07.567",
+            "uid": "891",
+            "user": "theonlylos",
+            "license": "CC BY-SA 3.0",
+            "note": "Updated symptoms and condition"
+          }
+        ],
+        "summary": "PH 10179 (2012-08-27T18:26:07.567): نجحت في التفتيش لكن زاد التذبذب إلى انطفاء المحرك؛ ثم C 4205 (2012-09-03)."
+      },
+      "inspection_evidence": "C 4205 (theonlylos, uid=891, 2012-09-03T16:11:37.750): اختبار عزل بفصل صمام EGR لعدة أيام.",
+      "repair_evidence": "فصل صمام EGR كإجراء اختباري/عزل فقط؛ لم يُوثق استبدال أو إصلاح الصمام.",
+      "outcome_evidence": "C 4205 (theonlylos, uid=891, 2012-09-03T16:11:37.750): \"After a few days of driving with the EGR valve disconnected I haven't had the issue come back so it seems that that was the issue.\"",
+      "confirmed_by": "theonlylos (uid=891)",
+      "confirmed_at": "2012-09-03T16:11:37.750",
+      "completeness": "partial",
+      "completeness_ar": "جزئية (تشخيص بالعزل بلا إصلاح دائم)",
+      "gap_or_limit": "إصلاح دائم لـEGR بعد التشخيص بالعزل غير موثق."
+    },
+    {
+      "rank": 27,
+      "question_id": 11250,
+      "url": "https://mechanics.stackexchange.com/questions/11250",
+      "title": "Engine missfires when accellerating first gear",
+      "vehicle": "2000 Chevrolet Blazer 4.3L V6 (234k mi)",
+      "dtcs": [
+        "P0300"
+      ],
+      "tags": "|chevrolet|misfire|blazer|",
+      "question_author": {
+        "user_id": "6403",
+        "display_name": "Shelby115"
+      },
+      "question_created": "2014-07-08T20:46:41.193",
+      "question_license": "CC BY-SA 3.0",
+      "accepted_answer": {
+        "answer_id": 11942,
+        "author": {
+          "user_id": "6403",
+          "display_name": "Shelby115"
+        },
+        "created": "2014-08-20T16:52:59.380",
+        "license": "CC BY-SA 3.0",
+        "self_answered": true
+      },
+      "pre_solution": {
+        "initial_post_history_id": "29438",
+        "initial_date": "2014-07-08T20:46:41.193",
+        "summary": "PH 29438 (2014-07-08T20:46:41.193): تقطيع على الغيار الأول 1500-2250 RPM عند التسارع **دون أي كود عطل أو CEL**."
+      },
+      "later_edits": {
+        "question_edit_count": 4,
+        "question_edits": [
+          {
+            "post_history_id": "29457",
+            "date": "2014-07-09T14:39:46.520",
+            "uid": "6403",
+            "user": "Shelby115",
+            "license": "CC BY-SA 3.0",
+            "note": "added 55 characters in body"
+          },
+          {
+            "post_history_id": "30520",
+            "date": "2014-07-10T17:23:26.047",
+            "uid": "6403",
+            "user": "Shelby115",
+            "license": "CC BY-SA 3.0",
+            "note": "added 156 characters in body"
+          },
+          {
+            "post_history_id": "30714",
+            "date": "2014-07-15T20:06:46.727",
+            "uid": "6403",
+            "user": "Shelby115",
+            "license": "CC BY-SA 3.0",
+            "note": "added 263 characters in body"
+          },
+          {
+            "post_history_id": "31173",
+            "date": "2014-07-27T23:49:17.037",
+            "uid": "6403",
+            "user": "Shelby115",
+            "license": "CC BY-SA 3.0",
+            "note": "added 223 characters in body"
+          }
+        ],
+        "summary": "PH 30714 (07-15): تغيير أسلاك البوجيهات بلا حل؛ PH 31173 (2014-07-27): ظهور P0300 لأول مرة؛ AccA 11942 PH 33118 (08-20) وPH 39830 (2014-12-21)."
+      },
+      "inspection_evidence": "لا يوجد اختبار فحص موثق للفاكيوم أو سبب التقطيع قبل الاستبدال.",
+      "repair_evidence": "PH 33118 (2014-08-20): استبدال معظم خراطيم الفاكيوم عدا واحد؛ PH 39830 (2014-12-21): ذكر عبارة ملتبسة بتبديل \"master-cylinder\" مرتين.",
+      "outcome_evidence": "PH 33118: \"not 100% fixed yet, but 90% of the issues have gone away\"؛ PH 39830 (Shelby115, uid=6403, 2014-12-21): غير واضح تقنيًا.",
+      "confirmed_by": "Shelby115 (uid=6403) — إفادة جزئية/ملتبسة",
+      "confirmed_at": "2014-12-21T01:25:57.547",
+      "completeness": "incomplete",
+      "completeness_ar": "ناقصة / ملتبسة",
+      "gap_or_limit": "غياب الفحص المسبق، والحل المذكور في التعديل (master-cylinder) ملتبس ولا يرتبط بـP0300."
+    },
+    {
+      "rank": 28,
+      "question_id": 65268,
+      "url": "https://mechanics.stackexchange.com/questions/65268",
+      "title": "Honda 2.4 VTEC (2002 CRV): Throwing code P1259 after doing a lot of work on it this weekend",
+      "vehicle": "2002 Honda CR-V 2.4 VTEC (170k mi)",
+      "dtcs": [
+        "P1259"
+      ],
+      "tags": "|automatic-transmission|radiator|vtec|",
+      "question_author": {
+        "user_id": "4509",
+        "display_name": "elrobis"
+      },
+      "question_created": "2019-04-08T21:18:24.457",
+      "question_license": "CC BY-SA 4.0",
+      "accepted_answer": {
+        "answer_id": 65320,
+        "author": {
+          "user_id": "14393",
+          "display_name": "Ben"
+        },
+        "created": "2019-04-10T21:39:19.397",
+        "license": "CC BY-SA 4.0",
+        "self_answered": false
+      },
+      "pre_solution": {
+        "initial_post_history_id": "191573",
+        "initial_date": "2019-04-08T21:18:24.457",
+        "summary": "PH 191573 (2019-04-08T21:18:24.457): P1259 وتقطيع بعد استبدال الردياتير وفلاتر وخرطوم ناقل الحركة وغسيل المحرك."
+      },
+      "later_edits": {
+        "question_edit_count": 3,
+        "question_edits": [
+          {
+            "post_history_id": "191661",
+            "date": "2019-04-09T20:08:36.613",
+            "uid": "4509",
+            "user": "elrobis",
+            "license": "CC BY-SA 4.0",
+            "note": "Addressed the comments"
+          },
+          {
+            "post_history_id": "191743",
+            "date": "2019-04-10T16:50:38.883",
+            "uid": "4509",
+            "user": "elrobis",
+            "license": "CC BY-SA 4.0",
+            "note": "Added information I found regarding the ATF flow direction"
+          },
+          {
+            "post_history_id": "191906",
+            "date": "2019-04-12T17:30:13.507",
+            "uid": "4509",
+            "user": "elrobis",
+            "license": "CC BY-SA 4.0",
+            "note": "added 481 characters in body"
+          }
+        ],
+        "summary": "PH 191661 (04-09): بدّل VTC solenoid assembly واختفت الأعراض مؤقتًا؛ PH 191906 (2019-04-12): عادت المشكلة بعد 3 أيام."
+      },
+      "inspection_evidence": "PH 191661 (04-09): فحص بصري لمصفاة VTC (نظيفة) ورطوبة محتملة بفيشة حساس ضغط الزيت؛ C 114093 (04-12): لم يظهر العطل وقت فحص وكالة Honda.",
+      "repair_evidence": "PH 191661 (elrobis, uid=4509, 2019-04-09): استبدال VTC solenoid assembly (Dorman).",
+      "outcome_evidence": "PH 191906 (elrobis, uid=4509, 2019-04-12T17:30:13.507): \"Problem has returned... after she was on the interstate for about 30-40 minutes.\"",
+      "confirmed_by": "elrobis (uid=4509) — أكد عودة العطل",
+      "confirmed_at": "2019-04-12T17:30:13.507",
+      "completeness": "incomplete",
+      "completeness_ar": "ناقصة / عاد العطل",
+      "gap_or_limit": "العطل عاد بعد 3 أيام ولم يُحسم السبب النهائي."
+    },
+    {
+      "rank": 29,
+      "question_id": 77147,
+      "url": "https://mechanics.stackexchange.com/questions/77147",
+      "title": "Chasing 05 Chevy Express Flashing Engine Light P0300",
+      "vehicle": "2005 Chevrolet Express 3500 4.8L V8 (130k mi)",
+      "dtcs": [
+        "P0300"
+      ],
+      "tags": "|chevrolet|p0300|express-van|",
+      "question_author": {
+        "user_id": "57832",
+        "display_name": "Beefi1123"
+      },
+      "question_created": "2020-06-02T02:35:14.673",
+      "question_license": "CC BY-SA 4.0",
+      "accepted_answer": {
+        "answer_id": 79163,
+        "author": {
+          "user_id": "57832",
+          "display_name": "Beefi1123"
+        },
+        "created": "2020-08-07T20:54:24.213",
+        "license": "CC BY-SA 4.0",
+        "self_answered": true
+      },
+      "pre_solution": {
+        "initial_post_history_id": "222604",
+        "initial_date": "2020-06-02T02:35:14.673",
+        "summary": "PH 222604 (2020-06-02T02:35:14.673): وميض CEL مع P0300 فوق 52 mph على الطريق السريع؛ جرّب بوجيهات/أسلاك وتنظيف MAF/TB وCrank Relearn بلا نتيجة (لا تعديلات على السؤال)."
+      },
+      "later_edits": {
+        "question_edit_count": 0,
+        "question_edits": [],
+        "summary": "لا توجد تعديلات على السؤال. الحل والنتيجة في AccA 79163 (PH 227567, 2020-08-07)."
+      },
+      "inspection_evidence": "AccA 79163 PH 227567 (Beefi1123, uid=57832, 2020-08-07T20:54:24.213): قيادة اختبارية من ميكانيكي على الطريق السريع بجهاز الفحص رصدت تقطيعًا على أسطوانات 5 و6 و8 دون اهتزاز محسوس.",
+      "repair_evidence": "AccA 79163 PH 227567 (2020-08-07T20:54:24.213): أجرى الميكانيكي إعادة تعلم حساس الكرنك (Crank Relearn).",
+      "outcome_evidence": "AccA 79163 PH 227567 (Beefi1123, uid=57832, 2020-08-07T20:54:24.213): \"did another crank relearn and then it was all good. Having been less than a week ago, I'm a little skeptical, but so far so good.\"",
+      "confirmed_by": "Beefi1123 (uid=57832)",
+      "confirmed_at": "2020-08-07T20:54:24.213",
+      "completeness": "complete",
+      "completeness_ar": "مكتملة (متابعة < أسبوع)",
+      "gap_or_limit": "مدة المتابعة بعد الإصلاح أقل من أسبوع."
+    },
+    {
+      "rank": 30,
+      "question_id": 87960,
+      "url": "https://mechanics.stackexchange.com/questions/87960",
+      "title": "Determining root cause for Renault Clio not starting",
+      "vehicle": "2002 Renault Clio 1.2L 16v",
+      "dtcs": [
+        "P0500"
+      ],
+      "tags": "|battery|starting|renault|",
+      "question_author": {
+        "user_id": "63260",
+        "display_name": "User7007"
+      },
+      "question_created": "2022-02-25T09:00:09.257",
+      "question_license": "CC BY-SA 4.0",
+      "accepted_answer": {
+        "answer_id": 87962,
+        "author": {
+          "user_id": "17594",
+          "display_name": "GdD"
+        },
+        "created": "2022-02-25T10:25:20.627",
+        "license": "CC BY-SA 4.0",
+        "self_answered": false
+      },
+      "pre_solution": {
+        "initial_post_history_id": "259528",
+        "initial_date": "2022-02-25T09:00:09.257",
+        "summary": "PH 259528 (2022-02-25T09:00:09.257): عدم دوران السلف تمامًا رغم الشحن والـjump start ووجود أضواء؛ PH 259532 (10:19): كود P0500 قديم سابق للعطل."
+      },
+      "later_edits": {
+        "question_edit_count": 1,
+        "question_edits": [
+          {
+            "post_history_id": "259532",
+            "date": "2022-02-25T10:19:15.613",
+            "uid": "63260",
+            "user": "User7007",
+            "license": "CC BY-SA 4.0",
+            "note": "added 104 characters in body"
+          }
+        ],
+        "summary": "PH 259532 (2022-02-25T10:19:15.613): توضيح أن P0500 كان موجودًا قبل مشكلة عدم التشغيل."
+      },
+      "inspection_evidence": "PH 259528 وC 150670..150674: تأكيد عمل الأضواء والمساحات وعدم دوران السلف عند التوصيل؛ لم يُفحص السلف أو الريليه بالملتيميتر.",
+      "repair_evidence": "لا يوجد إصلاح منفذ بعد الإجابة.",
+      "outcome_evidence": "ناقصة: لا توجد نتيجة أو إصلاح.",
+      "confirmed_by": "غير مؤكد",
+      "confirmed_at": null,
+      "completeness": "incomplete",
+      "completeness_ar": "ناقصة",
+      "gap_or_limit": "كود P0500 غير مرتبط بعدم الدوران، ولا يوجد فحص كهربائي للسلف ولا إصلاح ولا نتيجة."
+    },
+    {
+      "rank": 31,
+      "question_id": 63007,
+      "url": "https://mechanics.stackexchange.com/questions/63007",
+      "title": "Engine makes tapping/knocking noise all the time, won't rev correctly and has no power",
+      "vehicle": "2003 Rover 25 1.4L 16v",
+      "dtcs": [
+        "P0302",
+        "P0313",
+        "P0340"
+      ],
+      "tags": "|engine|noise|cylinder-head|power-loss|",
+      "question_author": {
+        "user_id": "45121",
+        "display_name": "Alex"
+      },
+      "question_created": "2019-01-22T09:44:31.267",
+      "question_license": "CC BY-SA 4.0",
+      "accepted_answer": {
+        "answer_id": 63832,
+        "author": {
+          "user_id": "45121",
+          "display_name": "Alex"
+        },
+        "created": "2019-02-19T08:47:38.263",
+        "license": "CC BY-SA 4.0",
+        "self_answered": true
+      },
+      "pre_solution": {
+        "initial_post_history_id": "184714",
+        "initial_date": "2019-01-22T09:44:31.267",
+        "summary": "PH 184714 (2019-01-22T09:44:31.267): P0302/P0313 ثم صوت طرق معدني ونقص عزم مع P0340 (تغيير البخاخات/الأسلاك/البوجيهات/حساس الكامة أزال الكود دون إزالة الطرق)؛ فحص بالسماعة وغطاء التكيهات والشرارة."
+      },
+      "later_edits": {
+        "question_edit_count": 4,
+        "question_edits": [
+          {
+            "post_history_id": "184748",
+            "date": "2019-01-22T14:25:08.123",
+            "uid": "45121",
+            "user": "Alex",
+            "license": "CC BY-SA 4.0",
+            "note": "added 7 characters in body"
+          },
+          {
+            "post_history_id": "184825",
+            "date": "2019-01-23T10:00:08.097",
+            "uid": "45121",
+            "user": "Alex",
+            "license": "CC BY-SA 4.0",
+            "note": "added 3 characters in body"
+          },
+          {
+            "post_history_id": "185280",
+            "date": "2019-01-28T07:29:02.273",
+            "uid": "45121",
+            "user": "Alex",
+            "license": "CC BY-SA 4.0",
+            "note": "added 393 characters in body"
+          },
+          {
+            "post_history_id": "186450",
+            "date": "2019-02-12T12:41:09.473",
+            "uid": "45121",
+            "user": "Alex",
+            "license": "CC BY-SA 4.0",
+            "note": "added 96 characters in body"
+          }
+        ],
+        "summary": "PH 185280 (01-28) وPH 186450 (02-12) وAccA 63832 PH 187120 (2019-02-19): فك رأس السلندر ورصد انحناء الصمامات ثم استبدالها."
+      },
+      "inspection_evidence": "PH 185280 (2019-01-28) وPH 186450 (Alex, uid=45121, 2019-02-12T12:41:09.473): فحص توقيت السير (سليم) ثم فك رأس السلندر ورصد ارتطام الصمامات بالمكابس وانحناء صمامي سحب بالعين المجردة.",
+      "repair_evidence": "AccA 63832 PH 187120 (Alex, uid=45121, 2019-02-19T08:47:38.263): استبدال جميع الصمامات الـ16 وتنظيف الـhydraulic followers.",
+      "outcome_evidence": "AccA 63832 PH 187120 (Alex, uid=45121, 2019-02-19T08:47:38.263): \"everything seems fine now, it runs well, but I still don't know why pistons and valves have met.\"",
+      "confirmed_by": "Alex (uid=45121)",
+      "confirmed_at": "2019-02-19T08:47:38.263",
+      "completeness": "complete",
+      "completeness_ar": "مكتملة للعرض (سبب الجذر مجهول)",
+      "gap_or_limit": "السبب الميكانيكي الأول لتصادم الصمامات بالمكابس لم يُعرف."
+    },
+    {
+      "rank": 32,
+      "question_id": 79113,
+      "url": "https://mechanics.stackexchange.com/questions/79113",
+      "title": "Oil Pressure Warning Light on Fiat Ducato",
+      "vehicle": "2010 Fiat Ducato Maxi Multijet 120 (418k km)",
+      "dtcs": [
+        "P0520"
+      ],
+      "tags": "|diesel|fiat|flush|oil-pressure|oil-pressure-sensor|",
+      "question_author": {
+        "user_id": "7132",
+        "display_name": "Robert S. Barnes"
+      },
+      "question_created": "2020-08-05T07:10:09.453",
+      "question_license": "CC BY-SA 4.0",
+      "accepted_answer": {
+        "answer_id": 79721,
+        "author": {
+          "user_id": "4152",
+          "display_name": "Pᴀᴜʟsᴛᴇʀ2"
+        },
+        "created": "2020-09-14T10:41:24.957",
+        "license": "CC BY-SA 4.0",
+        "self_answered": false
+      },
+      "pre_solution": {
+        "initial_post_history_id": "227405",
+        "initial_date": "2020-08-05T07:10:09.453",
+        "summary": "PH 227405 (2020-08-05T07:10:09.453): إضاءة لمبة ضغط الزيت عند تبديل الغيارات صعودًا؛ EOBD لم يُظهر أكوادًا."
+      },
+      "later_edits": {
+        "question_edit_count": 2,
+        "question_edits": [
+          {
+            "post_history_id": "227519",
+            "date": "2020-08-06T20:57:09.353",
+            "uid": "7132",
+            "user": "Robert S. Barnes",
+            "license": "CC BY-SA 4.0",
+            "note": "added 245 characters in body"
+          },
+          {
+            "post_history_id": "229590",
+            "date": "2020-09-14T09:21:51.067",
+            "uid": "7132",
+            "user": "Robert S. Barnes",
+            "license": "CC BY-SA 4.0",
+            "note": "added 524 characters in body"
+          }
+        ],
+        "summary": "PH 227519 (2020-08-06T20:57:09.353): قراءة Launch أظهرت P0520؛ PH 229590 (2020-09-14T09:21:51.067): غسيل الكارتير + خفض مقعد السائق."
+      },
+      "inspection_evidence": "PH 227519 (Robert S. Barnes, uid=7132, 2020-08-06): قراءة P0520 بماسح Launch؛ لكن نتائج اختبار الحساس والضفيرة الموعود في C 133762 لم تُذكر.",
+      "repair_evidence": "PH 229590 (Robert S. Barnes, uid=7132, 2020-09-14T09:21:51.067): تغيير زيت وفلتر مع غسيل IPA/Naphthalene مرتين + خفض مقعد السائق لتحسين التحكم بالدبرياج.",
+      "outcome_evidence": "PH 229590 (Robert S. Barnes, uid=7132, 2020-09-14T09:21:51.067): \"drove another few hundred kilometers and the problem seems to have gone away.\"",
+      "confirmed_by": "Robert S. Barnes (uid=7132)",
+      "confirmed_at": "2020-09-14T09:21:51.067",
+      "completeness": "partial",
+      "completeness_ar": "جزئية (تداخل عاملين بلا نتيجة فحص الحساس)",
+      "gap_or_limit": "تداخل تدخلين (غسيل الزيت + خفض المقعد) وغياب نتيجة فحص الحساس/الضفيرة وتأكيد مسح P0520."
+    },
+    {
+      "rank": 33,
+      "question_id": 77308,
+      "url": "https://mechanics.stackexchange.com/questions/77308",
+      "title": "2005 VW Jetta 2.5L - Lack of power, jerking/bucking when accelerating",
+      "vehicle": "2005 VW Jetta 2.5L (MK5 manual)",
+      "dtcs": [
+        "P0411"
+      ],
+      "tags": "|vw|acceleration|jetta|power-loss|",
+      "question_author": {
+        "user_id": "58007",
+        "display_name": "Wes"
+      },
+      "question_created": "2020-06-13T04:53:36.560",
+      "question_license": "CC BY-SA 4.0",
+      "accepted_answer": {
+        "answer_id": 77321,
+        "author": {
+          "user_id": "53798",
+          "display_name": "Jupiter"
+        },
+        "created": "2020-06-14T12:21:01.750",
+        "license": "CC BY-SA 4.0",
+        "self_answered": false
+      },
+      "pre_solution": {
+        "initial_post_history_id": "223153",
+        "initial_date": "2020-06-13T04:53:36.560",
+        "summary": "PH 223153 (2020-06-13T04:53:36.560): ضعف تسارع وتقطيع حول 2000 RPM + P0411 (اختفى بعد تغيير flex pipe، ثم عاد التقطيع؛ ورشة العادم لاحظت خلخلة داخل الحفاز)."
+      },
+      "later_edits": {
+        "question_edit_count": 0,
+        "question_edits": [],
+        "summary": "لا توجد تعديلات على السؤال. المتابعة في C 132136 (2020-06-14)."
+      },
+      "inspection_evidence": "C 132136 (Wes, uid=58007, 2020-06-14T21:13:20.293): فكّ صواميل الشفة قبل المحول الحفاز لتنفيس العادم فتحسّن الأداء مؤقتًا.",
+      "repair_evidence": "C 132136: خطط لاستبدال الحفاز (\"I'll take it to have the cat replaced\")؛ لا يوجد سجل تنفيذ.",
+      "outcome_evidence": "ناقصة: لا يوجد تأكيد بعد استبدال المحول الحفاز.",
+      "confirmed_by": "غير مؤكد",
+      "confirmed_at": null,
+      "completeness": "incomplete",
+      "completeness_ar": "ناقصة",
+      "gap_or_limit": "لم يُوثق تغيير المحول الحفاز ولا نتيجة التشغيل بعده."
+    }
+  ]
+}

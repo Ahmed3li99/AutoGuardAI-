@@ -1,6 +1,6 @@
 {
   "catalog_version": 1,
-  "date": "2026-11-27",
+  "date": "2026-11-30",
   "owner": "development evaluation authority (docs/foundation/01-PROJECT-PLAN-AR.md §3, §6)",
   "check": "python experiments/check_data_catalog.py",
   "uses": {
@@ -219,14 +219,14 @@
       "version": null,
       "license": {
         "status": "unverified",
-        "stated": "CC BY-NC-SA per a web search summary on 2026-11-27; the license file has not been read.",
-        "evidence": "web search result only; verify the repository LICENSE before any use"
+        "stated": "Publisher README assigns CC BY-NC-SA to the telematics data; version unspecified. Repository LICENSE covers software under MIT.",
+        "evidence": "https://github.com/YunSolutions/levin-openData#more-about-levin and https://raw.githubusercontent.com/YunSolutions/levin-openData/master/LICENSE"
       },
       "obtained": false,
       "fingerprints": null,
       "coverage": {
         "vehicles": 30,
-        "signals": "OBD at 1 Hz incl. engine RPM and speed (per search summary, unverified)",
+        "signals": "Publisher lists RPM, OBD speed, device ID, trip ID, timestamp and DTCs. Published metadata only.",
         "time_basis": "1 Hz",
         "labels": "none known"
       },
@@ -241,7 +241,7 @@
       },
       "exposed": false,
       "exposure": "Never read by the team.",
-      "notes": "Candidate found by web search on 2026-11-27; nothing in this entry is verified."
+      "notes": "Metadata reviewed 2026-11-29. Publisher reports approximately 30 vehicles; a device-to-vehicle mapping, eligible duration per vehicle and overlap with other sources are unverified. No test readings opened."
     },
     {
       "id": "user_recordings",
@@ -273,6 +273,99 @@
       "exposed": false,
       "exposure": "None collected.",
       "notes": "User corrections never enter training automatically (plan §3)."
+    },
+    {
+      "id": "fau_obd",
+      "name": "In-vehicle Sensing Datasets in Florida",
+      "source_url": "https://doi.org/10.5281/zenodo.10044775",
+      "version": "v1",
+      "license": {
+        "status": "clear",
+        "stated": "CC BY 4.0; Jinwoo Jang, Florida Atlantic University, 2023.",
+        "evidence": "Zenodo record 10044775, Rights"
+      },
+      "obtained": true,
+      "fingerprints": "datasets/fingerprints/fau_obd.json",
+      "coverage": {
+        "vehicles": null,
+        "signals": "RPM, vehicle speed, accelerator D/E, throttle, ambient temperature, fuel level, engine load",
+        "time_basis": "Per-signal asynchronous timestamps; 499 OBD JSONL files, 482 contain both RPM and speed",
+        "labels": "No confirmed fault or repair outcomes identified"
+      },
+      "splits": [],
+      "allowed": {
+        "train": "no",
+        "calibrate": "no",
+        "develop_check": "yes",
+        "final_test": "no",
+        "bundle_sample": "no",
+        "import_test": "no"
+      },
+      "exposed": true,
+      "exposure": "Inspected for development on 2026-11-29.",
+      "notes": "Vehicle identities unverified. Development only. Embedded GPS excluded from analysis."
+    },
+    {
+      "id": "china_fleet_v1",
+      "name": "Chinese Vehicle Fleet Fault Association Dataset",
+      "source_url": "https://doi.org/10.17632/r98g7g6k5t.1",
+      "version": "v1",
+      "license": {
+        "status": "unverified",
+        "stated": "Landing page CC BY 4.0; package README states CC BY-NC-SA 4.0.",
+        "evidence": "Mendeley version 1 and data/raw/china_fleet_v1/README_DATASET.md"
+      },
+      "obtained": true,
+      "fingerprints": "datasets/fingerprints/china_fleet_v1.json",
+      "coverage": {
+        "vehicles": 936,
+        "signals": "Discrete events, including RPM at event; no continuous synchronized OBD trace",
+        "time_basis": "Event dates 2020-01-10 to 2024-12-31",
+        "labels": "35 source-local fault codes; repair success not established"
+      },
+      "splits": [],
+      "allowed": {
+        "train": "no",
+        "calibrate": "no",
+        "develop_check": "no",
+        "final_test": "no",
+        "bundle_sample": "no",
+        "import_test": "no"
+      },
+      "exposed": true,
+      "exposure": "Inspected for development on 2026-11-29.",
+      "notes": "Quarantined for provenance and license reconciliation. Event codes are not a standardized DTC dictionary."
+    },
+    {
+      "id": "mechanics_stackexchange",
+      "name": "Motor Vehicle Maintenance & Repair Stack Exchange",
+      "source_url": "https://archive.org/details/stackexchange",
+      "version": "April 2024, archive member mtime 2024-04-06 UTC",
+      "license": {
+        "status": "clear",
+        "stated": "CC BY-SA per contribution and revision; consult ContentLicense or revision timeline and comment date.",
+        "evidence": "https://stackoverflow.com/help/licensing"
+      },
+      "obtained": true,
+      "fingerprints": "datasets/fingerprints/mechanics_stackexchange.json",
+      "coverage": {
+        "vehicles": null,
+        "signals": "Narrative questions, answers and comments; no synchronized fleet telemetry",
+        "time_basis": "Posting and revision timestamps",
+        "labels": "Owner-reported repair outcomes in two individually verified threads; accepted status is not an outcome."
+      },
+      "splits": [],
+      "allowed": {
+        "train": "no",
+        "calibrate": "no",
+        "develop_check": "yes",
+        "final_test": "no",
+        "bundle_sample": "no",
+        "import_test": "no"
+      },
+      "exposed": true,
+      "exposure": "Two example threads inspected; corpus counted for development.",
+      "notes": "Use for retrospective research case extraction. Group the whole thread and deduplicate cases across threads. Reconstruct pre-outcome input from revision history. Do not derive consumer repair instructions from forum prose."
     }
   ]
 }

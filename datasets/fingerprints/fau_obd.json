@@ -1,0 +1,10 @@
+{
+  "source": "https://doi.org/10.5281/zenodo.10044775",
+  "inventory": [
+    {
+      "file": "data/raw/fau_obd/NSF_OAC1948066.zip",
+      "bytes": 82116671,
+      "sha256": "1968c7964ea357264fc87de5add366a8391ba6279b99cf67bdd9c9e3b881ef52"
+    }
+  ]
+}

@@ -41,3 +41,13 @@ Bundled fonts (`app/assets/fonts/`, from https://github.com/google/fonts, licenc
 
 PDF reports use a font from the user's Windows Fonts folder (Arial/Tahoma/Segoe UI) at runtime. No
 font file is redistributed.
+
+Research data collected locally on 2026-11-29:
+
+- Jinwoo Jang (2023), *In-vehicle Sensing Datasets (e.g., GPS, IMU, and OBD data) In Florida*, v1, CC BY 4.0. [Zenodo](https://doi.org/10.5281/zenodo.10044775)
+- Yu-Jun Zheng (2026), *Chinese Vehicle Fleet Fault Association Dataset*, v1. Source page and package README give different licenses; held for inspection. [Mendeley Data](https://doi.org/10.17632/r98g7g6k5t.1)
+
+Mechanics Stack Exchange research cases reviewed 2026-11-30, summarized from the [Stack Exchange Data Dump](https://archive.org/details/stackexchange). The cited 2014–2015 contributions are attributed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+
+- [Bob](https://mechanics.stackexchange.com/users/4499) — [Prius question](https://mechanics.stackexchange.com/questions/14525) and [owner's answer](https://mechanics.stackexchange.com/a/14653).
+- [StephenH](https://mechanics.stackexchange.com/users/7859) — [Silverado question](https://mechanics.stackexchange.com/questions/14703), [inspection comment](https://mechanics.stackexchange.com/questions/14703/#comment17835_14704) and [outcome comment](https://mechanics.stackexchange.com/questions/14703/#comment32304_14703).

@@ -1,0 +1,49 @@
+{
+  "inventory": [
+    {
+      "file": "data/raw/mechanics_stackexchange/mechanics.stackexchange.com.7z",
+      "bytes": 65574895,
+      "sha256": "d5082b227fe67845d6050f043a96492456b434baac6caaad09bc6ca3956145eb"
+    },
+    {
+      "file": "data/raw/mechanics_stackexchange/extracted/Posts.xml",
+      "bytes": 80297604,
+      "sha256": "fa81823bbc012356c4ce1a3552533cb86107de3600a371b58ba4c66706a6ad06"
+    },
+    {
+      "file": "data/raw/mechanics_stackexchange/extracted/Comments.xml",
+      "bytes": 35101306,
+      "sha256": "34c51d1efb915a729aac2388088b20a3ade88a149444bac390bc2586114b4582"
+    },
+    {
+      "file": "data/raw/mechanics_stackexchange/extracted/Users.xml",
+      "bytes": 17101771,
+      "sha256": "27bfd21630e3e7a0bf92644fe03118a7ea6d5276477926883088af5ac2de7412"
+    },
+    {
+      "file": "data/raw/mechanics_stackexchange/extracted/PostHistory.xml",
+      "bytes": 133079496,
+      "sha256": "e9b87c35e4e5512ed0c625197df22276a435a8a149307d45054b085595f21adc"
+    }
+  ],
+  "publisher_md5": "c1aedc402bac3cbc90e741e0c4d0ba0e",
+  "evidence": [
+    {
+      "question": 14525,
+      "answer": 14653,
+      "reporter": 4499,
+      "license": "CC BY-SA 3.0",
+      "outcome": "Owner reports rear O2 reading stabilized during a post-replacement drive; long-term DTC recurrence unverified."
+    },
+    {
+      "question": 14703,
+      "accepted_answer": 14704,
+      "inspection_comment": 17835,
+      "inspection_parent": 14704,
+      "outcome_comment": 32304,
+      "outcome_parent": 14703,
+      "reporter": 7859,
+      "outcome": "Owner reports workshop gasket replacement resolved symptoms; comment attribution linked to owner, no independent work order."
+    }
+  ]
+}
