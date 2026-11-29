@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "autoguard-obd": {
+      "type": "stdio",
+      "command": ".venv/Scripts/python.exe",
+      "args": ["tools/obd_mcp/server.py"],
+      "env": {}
+    }
+  }
+}

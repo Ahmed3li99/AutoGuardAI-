@@ -20,8 +20,10 @@ from pathlib import Path
 from types import ModuleType
 
 from core.data_sources.base import DataSourceError
+from core.data_sources.files import OBD_RECORDER, sha256_file
 from core.data_sources.obd_optional import READ_ONLY_PIDS, OBDDataSource, load_obd_module
 from core.paths import user_data_dir
+from core.schema import DataOrigin
 
 MAX_RECORD_S = 600          # longer trips belong in the app (Home -> Connect to the car)
 MIN_INTERVAL_S = 0.5
@@ -138,25 +140,34 @@ class LiveObdService:
         safe = "".join(c for c in label if c.isalnum() or c in "-_")[:40]
         base = self._recordings_dir() / f"obd-{stamp}{'-' + safe if safe else ''}"
         csv_path, meta_path = base.with_suffix(".csv"), base.with_suffix(".json")
-        session.data.to_csv(csv_path, index=False)
+        table = session.data
+        if source.simulated:          # the CSV alone must still say it is not a real car (REV-010)
+            table = table.assign(data_origin=DataOrigin.SYNTHETIC.value)
+        table.to_csv(csv_path, index=False)
         meta = session.meta.to_dict()
-        meta.update({"recorded_by": "tools/obd_mcp", "label": label, "identity": self._identity,
-                     "interval_s": interval_s, "errors": list(source.errors)})
+        meta.update({"recorded_by": OBD_RECORDER, "label": label, "identity": self._identity,
+                     "interval_s": interval_s, "errors": list(source.errors),
+                     # The app links this sidecar to the CSV only when the fingerprint matches (REV-010).
+                     "recording": {"csv_file": csv_path.name, "csv_sha256": sha256_file(csv_path)}})
         meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
         data = session.data
         coverage = {c: round(float(data[c].notna().mean()), 3) for c in data.columns if c != "t_s"}
         source.recorded.clear()
+        scan = meta.get("diagnostic_scan") or {}
         return {
             "csv": str(csv_path),
             "metadata": str(meta_path),
             "rows": len(data),
             "duration_s": round(float(data["t_s"].iloc[-1] - data["t_s"].iloc[0]), 1) if len(data) > 1 else 0.0,
             "signal_coverage": coverage,
-            "dtc_scan": {"status": meta["diagnostic_scan"]["status"] if meta.get("diagnostic_scan") else None,
-                         "codes": (meta.get("diagnostic_scan") or {}).get("codes", [])},
+            "dtc_scan": {"status": scan.get("status"), "codes": scan.get("codes", []),
+                         "pending": scan.get("pending"), "mil": scan.get("mil"),
+                         "scanned_at": scan.get("scanned_at"), "source": scan.get("source")},
             "origin": meta["origin"],
             "errors": list(source.errors)[-5:],
-            "next_step": "Open the CSV in the app (Home -> open a file) to analyse it.",
+            "next_step": ("Open the CSV in the app (Home -> open a file) to analyse it. Keep the JSON next to "
+                          "it with the same name: the app restores the code scan and MIL only from a matching "
+                          "JSON."),
         }
 
     def disconnect(self) -> dict:

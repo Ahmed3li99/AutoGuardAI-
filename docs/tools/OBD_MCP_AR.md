@@ -33,7 +33,13 @@
 .venv\Scripts\python.exe -m pip install -r requirements-mcp.txt
 ```
 
-افتح Claude Code من جذر المشروع، ووافق على خادم `autoguard-obd` عند السؤال. يتشغل من `.venv/Scripts/python.exe` بمسار نسبي، لذلك يلزم أن يبدأ Claude Code من الجذر.
+التسجيل في الملف المتتبع `.mcp.json` في جذر المشروع (أُضيف لإغلاق REV-009). افتح Claude Code من جذر المشروع، ووافق على خادم `autoguard-obd` عند السؤال. يتشغل من `.venv/Scripts/python.exe` بمسار نسبي، لذلك يلزم أن يبدأ Claude Code من الجذر، وأن تكون البيئة `.venv` منشأة بـ `setup.ps1`.
+
+للتحقق من الاكتشاف: نفّذ `claude mcp list` من الجذر، أو `/mcp` داخل الجلسة، ويجب أن يظهر `autoguard-obd` بأدواته الست.
+
+## فتح التسجيل في التطبيق
+
+`obd_record` يكتب ملفين بنفس الاسم: CSV للقراءات، وJSON لفحص الأكواد وحالة MIL ووقت الفحص والأصل، ومعه بصمة CSV. عند فتح CSV من الرئيسية يربط التطبيق ملف JSON المرافق فقط إذا تطابقت البصمة (REV-010). احتفظ بالملفين معًا في نفس المجلد. إذا غاب ملف JSON أو تلف أو لم يطابق، تبقى نتيجة الأكواد «غير معروفة» وتشرح الشاشة والتقرير السبب. تسجيل المحاكي يحمل عمود `data_origin=synthetic` فيبقى «تجريبيًا» حتى بلا ملفه المرافق.
 
 ## الاختبار
 
@@ -41,7 +47,7 @@
 QT_QPA_PLATFORM=offscreen .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider tests/test_obd_mcp.py tests/test_obd_optional.py
 ```
 
-النتيجة في بيئة Claude (Python 3.13، 27 نوفمبر): 10 ناجحة، و`ruff check` نظيف على الملفات الجديدة. وتشغيل كامل عبر عميل stdio بالمحاكي: الأدوات الست ردّت، و`obd_record` كتب ملفًا فتحه `RecordedFileSource`.
+النتيجة في بيئة Claude (Python 3.13، 29 نوفمبر): 14 ناجحة في `tests/test_obd_mcp.py`، منها اكتشاف الأدوات الست بعميل stdio من التسجيل في `.mcp.json`، وربط فحص الأكواد عند فتح التسجيل. وفي 27 نوفمبر: 10 ناجحة، و`ruff check` نظيف على الملفات الجديدة. وتشغيل كامل عبر عميل stdio بالمحاكي: الأدوات الست ردّت، و`obd_record` كتب ملفًا فتحه `RecordedFileSource`.
 
 ## لم يُتحقق
 
