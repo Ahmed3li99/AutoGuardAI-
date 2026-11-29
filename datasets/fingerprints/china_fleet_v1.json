@@ -1,0 +1,30 @@
+{
+  "source": "https://doi.org/10.17632/r98g7g6k5t.1",
+  "inventory": [
+    {
+      "file": "data/raw/china_fleet_v1/fault_events.csv",
+      "bytes": 8952818,
+      "sha256": "29da3f0849e65dfecd70f9f861b18d1cabc31f12b81ccd56e0c401824b1a06b1"
+    },
+    {
+      "file": "data/raw/china_fleet_v1/knowledge_graph_triples.csv",
+      "bytes": 38229,
+      "sha256": "ff9750912b9c3d89ee1b0f4c23cb75e4018f2542448c544f78f28caa5e929942"
+    },
+    {
+      "file": "data/raw/china_fleet_v1/ner_annotations.csv",
+      "bytes": 15023433,
+      "sha256": "cca6fa29a4634cd983cb5c77db3cad3b64697d7a9c9990e4ce76eb5bf211e82b"
+    },
+    {
+      "file": "data/raw/china_fleet_v1/README_DATASET.md",
+      "bytes": 3571,
+      "sha256": "37d137133ad8b3466d368e5b9e0ef133bde99d09543467894c475497a0fc48cf"
+    },
+    {
+      "file": "data/raw/china_fleet_v1/vehicle_fleet.csv",
+      "bytes": 186673,
+      "sha256": "1e526b8ea85c546dd24df10b19977d2b90af5736ab2d63576f0f2e6183430d19"
+    }
+  ]
+}
