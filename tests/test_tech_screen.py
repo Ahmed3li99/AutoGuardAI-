@@ -119,3 +119,101 @@ def test_the_busy_line_never_shows_internal_codes(tech):
     assert page.busy.text() == tr("analysing")
     state.busy_changed.emit(False, "done:3")
     assert page.busy.text() == "" and not page.b_run.isEnabled()        # still no trip to analyse
+
+
+def _select_first_alert(page, qapp):
+    from PySide6.QtCore import QItemSelectionModel
+    page.alert_tbl.selectionModel().select(page.alert_tbl.model().index(0, 0),
+                                           QItemSelectionModel.ClearAndSelect | QItemSelectionModel.Rows)
+    qapp.processEvents()
+    return page.ev_text.toPlainText()
+
+
+def test_in_arabic_the_evidence_explains_the_alert_in_arabic_and_keeps_the_checks_text(tech, qapp):
+    from ai.explain import finding_of, findings
+    state, open_page = tech
+    state.set_session(_session(), None, None)
+    state.result = _result()
+    page = open_page()
+    text = _select_first_alert(page, qapp)
+    found = finding_of(state.result.alerts[0], findings(state.result, state.session))
+    assert found is not None and found.ar["what"] in text           # the same words as the results screen
+    assert "نص الفحص زي ما هو (بالإنجليزي)" in text and "coolant high" in text
+
+
+def test_in_english_the_evidence_shows_the_checks_text_only(tech, qapp):
+    from app.i18n import set_lang
+    state, open_page = tech
+    set_lang("en")
+    state.set_session(_session(), None, None)
+    state.result = _result()
+    text = _select_first_alert(open_page(), qapp)
+    assert "coolant high" in text and "نص الفحص" not in text
+
+
+def test_a_research_alert_marks_its_english_text_in_arabic(tech, qapp):
+    state, open_page = tech
+    state.set_session(_session(), None, None)
+    res = _result(alerts=False)
+    res.alerts.append(Alert(10, 20, "attention", "model:expected_vs_actual", "ml_anomaly", ["rpm"],
+                            "rpm < expected", values={"rpm": 900.0}))
+    state.result = res                       # the model is research, so this alert is in no finding
+    text = _select_first_alert(open_page(), qapp)
+    assert "نص الفحص زي ما هو (بالإنجليزي)" in text and "rpm < expected" in text   # escaped, not lost as a tag
+
+
+def test_status_notes_and_approval_are_written_in_arabic(tech):
+    state, open_page = tech
+    state.set_session(_session(), None, None)
+    res = _result()
+    res.detector_status["expected_vs_actual"].update(
+        status="insufficient_data", reason="Only 42 s with all required signals (< 60).", approval="research")
+    res.detector_status["consistency"] = {"status": "error", "kind": "data_consistency",
+                                          "reason": "ValueError: boom"}
+    state.result = res
+    page = open_page()
+    notes = _cells(page.status_tbl, "السبب / ملاحظة")
+    assert "42 ثانية بس فيها كل الإشارات المطلوبة (أقل من 60)." in notes
+    assert "ValueError: boom" in notes                               # an unlisted note is kept as written
+    assert "لأ (بحثي)" in _cells(page.status_tbl, "في الحكم")
+    assert "حصل خطأ" in _cells(page.status_tbl, "الحالة")
+
+
+@pytest.mark.parametrize("note", [
+    "not loaded", "Model file not found (run training script).", "Required signals missing: ['rpm']",
+    "No calibrated threshold.", "Only 5 s with all required signals (< 60).",
+    ("Threshold was calibrated on 'toyota_carobd' data; this session is 'unknown', so the score scale is "
+     "UNCALIBRATED here."),
+    "Hybrid/electric car profile: 'moving with 0 RPM' is not checked.", "Trained with scikit-learn 1.9.1",
+])
+def test_every_known_status_note_has_arabic_words(note):
+    import re
+
+    from ai.explain import detector_note
+    arabic = detector_note(note, "ar")
+    assert arabic != note and re.search(r"[؀-ۿ]", arabic)
+    assert detector_note(note, "en") == note
+
+
+@pytest.mark.parametrize("ledger", [
+    {"error": "bad json", "models": {}}, {"models": {}}, {"models": {"m": []}},
+    {"models": {"m": {"status": "approved", "versions": "v1"}}},
+    {"models": {"m": {"status": "approved", "versions": ["v1"]}}}])
+def test_every_approval_reason_the_gate_gives_has_arabic_words(ledger):
+    """Built from ai/approvals.approval itself, so a reworded reason fails here instead of showing English."""
+    import re
+
+    from ai.approvals import approval
+    from ai.explain import detector_note
+    reason = approval("m", "v2", ledger)["reason"]
+    assert re.search(r"[؀-ۿ]", detector_note(reason, "ar")), reason
+
+
+def test_a_research_models_row_says_why_it_is_not_in_the_verdict(tech):
+    state, open_page = tech
+    state.set_session(_session(), None, None)
+    res = _result()
+    res.detector_status["expected_vs_actual"].update(approval="research",
+                                                     approval_reason="Not listed in the approval ledger.")
+    state.result = res
+    assert "مش مذكور في سجل الاعتماد." in _cells(open_page().status_tbl, "السبب / ملاحظة")
