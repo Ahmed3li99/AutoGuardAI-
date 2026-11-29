@@ -1,0 +1,5534 @@
+{
+ "source": "fau_obd v1 (datasets/catalog.json); develop_check only",
+ "files": 499,
+ "usable_files": 482,
+ "lines": {
+  "lines": 541659,
+  "bad_lines": 0,
+  "unit_mismatch": 0,
+  "unknown_tags": 0,
+  "nonpositive_steps": 11,
+  "counted_only obd.accelerator_pos_e": 227834
+ },
+ "readings": {
+  "rpm": 63967,
+  "speed_kmh": 63937,
+  "fuel_level_pct": 26633,
+  "accelerator_d_pct": 64042,
+  "throttle_pct": 64037,
+  "engine_load_pct": 4566,
+  "ambient_air_temp_c": 26643
+ },
+ "span_hours": 76.05156456523471,
+ "grid_hours": 75.98638888888888,
+ "context_hours": {
+  "unknown": 49.88444444444445,
+  "moving": 18.447777777777777,
+  "idle": 7.216111111111111,
+  "engine_off": 0.35777777777777775,
+  "raised_rpm_stationary": 0.08027777777777778
+ },
+ "unknown_reasons_hours": {
+  "speed missing": 49.82277777777778,
+  "rpm missing": 0.06166666666666667
+ },
+ "rpm_gaps_over_5s": {
+  "count": 2771,
+  "hours": 47.18515771687031
+ },
+ "sparse_polling": {
+  "files": 348,
+  "stretches": 2754,
+  "hours": 47.109536354939145
+ },
+ "sync": {
+  "seconds_with_both": 93967,
+  "median_s": 0.07893490791320801,
+  "p90_s": 0.08283810615539554,
+  "p99_s": 1.2679126596450805,
+  "share_over_1s": 0.05084763800057467,
+  "share_over_2s": 0.0
+ },
+ "pedal": {
+  "pressed_means": "pedal D at least 5.0 points above the file's 5th percentile",
+  "idle": {
+   "seconds": 25978,
+   "pressed": 189,
+   "pressed_then_moving": 135,
+   "pressed_speed_stale": 0,
+   "released": 25731
+  },
+  "raised_rpm_stationary": {
+   "seconds": 289,
+   "pressed": 52,
+   "pressed_then_moving": 40,
+   "pressed_speed_stale": 0,
+   "released": 236
+  },
+  "stationary_before_moving": 798,
+  "stationary_before_moving_speed_stale": 0
+ },
+ "fuel": {
+  "files_with_fuel": 479,
+  "median_interval_s": 10.0727059841156,
+  "seconds_covered_share": 0.3846705001992316,
+  "files_with_step_over_5pts": 98
+ },
+ "usable_periods": {
+  "30": {
+   "count": 697,
+   "hours": 19.64138888888889
+  },
+  "60": {
+   "count": 433,
+   "hours": 16.54222222222222
+  }
+ },
+ "usable_periods_by_context": {
+  "engine_off": {
+   "30": 0,
+   "60": 0
+  },
+  "idle": {
+   "30": 214,
+   "60": 95
+  },
+  "raised_rpm_stationary": {
+   "30": 2,
+   "60": 0
+  },
+  "moving": {
+   "30": 481,
+   "60": 338
+  }
+ },
+ "files_overlapping_the_previous": 0,
+ "per_file": {
+  "NSF_OAC1948066/230501/124025_obd.jsonl": {
+   "usable": true,
+   "span_s": 1576.7591910362244,
+   "seconds": 1577,
+   "context_seconds": {
+    "moving": 1283,
+    "idle": 284,
+    "engine_off": 10
+   },
+   "fuel_readings": 156
+  },
+  "NSF_OAC1948066/230501/161125_obd.jsonl": {
+   "usable": true,
+   "span_s": 863.3229379653931,
+   "seconds": 864,
+   "context_seconds": {
+    "moving": 733,
+    "idle": 120,
+    "engine_off": 11
+   },
+   "fuel_readings": 86
+  },
+  "NSF_OAC1948066/230501/163122_obd.jsonl": {
+   "usable": true,
+   "span_s": 628.8089079856873,
+   "seconds": 629,
+   "context_seconds": {
+    "moving": 393,
+    "idle": 210,
+    "raised_rpm_stationary": 19,
+    "engine_off": 6,
+    "unknown": 1
+   },
+   "fuel_readings": 62
+  },
+  "NSF_OAC1948066/230501/164922_obd.jsonl": {
+   "usable": true,
+   "span_s": 1378.9682099819183,
+   "seconds": 1379,
+   "context_seconds": {
+    "moving": 1233,
+    "idle": 117,
+    "raised_rpm_stationary": 19,
+    "engine_off": 9,
+    "unknown": 1
+   },
+   "fuel_readings": 137
+  },
+  "NSF_OAC1948066/230501/190728_obd.jsonl": {
+   "usable": true,
+   "span_s": 200.52942204475403,
+   "seconds": 201,
+   "context_seconds": {
+    "idle": 116,
+    "moving": 70,
+    "engine_off": 14,
+    "raised_rpm_stationary": 1
+   },
+   "fuel_readings": 20
+  },
+  "NSF_OAC1948066/230501/223730_obd.jsonl": {
+   "usable": true,
+   "span_s": 1718.932429075241,
+   "seconds": 1719,
+   "context_seconds": {
+    "moving": 1226,
+    "idle": 482,
+    "engine_off": 10,
+    "unknown": 1
+   },
+   "fuel_readings": 170
+  },
+  "NSF_OAC1948066/230502/124238_obd.jsonl": {
+   "usable": true,
+   "span_s": 2146.6362199783325,
+   "seconds": 2147,
+   "context_seconds": {
+    "idle": 1142,
+    "moving": 1003,
+    "raised_rpm_stationary": 2
+   },
+   "fuel_readings": 213
+  },
+  "NSF_OAC1948066/230502/150618_obd.jsonl": {
+   "usable": true,
+   "span_s": 557.9518578052521,
+   "seconds": 558,
+   "context_seconds": {
+    "moving": 359,
+    "idle": 198,
+    "raised_rpm_stationary": 1
+   },
+   "fuel_readings": 55
+  },
+  "NSF_OAC1948066/230503/181830_obd.jsonl": {
+   "usable": true,
+   "span_s": 1233.0136609077454,
+   "seconds": 1234,
+   "context_seconds": {
+    "moving": 816,
+    "idle": 406,
+    "engine_off": 11,
+    "raised_rpm_stationary": 1
+   },
+   "fuel_readings": 122
+  },
+  "NSF_OAC1948066/230503/185333_obd.jsonl": {
+   "usable": true,
+   "span_s": 366.96950697898865,
+   "seconds": 367,
+   "context_seconds": {
+    "moving": 252,
+    "idle": 87,
+    "engine_off": 22,
+    "unknown": 3,
+    "raised_rpm_stationary": 3
+   },
+   "fuel_readings": 36
+  },
+  "NSF_OAC1948066/230504/170451_obd.jsonl": {
+   "usable": true,
+   "span_s": 1054.3014240264893,
+   "seconds": 1055,
+   "context_seconds": {
+    "moving": 761,
+    "idle": 254,
+    "raised_rpm_stationary": 22,
+    "engine_off": 15,
+    "unknown": 3
+   },
+   "fuel_readings": 104
+  },
+  "NSF_OAC1948066/230504/222103_obd.jsonl": {
+   "usable": true,
+   "span_s": 446.9867820739746,
+   "seconds": 447,
+   "context_seconds": {
+    "moving": 266,
+    "idle": 167,
+    "engine_off": 13,
+    "unknown": 1
+   },
+   "fuel_readings": 44
+  },
+  "NSF_OAC1948066/230504/230259_obd.jsonl": {
+   "usable": true,
+   "span_s": 744.9364621639252,
+   "seconds": 745,
+   "context_seconds": {
+    "moving": 628,
+    "idle": 108,
+    "engine_off": 9
+   },
+   "fuel_readings": 74
+  },
+  "NSF_OAC1948066/230505/201701_obd.jsonl": {
+   "usable": true,
+   "span_s": 361.54196095466614,
+   "seconds": 362,
+   "context_seconds": {
+    "moving": 316,
+    "idle": 23,
+    "raised_rpm_stationary": 13,
+    "engine_off": 9,
+    "unknown": 1
+   },
+   "fuel_readings": 35
+  },
+  "NSF_OAC1948066/230505/202926_obd.jsonl": {
+   "usable": true,
+   "span_s": 405.89800000190735,
+   "seconds": 406,
+   "context_seconds": {
+    "moving": 303,
+    "idle": 86,
+    "engine_off": 11,
+    "raised_rpm_stationary": 5,
+    "unknown": 1
+   },
+   "fuel_readings": 41
+  },
+  "NSF_OAC1948066/230506/153837_obd.jsonl": {
+   "usable": true,
+   "span_s": 1128.0675909519196,
+   "seconds": 1129,
+   "context_seconds": {
+    "moving": 856,
+    "idle": 222,
+    "raised_rpm_stationary": 37,
+    "engine_off": 10,
+    "unknown": 4
+   },
+   "fuel_readings": 111
+  },
+  "NSF_OAC1948066/230506/174747_obd.jsonl": {
+   "usable": true,
+   "span_s": 495.98313188552856,
+   "seconds": 496,
+   "context_seconds": {
+    "moving": 306,
+    "idle": 180,
+    "engine_off": 10
+   },
+   "fuel_readings": 49
+  },
+  "NSF_OAC1948066/230506/191301_obd.jsonl": {
+   "usable": true,
+   "span_s": 350.9669659137726,
+   "seconds": 351,
+   "context_seconds": {
+    "moving": 300,
+    "idle": 42,
+    "engine_off": 9
+   },
+   "fuel_readings": 35
+  },
+  "NSF_OAC1948066/230506/194909_obd.jsonl": {
+   "usable": true,
+   "span_s": 470.2800419330597,
+   "seconds": 471,
+   "context_seconds": {
+    "moving": 342,
+    "idle": 118,
+    "engine_off": 11
+   },
+   "fuel_readings": 47
+  },
+  "NSF_OAC1948066/230506/203704_obd.jsonl": {
+   "usable": true,
+   "span_s": 1086.1196808815002,
+   "seconds": 1087,
+   "context_seconds": {
+    "moving": 810,
+    "idle": 268,
+    "engine_off": 9
+   },
+   "fuel_readings": 108
+  },
+  "NSF_OAC1948066/230507/172313_obd.jsonl": {
+   "usable": true,
+   "span_s": 1229.439740896225,
+   "seconds": 1230,
+   "context_seconds": {
+    "moving": 882,
+    "idle": 332,
+    "engine_off": 11,
+    "unknown": 4,
+    "raised_rpm_stationary": 1
+   },
+   "fuel_readings": 121
+  },
+  "NSF_OAC1948066/230507/200353_obd.jsonl": {
+   "usable": true,
+   "span_s": 898.8172340393066,
+   "seconds": 899,
+   "context_seconds": {
+    "moving": 591,
+    "idle": 293,
+    "engine_off": 10,
+    "raised_rpm_stationary": 4,
+    "unknown": 1
+   },
+   "fuel_readings": 89
+  },
+  "NSF_OAC1948066/230507/222329_obd.jsonl": {
+   "usable": true,
+   "span_s": 349.2752628326416,
+   "seconds": 350,
+   "context_seconds": {
+    "moving": 238,
+    "idle": 97,
+    "engine_off": 15
+   },
+   "fuel_readings": 34
+  },
+  "NSF_OAC1948066/230508/154539_obd.jsonl": {
+   "usable": true,
+   "span_s": 596.0146450996399,
+   "seconds": 597,
+   "context_seconds": {
+    "moving": 397,
+    "idle": 182,
+    "engine_off": 15,
+    "unknown": 3
+   },
+   "fuel_readings": 59
+  },
+  "NSF_OAC1948066/230508/170507_obd.jsonl": {
+   "usable": true,
+   "span_s": 472.03236508369446,
+   "seconds": 473,
+   "context_seconds": {
+    "moving": 438,
+    "idle": 23,
+    "engine_off": 11,
+    "unknown": 1
+   },
+   "fuel_readings": 46
+  },
+  "NSF_OAC1948066/230509/150503_obd.jsonl": {
+   "usable": true,
+   "span_s": 586.8656318187714,
+   "seconds": 587,
+   "context_seconds": {
+    "moving": 367,
+    "idle": 200,
+    "engine_off": 14,
+    "unknown": 5,
+    "raised_rpm_stationary": 1
+   },
+   "fuel_readings": 58
+  },
+  "NSF_OAC1948066/230509/153737_obd.jsonl": {
+   "usable": true,
+   "span_s": 1289.2727389335632,
+   "seconds": 1290,
+   "context_seconds": {
+    "idle": 978,
+    "moving": 300,
+    "engine_off": 11,
+    "unknown": 1
+   },
+   "fuel_readings": 128
+  },
+  "NSF_OAC1948066/230509/170205_obd.jsonl": {
+   "usable": true,
+   "span_s": 558.6050541400909,
+   "seconds": 559,
+   "context_seconds": {
+    "moving": 448,
+    "idle": 101,
+    "engine_off": 10
+   },
+   "fuel_readings": 55
+  },
+  "NSF_OAC1948066/230510/114555_obd.jsonl": {
+   "usable": true,
+   "span_s": 1985.283098936081,
+   "seconds": 1986,
+   "context_seconds": {
+    "moving": 1491,
+    "idle": 437,
+    "raised_rpm_stationary": 48,
+    "engine_off": 9,
+    "unknown": 1
+   },
+   "fuel_readings": 197
+  },
+  "NSF_OAC1948066/230510/190431_obd.jsonl": {
+   "usable": true,
+   "span_s": 259.508661031723,
+   "seconds": 260,
+   "context_seconds": {
+    "idle": 191,
+    "moving": 64,
+    "engine_off": 5
+   },
+   "fuel_readings": 26
+  },
+  "NSF_OAC1948066/230510/222747_obd.jsonl": {
+   "usable": true,
+   "span_s": 1701.8791558742523,
+   "seconds": 1702,
+   "context_seconds": {
+    "moving": 1219,
+    "idle": 474,
+    "engine_off": 9
+   },
+   "fuel_readings": 169
+  },
+  "NSF_OAC1948066/230511/154358_obd.jsonl": {
+   "usable": true,
+   "span_s": 695.0317959785461,
+   "seconds": 696,
+   "context_seconds": {
+    "moving": 456,
+    "idle": 212,
+    "unknown": 15,
+    "engine_off": 12,
+    "raised_rpm_stationary": 1
+   },
+   "fuel_readings": 67
+  },
+  "NSF_OAC1948066/230511/170450_obd.jsonl": {
+   "usable": true,
+   "span_s": 1362.1264109611511,
+   "seconds": 1363,
+   "context_seconds": {
+    "idle": 1039,
+    "moving": 314,
+    "engine_off": 10
+   },
+   "fuel_readings": 135
+  },
+  "NSF_OAC1948066/230511/180556_obd.jsonl": {
+   "usable": true,
+   "span_s": 762.1931829452515,
+   "seconds": 763,
+   "context_seconds": {
+    "moving": 487,
+    "idle": 238,
+    "engine_off": 22,
+    "unknown": 12,
+    "raised_rpm_stationary": 4
+   },
+   "fuel_readings": 74
+  },
+  "NSF_OAC1948066/230512/135029_obd.jsonl": {
+   "usable": true,
+   "span_s": 772.6521821022034,
+   "seconds": 773,
+   "context_seconds": {
+    "moving": 377,
+    "idle": 377,
+    "engine_off": 10,
+    "unknown": 9
+   },
+   "fuel_readings": 76
+  },
+  "NSF_OAC1948066/230512/142509_obd.jsonl": {
+   "usable": true,
+   "span_s": 423.86664605140686,
+   "seconds": 424,
+   "context_seconds": {
+    "moving": 390,
+    "idle": 23,
+    "engine_off": 10,
+    "unknown": 1
+   },
+   "fuel_readings": 42
+  },
+  "NSF_OAC1948066/230513/000941_obd.jsonl": {
+   "usable": true,
+   "span_s": 109.43009305000305,
+   "seconds": 110,
+   "context_seconds": {
+    "moving": 86,
+    "engine_off": 16,
+    "idle": 8
+   },
+   "fuel_readings": 11
+  },
+  "NSF_OAC1948066/230514/132524_obd.jsonl": {
+   "usable": true,
+   "span_s": 682.6687881946564,
+   "seconds": 683,
+   "context_seconds": {
+    "moving": 451,
+    "idle": 185,
+    "unknown": 47
+   },
+   "fuel_readings": 63
+  },
+  "NSF_OAC1948066/230514/164507_obd.jsonl": {
+   "usable": true,
+   "span_s": 511.89392590522766,
+   "seconds": 512,
+   "context_seconds": {
+    "moving": 446,
+    "idle": 66
+   },
+   "fuel_readings": 51
+  },
+  "NSF_OAC1948066/230515/141051_obd.jsonl": {
+   "usable": true,
+   "span_s": 324.5399091243744,
+   "seconds": 325,
+   "context_seconds": {
+    "moving": 253,
+    "idle": 38,
+    "unknown": 26,
+    "engine_off": 8
+   },
+   "fuel_readings": 30
+  },
+  "NSF_OAC1948066/230515/142611_obd.jsonl": {
+   "usable": true,
+   "span_s": 412.8777949810028,
+   "seconds": 413,
+   "context_seconds": {
+    "moving": 380,
+    "idle": 22,
+    "engine_off": 10,
+    "unknown": 1
+   },
+   "fuel_readings": 41
+  },
+  "NSF_OAC1948066/230515/154902_obd.jsonl": {
+   "usable": true,
+   "span_s": 503.02665305137634,
+   "seconds": 504,
+   "context_seconds": {
+    "moving": 368,
+    "idle": 125,
+    "engine_off": 11
+   },
+   "fuel_readings": 50
+  },
+  "NSF_OAC1948066/230515/170315_obd.jsonl": {
+   "usable": true,
+   "span_s": 478.49165296554565,
+   "seconds": 479,
+   "context_seconds": {
+    "moving": 420,
+    "idle": 49,
+    "engine_off": 10
+   },
+   "fuel_readings": 48
+  },
+  "NSF_OAC1948066/230516/205859_obd.jsonl": {
+   "usable": true,
+   "span_s": 742.2637300491333,
+   "seconds": 743,
+   "context_seconds": {
+    "moving": 498,
+    "idle": 227,
+    "engine_off": 11,
+    "unknown": 7
+   },
+   "fuel_readings": 73
+  },
+  "NSF_OAC1948066/230516/212510_obd.jsonl": {
+   "usable": true,
+   "span_s": 211.14249300956726,
+   "seconds": 212,
+   "context_seconds": {
+    "moving": 185,
+    "idle": 16,
+    "engine_off": 11
+   },
+   "fuel_readings": 21
+  },
+  "NSF_OAC1948066/230516/213354_obd.jsonl": {
+   "usable": true,
+   "span_s": 255.51426792144775,
+   "seconds": 256,
+   "context_seconds": {
+    "moving": 217,
+    "idle": 29,
+    "engine_off": 10
+   },
+   "fuel_readings": 25
+  },
+  "NSF_OAC1948066/230517/154259_obd.jsonl": {
+   "usable": true,
+   "span_s": 330.3343811035156,
+   "seconds": 331,
+   "context_seconds": {
+    "moving": 289,
+    "idle": 19,
+    "engine_off": 16,
+    "unknown": 7
+   },
+   "fuel_readings": 33
+  },
+  "NSF_OAC1948066/230517/155341_obd.jsonl": {
+   "usable": true,
+   "span_s": 187.52517414093018,
+   "seconds": 188,
+   "context_seconds": {
+    "moving": 138,
+    "idle": 37,
+    "engine_off": 13
+   },
+   "fuel_readings": 18
+  },
+  "NSF_OAC1948066/230517/162916_obd.jsonl": {
+   "usable": true,
+   "span_s": 296.00665283203125,
+   "seconds": 297,
+   "context_seconds": {
+    "moving": 223,
+    "idle": 62,
+    "engine_off": 11,
+    "raised_rpm_stationary": 1
+   },
+   "fuel_readings": 29
+  },
+  "NSF_OAC1948066/230517/171205_obd.jsonl": {
+   "usable": true,
+   "span_s": 386.12544798851013,
+   "seconds": 387,
+   "context_seconds": {
+    "moving": 347,
+    "idle": 27,
+    "engine_off": 11,
+    "raised_rpm_stationary": 2
+   },
+   "fuel_readings": 38
+  },
+  "NSF_OAC1948066/230518/143255_obd.jsonl": {
+   "usable": true,
+   "span_s": 836.5876369476318,
+   "seconds": 837,
+   "context_seconds": {
+    "moving": 696,
+    "idle": 128,
+    "engine_off": 10,
+    "raised_rpm_stationary": 3
+   },
+   "fuel_readings": 83
+  },
+  "NSF_OAC1948066/230518/145525_obd.jsonl": {
+   "usable": true,
+   "span_s": 452.94673705101013,
+   "seconds": 453,
+   "context_seconds": {
+    "moving": 363,
+    "idle": 80,
+    "engine_off": 10
+   },
+   "fuel_readings": 45
+  },
+  "NSF_OAC1948066/230518/195247_obd.jsonl": {
+   "usable": true,
+   "span_s": 13.18330192565918,
+   "seconds": 14,
+   "context_seconds": {
+    "engine_off": 9,
+    "idle": 3,
+    "raised_rpm_stationary": 2
+   },
+   "fuel_readings": 1
+  },
+  "NSF_OAC1948066/230519/200301_obd.jsonl": {
+   "usable": true,
+   "span_s": 312.94640707969666,
+   "seconds": 313,
+   "context_seconds": {
+    "moving": 249,
+    "idle": 48,
+    "engine_off": 9,
+    "unknown": 7
+   },
+   "fuel_readings": 30
+  },
+  "NSF_OAC1948066/230519/202659_obd.jsonl": {
+   "usable": true,
+   "span_s": 299.68327498435974,
+   "seconds": 300,
+   "context_seconds": {
+    "moving": 276,
+    "engine_off": 12,
+    "idle": 11,
+    "unknown": 1
+   },
+   "fuel_readings": 30
+  },
+  "NSF_OAC1948066/230520/124848_obd.jsonl": {
+   "usable": true,
+   "span_s": 480.2605309486389,
+   "seconds": 481,
+   "context_seconds": {
+    "moving": 365,
+    "idle": 100,
+    "engine_off": 15,
+    "raised_rpm_stationary": 1
+   },
+   "fuel_readings": 47
+  },
+  "NSF_OAC1948066/230520/140002_obd.jsonl": {
+   "usable": true,
+   "span_s": 496.07652616500854,
+   "seconds": 497,
+   "context_seconds": {
+    "idle": 245,
+    "moving": 240,
+    "engine_off": 12
+   },
+   "fuel_readings": 49
+  },
+  "NSF_OAC1948066/230520/144421_obd.jsonl": {
+   "usable": true,
+   "span_s": 446.0678610801697,
+   "seconds": 447,
+   "context_seconds": {
+    "moving": 396,
+    "idle": 40,
+    "engine_off": 11
+   },
+   "fuel_readings": 44
+  },
+  "NSF_OAC1948066/230520/151508_obd.jsonl": {
+   "usable": true,
+   "span_s": 905.0847191810608,
+   "seconds": 906,
+   "context_seconds": {
+    "moving": 746,
+    "idle": 150,
+    "engine_off": 10
+   },
+   "fuel_readings": 90
+  },
+  "NSF_OAC1948066/230520/173719_obd.jsonl": {
+   "usable": true,
+   "span_s": 346.95307898521423,
+   "seconds": 347,
+   "context_seconds": {
+    "moving": 278,
+    "idle": 58,
+    "engine_off": 10,
+    "unknown": 1
+   },
+   "fuel_readings": 34
+  },
+  "NSF_OAC1948066/230520/180531_obd.jsonl": {
+   "usable": true,
+   "span_s": 782.5956828594208,
+   "seconds": 783,
+   "context_seconds": {
+    "moving": 603,
+    "idle": 171,
+    "engine_off": 9
+   },
+   "fuel_readings": 78
+  },
+  "NSF_OAC1948066/230521/205612_obd.jsonl": {
+   "usable": true,
+   "span_s": 308.19859790802,
+   "seconds": 309,
+   "context_seconds": {
+    "moving": 273,
+    "idle": 26,
+    "engine_off": 9,
+    "unknown": 1
+   },
+   "fuel_readings": 30
+  },
+  "NSF_OAC1948066/230521/212015_obd.jsonl": {
+   "usable": true,
+   "span_s": 252.8404200077057,
+   "seconds": 253,
+   "context_seconds": {
+    "moving": 236,
+    "engine_off": 13,
+    "idle": 3,
+    "unknown": 1
+   },
+   "fuel_readings": 25
+  },
+  "NSF_OAC1948066/230524/172513_obd.jsonl": {
+   "usable": true,
+   "span_s": 301.0013620853424,
+   "seconds": 302,
+   "context_seconds": {
+    "moving": 281,
+    "idle": 11,
+    "engine_off": 10
+   },
+   "fuel_readings": 30
+  },
+  "NSF_OAC1948066/230524/173806_obd.jsonl": {
+   "usable": true,
+   "span_s": 259.6036419868469,
+   "seconds": 260,
+   "context_seconds": {
+    "moving": 207,
+    "idle": 41,
+    "engine_off": 12
+   },
+   "fuel_readings": 26
+  },
+  "NSF_OAC1948066/230524/180153_obd.jsonl": {
+   "usable": true,
+   "span_s": 247.2430980205536,
+   "seconds": 248,
+   "context_seconds": {
+    "moving": 232,
+    "engine_off": 12,
+    "idle": 3,
+    "unknown": 1
+   },
+   "fuel_readings": 24
+  },
+  "NSF_OAC1948066/230525/151305_obd.jsonl": {
+   "usable": true,
+   "span_s": 1361.4249470233917,
+   "seconds": 1362,
+   "context_seconds": {
+    "unknown": 1277,
+    "moving": 58,
+    "idle": 27
+   },
+   "fuel_readings": 136
+  },
+  "NSF_OAC1948066/230525/161100_obd.jsonl": {
+   "usable": true,
+   "span_s": 1755.2199709415436,
+   "seconds": 1756,
+   "context_seconds": {
+    "unknown": 1643,
+    "moving": 82,
+    "idle": 28,
+    "engine_off": 3
+   },
+   "fuel_readings": 175
+  },
+  "NSF_OAC1948066/230525/170302_obd.jsonl": {
+   "usable": true,
+   "span_s": 562.121444940567,
+   "seconds": 563,
+   "context_seconds": {
+    "unknown": 528,
+    "moving": 24,
+    "idle": 11
+   },
+   "fuel_readings": 51
+  },
+  "NSF_OAC1948066/230525/172431_obd.jsonl": {
+   "usable": true,
+   "span_s": 19.8331458568573,
+   "seconds": 20,
+   "context_seconds": {
+    "unknown": 15,
+    "idle": 5
+   },
+   "fuel_readings": 2
+  },
+  "NSF_OAC1948066/230526/133224_obd.jsonl": {
+   "usable": true,
+   "span_s": 1301.7329490184784,
+   "seconds": 1302,
+   "context_seconds": {
+    "unknown": 1215,
+    "moving": 74,
+    "idle": 13
+   },
+   "fuel_readings": 129
+  },
+  "NSF_OAC1948066/230526/144246_obd.jsonl": {
+   "usable": true,
+   "span_s": 728.703794002533,
+   "seconds": 729,
+   "context_seconds": {
+    "unknown": 680,
+    "moving": 36,
+    "idle": 12,
+    "engine_off": 1
+   },
+   "fuel_readings": 72
+  },
+  "NSF_OAC1948066/230526/151430_obd.jsonl": {
+   "usable": true,
+   "span_s": 341.19396901130676,
+   "seconds": 342,
+   "context_seconds": {
+    "unknown": 318,
+    "moving": 16,
+    "idle": 8
+   },
+   "fuel_readings": 34
+  },
+  "NSF_OAC1948066/230526/154551_obd.jsonl": {
+   "usable": true,
+   "span_s": 625.5230731964111,
+   "seconds": 626,
+   "context_seconds": {
+    "unknown": 586,
+    "moving": 32,
+    "idle": 8
+   },
+   "fuel_readings": 63
+  },
+  "NSF_OAC1948066/230526/182417_obd.jsonl": {
+   "usable": true,
+   "span_s": 342.9562518596649,
+   "seconds": 343,
+   "context_seconds": {
+    "unknown": 323,
+    "moving": 16,
+    "idle": 4
+   },
+   "fuel_readings": 35
+  },
+  "NSF_OAC1948066/230526/184012_obd.jsonl": {
+   "usable": true,
+   "span_s": 340.0397801399231,
+   "seconds": 341,
+   "context_seconds": {
+    "unknown": 317,
+    "moving": 16,
+    "idle": 8
+   },
+   "fuel_readings": 34
+  },
+  "NSF_OAC1948066/230526/192029_obd.jsonl": {
+   "usable": true,
+   "span_s": 585.5440590381622,
+   "seconds": 586,
+   "context_seconds": {
+    "unknown": 558,
+    "moving": 20,
+    "idle": 8
+   },
+   "fuel_readings": 46
+  },
+  "NSF_OAC1948066/230526/221304_obd.jsonl": {
+   "usable": true,
+   "span_s": 201.60425806045532,
+   "seconds": 202,
+   "context_seconds": {
+    "unknown": 190,
+    "idle": 8,
+    "moving": 4
+   },
+   "fuel_readings": 21
+  },
+  "NSF_OAC1948066/230526/221827_obd.jsonl": {
+   "usable": true,
+   "span_s": 844.5425188541412,
+   "seconds": 845,
+   "context_seconds": {
+    "unknown": 790,
+    "moving": 39,
+    "idle": 16
+   },
+   "fuel_readings": 84
+  },
+  "NSF_OAC1948066/230526/223646_obd.jsonl": {
+   "usable": true,
+   "span_s": 1169.8578379154205,
+   "seconds": 1170,
+   "context_seconds": {
+    "unknown": 1095,
+    "moving": 63,
+    "idle": 12
+   },
+   "fuel_readings": 117
+  },
+  "NSF_OAC1948066/230527/005951_obd.jsonl": {
+   "usable": true,
+   "span_s": 1230.7624881267548,
+   "seconds": 1231,
+   "context_seconds": {
+    "unknown": 1153,
+    "moving": 59,
+    "idle": 19
+   },
+   "fuel_readings": 123
+  },
+  "NSF_OAC1948066/230527/012247_obd.jsonl": {
+   "usable": true,
+   "span_s": 574.7131650447845,
+   "seconds": 575,
+   "context_seconds": {
+    "unknown": 534,
+    "moving": 33,
+    "idle": 8
+   },
+   "fuel_readings": 57
+  },
+  "NSF_OAC1948066/230527/013421_obd.jsonl": {
+   "usable": true,
+   "span_s": 178.70854711532593,
+   "seconds": 179,
+   "context_seconds": {
+    "unknown": 167,
+    "moving": 8,
+    "idle": 4
+   },
+   "fuel_readings": 18
+  },
+  "NSF_OAC1948066/230527/123133_obd.jsonl": {
+   "usable": true,
+   "span_s": 539.1203029155731,
+   "seconds": 540,
+   "context_seconds": {
+    "unknown": 511,
+    "moving": 28,
+    "engine_off": 1
+   },
+   "fuel_readings": 49
+  },
+  "NSF_OAC1948066/230527/141944_obd.jsonl": {
+   "usable": true,
+   "span_s": 907.7558109760284,
+   "seconds": 908,
+   "context_seconds": {
+    "unknown": 848,
+    "moving": 48,
+    "idle": 12
+   },
+   "fuel_readings": 91
+  },
+  "NSF_OAC1948066/230527/151452_obd.jsonl": {
+   "usable": true,
+   "span_s": 279.44841718673706,
+   "seconds": 280,
+   "context_seconds": {
+    "unknown": 260,
+    "moving": 20
+   },
+   "fuel_readings": 28
+  },
+  "NSF_OAC1948066/230527/154950_obd.jsonl": {
+   "usable": true,
+   "span_s": 363.15444111824036,
+   "seconds": 364,
+   "context_seconds": {
+    "unknown": 341,
+    "moving": 23
+   },
+   "fuel_readings": 37
+  },
+  "NSF_OAC1948066/230527/160049_obd.jsonl": {
+   "usable": true,
+   "span_s": 685.7788000106812,
+   "seconds": 686,
+   "context_seconds": {
+    "unknown": 642,
+    "moving": 28,
+    "idle": 16
+   },
+   "fuel_readings": 69
+  },
+  "NSF_OAC1948066/230528/222318_obd.jsonl": {
+   "usable": true,
+   "span_s": 675.329530954361,
+   "seconds": 676,
+   "context_seconds": {
+    "moving": 587,
+    "idle": 65,
+    "unknown": 11,
+    "engine_off": 11,
+    "raised_rpm_stationary": 2
+   },
+   "fuel_readings": 66
+  },
+  "NSF_OAC1948066/230528/225252_obd.jsonl": {
+   "usable": true,
+   "span_s": 894.022871017456,
+   "seconds": 895,
+   "context_seconds": {
+    "moving": 662,
+    "idle": 221,
+    "engine_off": 10,
+    "unknown": 1,
+    "raised_rpm_stationary": 1
+   },
+   "fuel_readings": 88
+  },
+  "NSF_OAC1948066/230529/192941_obd.jsonl": {
+   "usable": true,
+   "span_s": 381.6867699623108,
+   "seconds": 382,
+   "context_seconds": {
+    "moving": 357,
+    "engine_off": 14,
+    "idle": 10,
+    "unknown": 1
+   },
+   "fuel_readings": 37
+  },
+  "NSF_OAC1948066/230529/195111_obd.jsonl": {
+   "usable": true,
+   "span_s": 423.3524122238159,
+   "seconds": 424,
+   "context_seconds": {
+    "moving": 357,
+    "idle": 55,
+    "engine_off": 11,
+    "unknown": 1
+   },
+   "fuel_readings": 42
+  },
+  "NSF_OAC1948066/230529/200920_obd.jsonl": {
+   "usable": true,
+   "span_s": 54.43139290809631,
+   "seconds": 55,
+   "context_seconds": {
+    "moving": 41,
+    "engine_off": 11,
+    "idle": 2,
+    "unknown": 1
+   },
+   "fuel_readings": 5
+  },
+  "NSF_OAC1948066/230530/014933_obd.jsonl": {
+   "usable": true,
+   "span_s": 317.6701500415802,
+   "seconds": 318,
+   "context_seconds": {
+    "unknown": 293,
+    "moving": 17,
+    "idle": 8
+   },
+   "fuel_readings": 30
+  },
+  "NSF_OAC1948066/230530/123925_obd.jsonl": {
+   "usable": true,
+   "span_s": 302.569543838501,
+   "seconds": 303,
+   "context_seconds": {
+    "unknown": 283,
+    "idle": 12,
+    "moving": 8
+   },
+   "fuel_readings": 31
+  },
+  "NSF_OAC1948066/230530/141636_obd.jsonl": {
+   "usable": true,
+   "span_s": 503.3318030834198,
+   "seconds": 504,
+   "context_seconds": {
+    "unknown": 472,
+    "idle": 16,
+    "moving": 16
+   },
+   "fuel_readings": 50
+  },
+  "NSF_OAC1948066/230530/143118_obd.jsonl": {
+   "usable": true,
+   "span_s": 463.99698400497437,
+   "seconds": 464,
+   "context_seconds": {
+    "unknown": 436,
+    "moving": 16,
+    "idle": 12
+   },
+   "fuel_readings": 47
+  },
+  "NSF_OAC1948066/230530/144316_obd.jsonl": {
+   "usable": true,
+   "span_s": 231.76599097251892,
+   "seconds": 232,
+   "context_seconds": {
+    "unknown": 215,
+    "moving": 17
+   },
+   "fuel_readings": 23
+  },
+  "NSF_OAC1948066/230531/145006_obd.jsonl": {
+   "usable": true,
+   "span_s": 376.03619384765625,
+   "seconds": 377,
+   "context_seconds": {
+    "unknown": 354,
+    "moving": 15,
+    "idle": 8
+   },
+   "fuel_readings": 38
+  },
+  "NSF_OAC1948066/230531/151711_obd.jsonl": {
+   "usable": true,
+   "span_s": 148.41047596931458,
+   "seconds": 149,
+   "context_seconds": {
+    "unknown": 137,
+    "idle": 8,
+    "moving": 4
+   },
+   "fuel_readings": 15
+  },
+  "NSF_OAC1948066/230531/154001_obd.jsonl": {
+   "usable": true,
+   "span_s": 289.7113039493561,
+   "seconds": 290,
+   "context_seconds": {
+    "unknown": 270,
+    "moving": 20
+   },
+   "fuel_readings": 29
+  },
+  "NSF_OAC1948066/230531/164334_obd.jsonl": {
+   "usable": true,
+   "span_s": 1038.8853669166565,
+   "seconds": 1039,
+   "context_seconds": {
+    "unknown": 972,
+    "moving": 55,
+    "idle": 12
+   },
+   "fuel_readings": 104
+  },
+  "NSF_OAC1948066/230531/181920_obd.jsonl": {
+   "usable": true,
+   "span_s": 1856.1815268993378,
+   "seconds": 1857,
+   "context_seconds": {
+    "unknown": 1741,
+    "moving": 77,
+    "idle": 39
+   },
+   "fuel_readings": 185
+  },
+  "NSF_OAC1948066/230531/185607_obd.jsonl": {
+   "usable": true,
+   "span_s": 504.3228440284729,
+   "seconds": 505,
+   "context_seconds": {
+    "unknown": 474,
+    "moving": 27,
+    "idle": 4
+   },
+   "fuel_readings": 51
+  },
+  "NSF_OAC1948066/230601/135138_obd.jsonl": {
+   "usable": true,
+   "span_s": 1654.5139179229736,
+   "seconds": 1655,
+   "context_seconds": {
+    "unknown": 1549,
+    "moving": 75,
+    "idle": 31
+   },
+   "fuel_readings": 165
+  },
+  "NSF_OAC1948066/230601/151000_obd.jsonl": {
+   "usable": true,
+   "span_s": 463.78672313690186,
+   "seconds": 464,
+   "context_seconds": {
+    "unknown": 436,
+    "moving": 24,
+    "idle": 4
+   },
+   "fuel_readings": 47
+  },
+  "NSF_OAC1948066/230601/152959_obd.jsonl": {
+   "usable": true,
+   "span_s": 998.959419965744,
+   "seconds": 999,
+   "context_seconds": {
+    "unknown": 940,
+    "moving": 47,
+    "idle": 8,
+    "raised_rpm_stationary": 4
+   },
+   "fuel_readings": 93
+  },
+  "NSF_OAC1948066/230601/160110_obd.jsonl": {
+   "usable": true,
+   "span_s": 443.38694310188293,
+   "seconds": 444,
+   "context_seconds": {
+    "unknown": 412,
+    "moving": 25,
+    "idle": 7
+   },
+   "fuel_readings": 44
+  },
+  "NSF_OAC1948066/230601/162748_obd.jsonl": {
+   "usable": true,
+   "span_s": 554.7757468223572,
+   "seconds": 555,
+   "context_seconds": {
+    "unknown": 520,
+    "moving": 23,
+    "idle": 12
+   },
+   "fuel_readings": 56
+  },
+  "NSF_OAC1948066/230602/114404_obd.jsonl": {
+   "usable": true,
+   "span_s": 2079.086152076721,
+   "seconds": 2080,
+   "context_seconds": {
+    "unknown": 1945,
+    "moving": 107,
+    "idle": 28
+   },
+   "fuel_readings": 201
+  },
+  "NSF_OAC1948066/230602/122704_obd.jsonl": {
+   "usable": true,
+   "span_s": 504.2828941345215,
+   "seconds": 505,
+   "context_seconds": {
+    "unknown": 474,
+    "moving": 31
+   },
+   "fuel_readings": 51
+  },
+  "NSF_OAC1948066/230602/135403_obd.jsonl": {
+   "usable": true,
+   "span_s": 245.6984190940857,
+   "seconds": 246,
+   "context_seconds": {
+    "unknown": 228,
+    "moving": 17,
+    "engine_off": 1
+   },
+   "fuel_readings": 24
+  },
+  "NSF_OAC1948066/230602/143307_obd.jsonl": {
+   "usable": true,
+   "span_s": 70.68295383453369,
+   "seconds": 71,
+   "context_seconds": {
+    "unknown": 67,
+    "moving": 4
+   },
+   "fuel_readings": 8
+  },
+  "NSF_OAC1948066/230602/144009_obd.jsonl": {
+   "usable": false,
+   "span_s": null,
+   "seconds": null,
+   "context_seconds": null,
+   "fuel_readings": 0
+  },
+  "NSF_OAC1948066/230602/144517_obd.jsonl": {
+   "usable": true,
+   "span_s": 40.12060308456421,
+   "seconds": 41,
+   "context_seconds": {
+    "unknown": 36,
+    "moving": 5
+   },
+   "fuel_readings": 4
+  },
+  "NSF_OAC1948066/230602/145557_obd.jsonl": {
+   "usable": false,
+   "span_s": 10.173451900482178,
+   "seconds": null,
+   "context_seconds": null,
+   "fuel_readings": 2
+  },
+  "NSF_OAC1948066/230602/150209_obd.jsonl": {
+   "usable": true,
+   "span_s": 60.57282209396362,
+   "seconds": 61,
+   "context_seconds": {
+    "unknown": 57,
+    "idle": 4
+   },
+   "fuel_readings": 7
+  },
+  "NSF_OAC1948066/230602/164018_obd.jsonl": {
+   "usable": true,
+   "span_s": 50.18515396118164,
+   "seconds": 51,
+   "context_seconds": {
+    "unknown": 46,
+    "idle": 5
+   },
+   "fuel_readings": 5
+  },
+  "NSF_OAC1948066/230602/165626_obd.jsonl": {
+   "usable": true,
+   "span_s": 221.49894618988037,
+   "seconds": 222,
+   "context_seconds": {
+    "unknown": 205,
+    "idle": 13,
+    "moving": 4
+   },
+   "fuel_readings": 22
+  },
+  "NSF_OAC1948066/230602/170402_obd.jsonl": {
+   "usable": true,
+   "span_s": 181.63316321372986,
+   "seconds": 182,
+   "context_seconds": {
+    "unknown": 170,
+    "idle": 12
+   },
+   "fuel_readings": 19
+  },
+  "NSF_OAC1948066/230602/171001_obd.jsonl": {
+   "usable": true,
+   "span_s": 261.79773688316345,
+   "seconds": 262,
+   "context_seconds": {
+    "unknown": 241,
+    "idle": 12,
+    "moving": 9
+   },
+   "fuel_readings": 26
+  },
+  "NSF_OAC1948066/230602/171848_obd.jsonl": {
+   "usable": true,
+   "span_s": 363.10994005203247,
+   "seconds": 364,
+   "context_seconds": {
+    "unknown": 340,
+    "moving": 16,
+    "idle": 8
+   },
+   "fuel_readings": 37
+  },
+  "NSF_OAC1948066/230603/145238_obd.jsonl": {
+   "usable": true,
+   "span_s": 1331.3703200817108,
+   "seconds": 1332,
+   "context_seconds": {
+    "unknown": 1246,
+    "moving": 63,
+    "idle": 23
+   },
+   "fuel_readings": 133
+  },
+  "NSF_OAC1948066/230603/151738_obd.jsonl": {
+   "usable": true,
+   "span_s": 181.5640048980713,
+   "seconds": 182,
+   "context_seconds": {
+    "unknown": 171,
+    "idle": 11
+   },
+   "fuel_readings": 19
+  },
+  "NSF_OAC1948066/230603/152432_obd.jsonl": {
+   "usable": true,
+   "span_s": 90.85530805587769,
+   "seconds": 91,
+   "context_seconds": {
+    "unknown": 87,
+    "idle": 4
+   },
+   "fuel_readings": 10
+  },
+  "NSF_OAC1948066/230603/161047_obd.jsonl": {
+   "usable": true,
+   "span_s": 175.2110722064972,
+   "seconds": 176,
+   "context_seconds": {
+    "unknown": 167,
+    "moving": 8,
+    "engine_off": 1
+   },
+   "fuel_readings": 18
+  },
+  "NSF_OAC1948066/230603/162744_obd.jsonl": {
+   "usable": true,
+   "span_s": 955.2002520561218,
+   "seconds": 956,
+   "context_seconds": {
+    "unknown": 897,
+    "moving": 43,
+    "idle": 16
+   },
+   "fuel_readings": 95
+  },
+  "NSF_OAC1948066/230603/165646_obd.jsonl": {
+   "usable": true,
+   "span_s": 383.04786109924316,
+   "seconds": 384,
+   "context_seconds": {
+    "unknown": 355,
+    "moving": 25,
+    "idle": 4
+   },
+   "fuel_readings": 38
+  },
+  "NSF_OAC1948066/230604/143716_obd.jsonl": {
+   "usable": true,
+   "span_s": 429.03845500946045,
+   "seconds": 430,
+   "context_seconds": {
+    "moving": 391,
+    "idle": 31,
+    "engine_off": 8
+   },
+   "fuel_readings": 42
+  },
+  "NSF_OAC1948066/230604/150844_obd.jsonl": {
+   "usable": true,
+   "span_s": 383.3170371055603,
+   "seconds": 384,
+   "context_seconds": {
+    "moving": 334,
+    "idle": 38,
+    "engine_off": 12
+   },
+   "fuel_readings": 38
+  },
+  "NSF_OAC1948066/230605/132819_obd.jsonl": {
+   "usable": true,
+   "span_s": 635.7102119922638,
+   "seconds": 636,
+   "context_seconds": {
+    "unknown": 596,
+    "moving": 24,
+    "idle": 16
+   },
+   "fuel_readings": 64
+  },
+  "NSF_OAC1948066/230605/142013_obd.jsonl": {
+   "usable": true,
+   "span_s": 403.60173416137695,
+   "seconds": 404,
+   "context_seconds": {
+    "unknown": 380,
+    "moving": 20,
+    "idle": 4
+   },
+   "fuel_readings": 41
+  },
+  "NSF_OAC1948066/230605/150551_obd.jsonl": {
+   "usable": true,
+   "span_s": 269.43503499031067,
+   "seconds": 270,
+   "context_seconds": {
+    "unknown": 250,
+    "moving": 16,
+    "idle": 4
+   },
+   "fuel_readings": 27
+  },
+  "NSF_OAC1948066/230606/161608_obd.jsonl": {
+   "usable": true,
+   "span_s": 1048.7414531707764,
+   "seconds": 1049,
+   "context_seconds": {
+    "unknown": 977,
+    "moving": 52,
+    "idle": 20
+   },
+   "fuel_readings": 104
+  },
+  "NSF_OAC1948066/230606/172301_obd.jsonl": {
+   "usable": true,
+   "span_s": 897.7358639240265,
+   "seconds": 898,
+   "context_seconds": {
+    "unknown": 844,
+    "moving": 39,
+    "idle": 15
+   },
+   "fuel_readings": 90
+  },
+  "NSF_OAC1948066/230606/175811_obd.jsonl": {
+   "usable": true,
+   "span_s": 794.1145691871643,
+   "seconds": 795,
+   "context_seconds": {
+    "unknown": 740,
+    "moving": 43,
+    "idle": 12
+   },
+   "fuel_readings": 79
+  },
+  "NSF_OAC1948066/230606/184523_obd.jsonl": {
+   "usable": true,
+   "span_s": 524.5554230213165,
+   "seconds": 525,
+   "context_seconds": {
+    "unknown": 493,
+    "moving": 32
+   },
+   "fuel_readings": 53
+  },
+  "NSF_OAC1948066/230606/211454_obd.jsonl": {
+   "usable": true,
+   "span_s": 414.2608149051666,
+   "seconds": 415,
+   "context_seconds": {
+    "unknown": 394,
+    "moving": 12,
+    "idle": 9
+   },
+   "fuel_readings": 27
+  },
+  "NSF_OAC1948066/230607/002203_obd.jsonl": {
+   "usable": true,
+   "span_s": 124.2199239730835,
+   "seconds": 125,
+   "context_seconds": {
+    "unknown": 115,
+    "moving": 9,
+    "idle": 1
+   },
+   "fuel_readings": 12
+  },
+  "NSF_OAC1948066/230607/124314_obd.jsonl": {
+   "usable": true,
+   "span_s": 574.9288489818573,
+   "seconds": 575,
+   "context_seconds": {
+    "unknown": 540,
+    "idle": 23,
+    "moving": 12
+   },
+   "fuel_readings": 58
+  },
+  "NSF_OAC1948066/230607/130404_obd.jsonl": {
+   "usable": true,
+   "span_s": 191.19662380218506,
+   "seconds": 192,
+   "context_seconds": {
+    "unknown": 176,
+    "idle": 8,
+    "moving": 8
+   },
+   "fuel_readings": 19
+  },
+  "NSF_OAC1948066/230607/131155_obd.jsonl": {
+   "usable": true,
+   "span_s": 1129.5262389183044,
+   "seconds": 1130,
+   "context_seconds": {
+    "unknown": 1054,
+    "moving": 60,
+    "idle": 16
+   },
+   "fuel_readings": 112
+  },
+  "NSF_OAC1948066/230607/133447_obd.jsonl": {
+   "usable": true,
+   "span_s": 501.2168869972229,
+   "seconds": 502,
+   "context_seconds": {
+    "unknown": 471,
+    "moving": 20,
+    "idle": 11
+   },
+   "fuel_readings": 50
+  },
+  "NSF_OAC1948066/230607/134508_obd.jsonl": {
+   "usable": true,
+   "span_s": 1533.8066840171814,
+   "seconds": 1534,
+   "context_seconds": {
+    "unknown": 1442,
+    "moving": 67,
+    "idle": 25
+   },
+   "fuel_readings": 150
+  },
+  "NSF_OAC1948066/230607/141827_obd.jsonl": {
+   "usable": true,
+   "span_s": 342.98562812805176,
+   "seconds": 343,
+   "context_seconds": {
+    "unknown": 324,
+    "moving": 12,
+    "idle": 7
+   },
+   "fuel_readings": 35
+  },
+  "NSF_OAC1948066/230607/142811_obd.jsonl": {
+   "usable": false,
+   "span_s": 10.200791835784912,
+   "seconds": null,
+   "context_seconds": null,
+   "fuel_readings": 2
+  },
+  "NSF_OAC1948066/230607/144041_obd.jsonl": {
+   "usable": true,
+   "span_s": 534.7648429870605,
+   "seconds": 535,
+   "context_seconds": {
+    "unknown": 504,
+    "moving": 23,
+    "idle": 8
+   },
+   "fuel_readings": 54
+  },
+  "NSF_OAC1948066/230607/151936_obd.jsonl": {
+   "usable": true,
+   "span_s": 9.867302179336548,
+   "seconds": 10,
+   "context_seconds": {
+    "unknown": 5,
+    "idle": 5
+   },
+   "fuel_readings": 1
+  },
+  "NSF_OAC1948066/230609/132834_obd.jsonl": {
+   "usable": true,
+   "span_s": 914.5693280696869,
+   "seconds": 915,
+   "context_seconds": {
+    "moving": 787,
+    "idle": 99,
+    "unknown": 18,
+    "engine_off": 10,
+    "raised_rpm_stationary": 1
+   },
+   "fuel_readings": 89
+  },
+  "NSF_OAC1948066/230609/160308_obd.jsonl": {
+   "usable": true,
+   "span_s": 929.3521049022675,
+   "seconds": 930,
+   "context_seconds": {
+    "moving": 728,
+    "idle": 191,
+    "engine_off": 11
+   },
+   "fuel_readings": 93
+  },
+  "NSF_OAC1948066/230610/130018_obd.jsonl": {
+   "usable": true,
+   "span_s": 3934.5510318279266,
+   "seconds": 3935,
+   "context_seconds": {
+    "unknown": 3691,
+    "moving": 212,
+    "idle": 32
+   },
+   "fuel_readings": 372
+  },
+  "NSF_OAC1948066/230610/140814_obd.jsonl": {
+   "usable": true,
+   "span_s": 443.8982210159302,
+   "seconds": 444,
+   "context_seconds": {
+    "unknown": 417,
+    "moving": 27
+   },
+   "fuel_readings": 45
+  },
+  "NSF_OAC1948066/230610/141756_obd.jsonl": {
+   "usable": true,
+   "span_s": 181.5638711452484,
+   "seconds": 182,
+   "context_seconds": {
+    "unknown": 171,
+    "moving": 11
+   },
+   "fuel_readings": 19
+  },
+  "NSF_OAC1948066/230610/142311_obd.jsonl": {
+   "usable": true,
+   "span_s": 491.35901403427124,
+   "seconds": 492,
+   "context_seconds": {
+    "unknown": 457,
+    "moving": 19,
+    "idle": 16
+   },
+   "fuel_readings": 49
+  },
+  "NSF_OAC1948066/230610/145530_obd.jsonl": {
+   "usable": true,
+   "span_s": 403.6171851158142,
+   "seconds": 404,
+   "context_seconds": {
+    "unknown": 381,
+    "moving": 19,
+    "idle": 4
+   },
+   "fuel_readings": 41
+  },
+  "NSF_OAC1948066/230611/121634_obd.jsonl": {
+   "usable": true,
+   "span_s": 413.55347299575806,
+   "seconds": 414,
+   "context_seconds": {
+    "unknown": 386,
+    "moving": 24,
+    "idle": 4
+   },
+   "fuel_readings": 42
+  },
+  "NSF_OAC1948066/230611/135459_obd.jsonl": {
+   "usable": true,
+   "span_s": 414.3197100162506,
+   "seconds": 415,
+   "context_seconds": {
+    "unknown": 399,
+    "moving": 12,
+    "idle": 4
+   },
+   "fuel_readings": 32
+  },
+  "NSF_OAC1948066/230611/145010_obd.jsonl": {
+   "usable": true,
+   "span_s": 151.2350389957428,
+   "seconds": 152,
+   "context_seconds": {
+    "unknown": 144,
+    "moving": 8
+   },
+   "fuel_readings": 16
+  },
+  "NSF_OAC1948066/230611/205423_obd.jsonl": {
+   "usable": true,
+   "span_s": 423.776731967926,
+   "seconds": 424,
+   "context_seconds": {
+    "unknown": 397,
+    "moving": 23,
+    "idle": 4
+   },
+   "fuel_readings": 43
+  },
+  "NSF_OAC1948066/230611/211419_obd.jsonl": {
+   "usable": true,
+   "span_s": 726.3282561302185,
+   "seconds": 727,
+   "context_seconds": {
+    "unknown": 680,
+    "moving": 27,
+    "idle": 20
+   },
+   "fuel_readings": 73
+  },
+  "NSF_OAC1948066/230611/213336_obd.jsonl": {
+   "usable": true,
+   "span_s": 110.50685691833496,
+   "seconds": 111,
+   "context_seconds": {
+    "unknown": 102,
+    "moving": 9
+   },
+   "fuel_readings": 11
+  },
+  "NSF_OAC1948066/230611/214647_obd.jsonl": {
+   "usable": true,
+   "span_s": 403.46528911590576,
+   "seconds": 404,
+   "context_seconds": {
+    "unknown": 381,
+    "moving": 15,
+    "idle": 8
+   },
+   "fuel_readings": 41
+  },
+  "NSF_OAC1948066/230612/003411_obd.jsonl": {
+   "usable": true,
+   "span_s": 539.6433880329132,
+   "seconds": 540,
+   "context_seconds": {
+    "unknown": 508,
+    "moving": 17,
+    "idle": 15
+   },
+   "fuel_readings": 54
+  },
+  "NSF_OAC1948066/230612/004911_obd.jsonl": {
+   "usable": true,
+   "span_s": 135.20445203781128,
+   "seconds": 136,
+   "context_seconds": {
+    "unknown": 127,
+    "moving": 8,
+    "engine_off": 1
+   },
+   "fuel_readings": 14
+  },
+  "NSF_OAC1948066/230612/144712_obd.jsonl": {
+   "usable": true,
+   "span_s": 504.6694920063019,
+   "seconds": 505,
+   "context_seconds": {
+    "unknown": 477,
+    "moving": 24,
+    "idle": 4
+   },
+   "fuel_readings": 46
+  },
+  "NSF_OAC1948066/230612/161307_obd.jsonl": {
+   "usable": true,
+   "span_s": 373.34108209609985,
+   "seconds": 374,
+   "context_seconds": {
+    "unknown": 351,
+    "moving": 15,
+    "idle": 8
+   },
+   "fuel_readings": 38
+  },
+  "NSF_OAC1948066/230612/162127_obd.jsonl": {
+   "usable": true,
+   "span_s": 353.07888102531433,
+   "seconds": 354,
+   "context_seconds": {
+    "unknown": 335,
+    "moving": 15,
+    "idle": 4
+   },
+   "fuel_readings": 36
+  },
+  "NSF_OAC1948066/230612/163149_obd.jsonl": {
+   "usable": true,
+   "span_s": 60.58615493774414,
+   "seconds": 61,
+   "context_seconds": {
+    "unknown": 57,
+    "idle": 4
+   },
+   "fuel_readings": 7
+  },
+  "NSF_OAC1948066/230612/165704_obd.jsonl": {
+   "usable": true,
+   "span_s": 332.9496600627899,
+   "seconds": 333,
+   "context_seconds": {
+    "unknown": 314,
+    "moving": 11,
+    "idle": 8
+   },
+   "fuel_readings": 34
+  },
+  "NSF_OAC1948066/230612/171052_obd.jsonl": {
+   "usable": true,
+   "span_s": 1106.7626230716705,
+   "seconds": 1107,
+   "context_seconds": {
+    "unknown": 1033,
+    "moving": 62,
+    "idle": 12
+   },
+   "fuel_readings": 110
+  },
+  "NSF_OAC1948066/230612/214249_obd.jsonl": {
+   "usable": true,
+   "span_s": 615.3309140205383,
+   "seconds": 616,
+   "context_seconds": {
+    "unknown": 576,
+    "moving": 32,
+    "idle": 8
+   },
+   "fuel_readings": 62
+  },
+  "NSF_OAC1948066/230612/215552_obd.jsonl": {
+   "usable": true,
+   "span_s": 130.79559588432312,
+   "seconds": 131,
+   "context_seconds": {
+    "unknown": 118,
+    "idle": 13
+   },
+   "fuel_readings": 13
+  },
+  "NSF_OAC1948066/230612/221554_obd.jsonl": {
+   "usable": true,
+   "span_s": 594.9793920516968,
+   "seconds": 595,
+   "context_seconds": {
+    "unknown": 554,
+    "moving": 28,
+    "idle": 13
+   },
+   "fuel_readings": 59
+  },
+  "NSF_OAC1948066/230612/224813_obd.jsonl": {
+   "usable": true,
+   "span_s": 514.4763600826263,
+   "seconds": 515,
+   "context_seconds": {
+    "unknown": 484,
+    "moving": 31
+   },
+   "fuel_readings": 52
+  },
+  "NSF_OAC1948066/230613/123640_obd.jsonl": {
+   "usable": true,
+   "span_s": 182.18833804130554,
+   "seconds": 183,
+   "context_seconds": {
+    "unknown": 170,
+    "moving": 12,
+    "engine_off": 1
+   },
+   "fuel_readings": 18
+  },
+  "NSF_OAC1948066/230613/135522_obd.jsonl": {
+   "usable": true,
+   "span_s": 211.70949912071228,
+   "seconds": 212,
+   "context_seconds": {
+    "unknown": 200,
+    "moving": 12
+   },
+   "fuel_readings": 22
+  },
+  "NSF_OAC1948066/230613/165413_obd.jsonl": {
+   "usable": true,
+   "span_s": 121.01461601257324,
+   "seconds": 122,
+   "context_seconds": {
+    "unknown": 114,
+    "idle": 8
+   },
+   "fuel_readings": 13
+  },
+  "NSF_OAC1948066/230613/184222_obd.jsonl": {
+   "usable": true,
+   "span_s": 161.30477905273438,
+   "seconds": 162,
+   "context_seconds": {
+    "unknown": 154,
+    "moving": 4,
+    "idle": 4
+   },
+   "fuel_readings": 17
+  },
+  "NSF_OAC1948066/230614/123326_obd.jsonl": {
+   "usable": true,
+   "span_s": 174.75087094306946,
+   "seconds": 175,
+   "context_seconds": {
+    "unknown": 166,
+    "moving": 8,
+    "engine_off": 1
+   },
+   "fuel_readings": 18
+  },
+  "NSF_OAC1948066/230614/130947_obd.jsonl": {
+   "usable": true,
+   "span_s": 1328.8732798099518,
+   "seconds": 1329,
+   "context_seconds": {
+    "unknown": 1245,
+    "moving": 59,
+    "idle": 25
+   },
+   "fuel_readings": 132
+  },
+  "NSF_OAC1948066/230614/133522_obd.jsonl": {
+   "usable": true,
+   "span_s": 1150.1106610298157,
+   "seconds": 1151,
+   "context_seconds": {
+    "unknown": 1080,
+    "idle": 39,
+    "moving": 32
+   },
+   "fuel_readings": 110
+  },
+  "NSF_OAC1948066/230614/141907_obd.jsonl": {
+   "usable": true,
+   "span_s": 473.96148896217346,
+   "seconds": 474,
+   "context_seconds": {
+    "unknown": 447,
+    "moving": 27
+   },
+   "fuel_readings": 48
+  },
+  "NSF_OAC1948066/230614/144714_obd.jsonl": {
+   "usable": true,
+   "span_s": 191.377867937088,
+   "seconds": 192,
+   "context_seconds": {
+    "unknown": 175,
+    "moving": 13,
+    "idle": 4
+   },
+   "fuel_readings": 19
+  },
+  "NSF_OAC1948066/230615/144529_obd.jsonl": {
+   "usable": true,
+   "span_s": 345.2355341911316,
+   "seconds": 346,
+   "context_seconds": {
+    "unknown": 326,
+    "moving": 19,
+    "engine_off": 1
+   },
+   "fuel_readings": 35
+  },
+  "NSF_OAC1948066/230615/155808_obd.jsonl": {
+   "usable": true,
+   "span_s": 451.12501788139343,
+   "seconds": 452,
+   "context_seconds": {
+    "unknown": 420,
+    "moving": 24,
+    "idle": 8
+   },
+   "fuel_readings": 45
+  },
+  "NSF_OAC1948066/230615/215710_obd.jsonl": {
+   "usable": true,
+   "span_s": 726.2976200580597,
+   "seconds": 727,
+   "context_seconds": {
+    "unknown": 681,
+    "moving": 27,
+    "idle": 19
+   },
+   "fuel_readings": 73
+  },
+  "NSF_OAC1948066/230615/222406_obd.jsonl": {
+   "usable": true,
+   "span_s": 393.07008504867554,
+   "seconds": 394,
+   "context_seconds": {
+    "unknown": 366,
+    "moving": 19,
+    "idle": 9
+   },
+   "fuel_readings": 39
+  },
+  "NSF_OAC1948066/230615/230638_obd.jsonl": {
+   "usable": true,
+   "span_s": 585.1906580924988,
+   "seconds": 586,
+   "context_seconds": {
+    "unknown": 550,
+    "moving": 36
+   },
+   "fuel_readings": 59
+  },
+  "NSF_OAC1948066/230616/123529_obd.jsonl": {
+   "usable": true,
+   "span_s": 113.69562792778015,
+   "seconds": 114,
+   "context_seconds": {
+    "unknown": 111,
+    "moving": 3
+   },
+   "fuel_readings": 12
+  },
+  "NSF_OAC1948066/230616/140306_obd.jsonl": {
+   "usable": true,
+   "span_s": 80.72830605506897,
+   "seconds": 81,
+   "context_seconds": {
+    "unknown": 77,
+    "idle": 4
+   },
+   "fuel_readings": 9
+  },
+  "NSF_OAC1948066/230616/174816_obd.jsonl": {
+   "usable": true,
+   "span_s": 282.4658679962158,
+   "seconds": 283,
+   "context_seconds": {
+    "unknown": 267,
+    "moving": 8,
+    "idle": 8
+   },
+   "fuel_readings": 29
+  },
+  "NSF_OAC1948066/230616/180153_obd.jsonl": {
+   "usable": true,
+   "span_s": 272.3619749546051,
+   "seconds": 273,
+   "context_seconds": {
+    "unknown": 257,
+    "moving": 12,
+    "idle": 4
+   },
+   "fuel_readings": 28
+  },
+  "NSF_OAC1948066/230617/162336_obd.jsonl": {
+   "usable": true,
+   "span_s": 775.3746120929718,
+   "seconds": 776,
+   "context_seconds": {
+    "moving": 721,
+    "idle": 44,
+    "engine_off": 11
+   },
+   "fuel_readings": 76
+  },
+  "NSF_OAC1948066/230617/165033_obd.jsonl": {
+   "usable": true,
+   "span_s": 874.3164100646973,
+   "seconds": 875,
+   "context_seconds": {
+    "moving": 727,
+    "idle": 136,
+    "engine_off": 9,
+    "raised_rpm_stationary": 2,
+    "unknown": 1
+   },
+   "fuel_readings": 86
+  },
+  "NSF_OAC1948066/230617/185833_obd.jsonl": {
+   "usable": true,
+   "span_s": 581.9031779766083,
+   "seconds": 582,
+   "context_seconds": {
+    "moving": 464,
+    "idle": 107,
+    "engine_off": 10,
+    "raised_rpm_stationary": 1
+   },
+   "fuel_readings": 58
+  },
+  "NSF_OAC1948066/230617/194834_obd.jsonl": {
+   "usable": true,
+   "span_s": 1189.363981962204,
+   "seconds": 1190,
+   "context_seconds": {
+    "moving": 879,
+    "idle": 296,
+    "engine_off": 9,
+    "raised_rpm_stationary": 5,
+    "unknown": 1
+   },
+   "fuel_readings": 117
+  },
+  "NSF_OAC1948066/230618/175959_obd.jsonl": {
+   "usable": true,
+   "span_s": 397.248162984848,
+   "seconds": 398,
+   "context_seconds": {
+    "moving": 273,
+    "idle": 102,
+    "engine_off": 16,
+    "unknown": 6,
+    "raised_rpm_stationary": 1
+   },
+   "fuel_readings": 39
+  },
+  "NSF_OAC1948066/230618/181452_obd.jsonl": {
+   "usable": true,
+   "span_s": 236.5556800365448,
+   "seconds": 237,
+   "context_seconds": {
+    "moving": 121,
+    "idle": 103,
+    "engine_off": 12,
+    "unknown": 1
+   },
+   "fuel_readings": 23
+  },
+  "NSF_OAC1948066/230618/183903_obd.jsonl": {
+   "usable": true,
+   "span_s": 458.23820996284485,
+   "seconds": 459,
+   "context_seconds": {
+    "moving": 386,
+    "idle": 62,
+    "engine_off": 11
+   },
+   "fuel_readings": 46
+  },
+  "NSF_OAC1948066/230619/174435_obd.jsonl": {
+   "usable": true,
+   "span_s": 428.8692879676819,
+   "seconds": 429,
+   "context_seconds": {
+    "moving": 294,
+    "unknown": 94,
+    "engine_off": 28,
+    "raised_rpm_stationary": 8,
+    "idle": 5
+   },
+   "fuel_readings": 34
+  },
+  "NSF_OAC1948066/230619/182953_obd.jsonl": {
+   "usable": true,
+   "span_s": 260.9651029109955,
+   "seconds": 261,
+   "context_seconds": {
+    "moving": 242,
+    "engine_off": 13,
+    "idle": 5,
+    "unknown": 1
+   },
+   "fuel_readings": 25
+  },
+  "NSF_OAC1948066/230621/142328_obd.jsonl": {
+   "usable": true,
+   "span_s": 355.605672121048,
+   "seconds": 356,
+   "context_seconds": {
+    "moving": 334,
+    "idle": 12,
+    "engine_off": 9,
+    "unknown": 1
+   },
+   "fuel_readings": 35
+  },
+  "NSF_OAC1948066/230621/144518_obd.jsonl": {
+   "usable": true,
+   "span_s": 428.9949870109558,
+   "seconds": 429,
+   "context_seconds": {
+    "moving": 362,
+    "idle": 56,
+    "engine_off": 11
+   },
+   "fuel_readings": 43
+  },
+  "NSF_OAC1948066/230621/161259_obd.jsonl": {
+   "usable": true,
+   "span_s": 1878.2626390457153,
+   "seconds": 1879,
+   "context_seconds": {
+    "moving": 1317,
+    "idle": 553,
+    "engine_off": 9
+   },
+   "fuel_readings": 186
+  },
+  "NSF_OAC1948066/230621/183613_obd.jsonl": {
+   "usable": true,
+   "span_s": 1603.4660620689392,
+   "seconds": 1604,
+   "context_seconds": {
+    "moving": 1098,
+    "idle": 494,
+    "engine_off": 11,
+    "raised_rpm_stationary": 1
+   },
+   "fuel_readings": 159
+  },
+  "NSF_OAC1948066/230621/190510_obd.jsonl": {
+   "usable": true,
+   "span_s": 296.68420600891113,
+   "seconds": 297,
+   "context_seconds": {
+    "moving": 276,
+    "idle": 11,
+    "engine_off": 9,
+    "unknown": 1
+   },
+   "fuel_readings": 29
+  },
+  "NSF_OAC1948066/230622/192318_obd.jsonl": {
+   "usable": true,
+   "span_s": 1184.605288028717,
+   "seconds": 1185,
+   "context_seconds": {
+    "unknown": 1106,
+    "moving": 68,
+    "idle": 11
+   },
+   "fuel_readings": 118
+  },
+  "NSF_OAC1948066/230622/202821_obd.jsonl": {
+   "usable": true,
+   "span_s": 827.1555211544037,
+   "seconds": 828,
+   "context_seconds": {
+    "unknown": 778,
+    "moving": 46,
+    "idle": 4
+   },
+   "fuel_readings": 83
+  },
+  "NSF_OAC1948066/230622/210842_obd.jsonl": {
+   "usable": true,
+   "span_s": 454.0401520729065,
+   "seconds": 455,
+   "context_seconds": {
+    "unknown": 427,
+    "moving": 20,
+    "idle": 8
+   },
+   "fuel_readings": 46
+  },
+  "NSF_OAC1948066/230623/153808_obd.jsonl": {
+   "usable": true,
+   "span_s": 575.5276141166687,
+   "seconds": 576,
+   "context_seconds": {
+    "unknown": 544,
+    "moving": 20,
+    "idle": 12
+   },
+   "fuel_readings": 49
+  },
+  "NSF_OAC1948066/230623/155654_obd.jsonl": {
+   "usable": true,
+   "span_s": 383.3413441181183,
+   "seconds": 384,
+   "context_seconds": {
+    "unknown": 361,
+    "idle": 12,
+    "moving": 11
+   },
+   "fuel_readings": 39
+  },
+  "NSF_OAC1948066/230624/122427_obd.jsonl": {
+   "usable": true,
+   "span_s": 252.36532592773438,
+   "seconds": 253,
+   "context_seconds": {
+    "unknown": 238,
+    "idle": 8,
+    "moving": 7
+   },
+   "fuel_readings": 26
+  },
+  "NSF_OAC1948066/230624/142310_obd.jsonl": {
+   "usable": true,
+   "span_s": 201.66168594360352,
+   "seconds": 202,
+   "context_seconds": {
+    "unknown": 190,
+    "moving": 12
+   },
+   "fuel_readings": 21
+  },
+  "NSF_OAC1948066/230625/144533_obd.jsonl": {
+   "usable": true,
+   "span_s": 363.3788151741028,
+   "seconds": 364,
+   "context_seconds": {
+    "unknown": 344,
+    "moving": 16,
+    "idle": 4
+   },
+   "fuel_readings": 30
+  },
+  "NSF_OAC1948066/230625/154151_obd.jsonl": {
+   "usable": true,
+   "span_s": 1190.1226170063019,
+   "seconds": 1191,
+   "context_seconds": {
+    "unknown": 1116,
+    "moving": 44,
+    "idle": 31
+   },
+   "fuel_readings": 119
+  },
+  "NSF_OAC1948066/230625/162616_obd.jsonl": {
+   "usable": true,
+   "span_s": 1217.408019065857,
+   "seconds": 1218,
+   "context_seconds": {
+    "unknown": 1135,
+    "moving": 55,
+    "idle": 28
+   },
+   "fuel_readings": 121
+  },
+  "NSF_OAC1948066/230625/170056_obd.jsonl": {
+   "usable": true,
+   "span_s": 131.12731385231018,
+   "seconds": 132,
+   "context_seconds": {
+    "unknown": 124,
+    "moving": 8
+   },
+   "fuel_readings": 14
+  },
+  "NSF_OAC1948066/230625/171148_obd.jsonl": {
+   "usable": true,
+   "span_s": 463.88150787353516,
+   "seconds": 464,
+   "context_seconds": {
+    "unknown": 431,
+    "moving": 25,
+    "idle": 8
+   },
+   "fuel_readings": 46
+  },
+  "NSF_OAC1948066/230625/180932_obd.jsonl": {
+   "usable": true,
+   "span_s": 430.9859938621521,
+   "seconds": 431,
+   "context_seconds": {
+    "unknown": 399,
+    "moving": 28,
+    "idle": 4
+   },
+   "fuel_readings": 43
+  },
+  "NSF_OAC1948066/230626/123639_obd.jsonl": {
+   "usable": true,
+   "span_s": 222.61079001426697,
+   "seconds": 223,
+   "context_seconds": {
+    "unknown": 206,
+    "moving": 17
+   },
+   "fuel_readings": 21
+  },
+  "NSF_OAC1948066/230626/145343_obd.jsonl": {
+   "usable": true,
+   "span_s": 433.9072251319885,
+   "seconds": 434,
+   "context_seconds": {
+    "unknown": 407,
+    "moving": 20,
+    "idle": 7
+   },
+   "fuel_readings": 44
+  },
+  "NSF_OAC1948066/230626/151316_obd.jsonl": {
+   "usable": true,
+   "span_s": 312.71722197532654,
+   "seconds": 313,
+   "context_seconds": {
+    "unknown": 294,
+    "moving": 19
+   },
+   "fuel_readings": 32
+  },
+  "NSF_OAC1948066/230626/221609_obd.jsonl": {
+   "usable": true,
+   "span_s": 450.83869910240173,
+   "seconds": 451,
+   "context_seconds": {
+    "unknown": 420,
+    "moving": 23,
+    "idle": 8
+   },
+   "fuel_readings": 45
+  },
+  "NSF_OAC1948066/230626/223655_obd.jsonl": {
+   "usable": true,
+   "span_s": 544.7051548957825,
+   "seconds": 545,
+   "context_seconds": {
+    "unknown": 510,
+    "moving": 23,
+    "idle": 12
+   },
+   "fuel_readings": 55
+  },
+  "NSF_OAC1948066/230627/170510_obd.jsonl": {
+   "usable": true,
+   "span_s": 1320.3520140647888,
+   "seconds": 1321,
+   "context_seconds": {
+    "unknown": 1242,
+    "idle": 44,
+    "moving": 35
+   },
+   "fuel_readings": 120
+  },
+  "NSF_OAC1948066/230627/180612_obd.jsonl": {
+   "usable": true,
+   "span_s": 418.0131311416626,
+   "seconds": 419,
+   "context_seconds": {
+    "unknown": 393,
+    "moving": 12,
+    "idle": 12,
+    "engine_off": 2
+   },
+   "fuel_readings": 42
+  },
+  "NSF_OAC1948066/230627/182509_obd.jsonl": {
+   "usable": true,
+   "span_s": 427.8662028312683,
+   "seconds": 428,
+   "context_seconds": {
+    "unknown": 398,
+    "moving": 25,
+    "idle": 4,
+    "engine_off": 1
+   },
+   "fuel_readings": 42
+  },
+  "NSF_OAC1948066/230628/123024_obd.jsonl": {
+   "usable": true,
+   "span_s": 52.797281980514526,
+   "seconds": 53,
+   "context_seconds": {
+    "unknown": 52,
+    "idle": 1
+   },
+   "fuel_readings": 6
+  },
+  "NSF_OAC1948066/230628/124048_obd.jsonl": {
+   "usable": true,
+   "span_s": 151.266685962677,
+   "seconds": 152,
+   "context_seconds": {
+    "unknown": 144,
+    "moving": 8
+   },
+   "fuel_readings": 16
+  },
+  "NSF_OAC1948066/230628/124902_obd.jsonl": {
+   "usable": true,
+   "span_s": 182.30476808547974,
+   "seconds": 183,
+   "context_seconds": {
+    "unknown": 170,
+    "moving": 12,
+    "engine_off": 1
+   },
+   "fuel_readings": 18
+  },
+  "NSF_OAC1948066/230628/145700_obd.jsonl": {
+   "usable": true,
+   "span_s": 605.7213370800018,
+   "seconds": 606,
+   "context_seconds": {
+    "unknown": 574,
+    "moving": 28,
+    "idle": 4
+   },
+   "fuel_readings": 51
+  },
+  "NSF_OAC1948066/230629/150638_obd.jsonl": {
+   "usable": true,
+   "span_s": 158.46420288085938,
+   "seconds": 159,
+   "context_seconds": {
+    "unknown": 147,
+    "moving": 12
+   },
+   "fuel_readings": 16
+  },
+  "NSF_OAC1948066/230629/161359_obd.jsonl": {
+   "usable": true,
+   "span_s": 322.8208661079407,
+   "seconds": 323,
+   "context_seconds": {
+    "unknown": 303,
+    "moving": 12,
+    "idle": 8
+   },
+   "fuel_readings": 33
+  },
+  "NSF_OAC1948066/230630/113651_obd.jsonl": {
+   "usable": true,
+   "span_s": 195.37767100334167,
+   "seconds": 196,
+   "context_seconds": {
+    "moving": 145,
+    "idle": 49,
+    "unknown": 1,
+    "raised_rpm_stationary": 1
+   },
+   "fuel_readings": 19
+  },
+  "NSF_OAC1948066/230630/135916_obd.jsonl": {
+   "usable": true,
+   "span_s": 1048.2161707878113,
+   "seconds": 1049,
+   "context_seconds": {
+    "moving": 618,
+    "idle": 431
+   },
+   "fuel_readings": 104
+  },
+  "NSF_OAC1948066/230630/143121_obd.jsonl": {
+   "usable": true,
+   "span_s": 2032.654296875,
+   "seconds": 2033,
+   "context_seconds": {
+    "idle": 1203,
+    "moving": 639,
+    "unknown": 189,
+    "raised_rpm_stationary": 2
+   },
+   "fuel_readings": 182
+  },
+  "NSF_OAC1948066/230701/154951_obd.jsonl": {
+   "usable": true,
+   "span_s": 822.8136389255524,
+   "seconds": 823,
+   "context_seconds": {
+    "moving": 596,
+    "idle": 217,
+    "engine_off": 10
+   },
+   "fuel_readings": 81
+  },
+  "NSF_OAC1948066/230701/162423_obd.jsonl": {
+   "usable": true,
+   "span_s": 458.29981994628906,
+   "seconds": 459,
+   "context_seconds": {
+    "moving": 357,
+    "idle": 90,
+    "engine_off": 11,
+    "unknown": 1
+   },
+   "fuel_readings": 46
+  },
+  "NSF_OAC1948066/230701/190834_obd.jsonl": {
+   "usable": true,
+   "span_s": 1585.2222640514374,
+   "seconds": 1586,
+   "context_seconds": {
+    "moving": 1121,
+    "idle": 448,
+    "engine_off": 9,
+    "unknown": 7,
+    "raised_rpm_stationary": 1
+   },
+   "fuel_readings": 157
+  },
+  "NSF_OAC1948066/230702/141239_obd.jsonl": {
+   "usable": true,
+   "span_s": 504.3830089569092,
+   "seconds": 505,
+   "context_seconds": {
+    "unknown": 474,
+    "moving": 27,
+    "idle": 4
+   },
+   "fuel_readings": 51
+  },
+  "NSF_OAC1948066/230702/144809_obd.jsonl": {
+   "usable": true,
+   "span_s": 243.1227719783783,
+   "seconds": 244,
+   "context_seconds": {
+    "unknown": 227,
+    "moving": 16,
+    "engine_off": 1
+   },
+   "fuel_readings": 24
+  },
+  "NSF_OAC1948066/230702/210821_obd.jsonl": {
+   "usable": true,
+   "span_s": 998.4641029834747,
+   "seconds": 999,
+   "context_seconds": {
+    "unknown": 937,
+    "moving": 54,
+    "idle": 8
+   },
+   "fuel_readings": 100
+  },
+  "NSF_OAC1948066/230702/221726_obd.jsonl": {
+   "usable": true,
+   "span_s": 37.35268712043762,
+   "seconds": 38,
+   "context_seconds": {
+    "unknown": 34,
+    "moving": 4
+   },
+   "fuel_readings": 4
+  },
+  "NSF_OAC1948066/230702/222444_obd.jsonl": {
+   "usable": false,
+   "span_s": 30.297039031982422,
+   "seconds": null,
+   "context_seconds": null,
+   "fuel_readings": 4
+  },
+  "NSF_OAC1948066/230703/001656_obd.jsonl": {
+   "usable": true,
+   "span_s": 322.8255240917206,
+   "seconds": 323,
+   "context_seconds": {
+    "unknown": 303,
+    "moving": 16,
+    "idle": 4
+   },
+   "fuel_readings": 33
+  },
+  "NSF_OAC1948066/230703/002709_obd.jsonl": {
+   "usable": true,
+   "span_s": 504.28576707839966,
+   "seconds": 505,
+   "context_seconds": {
+    "unknown": 473,
+    "moving": 20,
+    "idle": 12
+   },
+   "fuel_readings": 51
+  },
+  "NSF_OAC1948066/230703/215533_obd.jsonl": {
+   "usable": true,
+   "span_s": 524.583151102066,
+   "seconds": 525,
+   "context_seconds": {
+    "unknown": 494,
+    "moving": 31
+   },
+   "fuel_readings": 53
+  },
+  "NSF_OAC1948066/230703/221551_obd.jsonl": {
+   "usable": true,
+   "span_s": 504.42149901390076,
+   "seconds": 505,
+   "context_seconds": {
+    "unknown": 474,
+    "moving": 31
+   },
+   "fuel_readings": 51
+  },
+  "NSF_OAC1948066/230703/222910_obd.jsonl": {
+   "usable": true,
+   "span_s": 191.62607097625732,
+   "seconds": 192,
+   "context_seconds": {
+    "unknown": 180,
+    "moving": 12
+   },
+   "fuel_readings": 20
+  },
+  "NSF_OAC1948066/230703/230500_obd.jsonl": {
+   "usable": true,
+   "span_s": 340.0801010131836,
+   "seconds": 341,
+   "context_seconds": {
+    "unknown": 317,
+    "moving": 16,
+    "idle": 8
+   },
+   "fuel_readings": 34
+  },
+  "NSF_OAC1948066/230704/144151_obd.jsonl": {
+   "usable": true,
+   "span_s": 174.85682106018066,
+   "seconds": 175,
+   "context_seconds": {
+    "unknown": 166,
+    "moving": 8,
+    "engine_off": 1
+   },
+   "fuel_readings": 18
+  },
+  "NSF_OAC1948066/230704/164743_obd.jsonl": {
+   "usable": true,
+   "span_s": 539.4258089065552,
+   "seconds": 540,
+   "context_seconds": {
+    "unknown": 507,
+    "moving": 32,
+    "engine_off": 1
+   },
+   "fuel_readings": 54
+  },
+  "NSF_OAC1948066/230704/165946_obd.jsonl": {
+   "usable": true,
+   "span_s": 389.5893859863281,
+   "seconds": 390,
+   "context_seconds": {
+    "unknown": 366,
+    "moving": 24
+   },
+   "fuel_readings": 39
+  },
+  "NSF_OAC1948066/230704/171528_obd.jsonl": {
+   "usable": true,
+   "span_s": 474.1791260242462,
+   "seconds": 475,
+   "context_seconds": {
+    "unknown": 447,
+    "moving": 24,
+    "idle": 4
+   },
+   "fuel_readings": 48
+  },
+  "NSF_OAC1948066/230704/173915_obd.jsonl": {
+   "usable": true,
+   "span_s": 484.18178391456604,
+   "seconds": 485,
+   "context_seconds": {
+    "unknown": 454,
+    "moving": 23,
+    "idle": 8
+   },
+   "fuel_readings": 49
+  },
+  "NSF_OAC1948066/230705/154650_obd.jsonl": {
+   "usable": true,
+   "span_s": 1435.2469420433044,
+   "seconds": 1436,
+   "context_seconds": {
+    "unknown": 1340,
+    "moving": 67,
+    "idle": 29
+   },
+   "fuel_readings": 142
+  },
+  "NSF_OAC1948066/230705/164614_obd.jsonl": {
+   "usable": true,
+   "span_s": 1015.5396890640259,
+   "seconds": 1016,
+   "context_seconds": {
+    "unknown": 953,
+    "moving": 55,
+    "idle": 8
+   },
+   "fuel_readings": 101
+  },
+  "NSF_OAC1948066/230705/175032_obd.jsonl": {
+   "usable": true,
+   "span_s": 491.238893032074,
+   "seconds": 492,
+   "context_seconds": {
+    "unknown": 456,
+    "moving": 28,
+    "idle": 8
+   },
+   "fuel_readings": 49
+  },
+  "NSF_OAC1948066/230706/142017_obd.jsonl": {
+   "usable": true,
+   "span_s": 193.65164995193481,
+   "seconds": 194,
+   "context_seconds": {
+    "moving": 174,
+    "idle": 11,
+    "engine_off": 9
+   },
+   "fuel_readings": 19
+  },
+  "NSF_OAC1948066/230706/142553_obd.jsonl": {
+   "usable": true,
+   "span_s": 355.15007185935974,
+   "seconds": 356,
+   "context_seconds": {
+    "moving": 247,
+    "idle": 88,
+    "engine_off": 13,
+    "raised_rpm_stationary": 8
+   },
+   "fuel_readings": 35
+  },
+  "NSF_OAC1948066/230706/145148_obd.jsonl": {
+   "usable": true,
+   "span_s": 419.50700306892395,
+   "seconds": 420,
+   "context_seconds": {
+    "moving": 402,
+    "engine_off": 10,
+    "idle": 7,
+    "unknown": 1
+   },
+   "fuel_readings": 42
+  },
+  "NSF_OAC1948066/230706/210252_obd.jsonl": {
+   "usable": true,
+   "span_s": 761.0443761348724,
+   "seconds": 762,
+   "context_seconds": {
+    "moving": 401,
+    "idle": 349,
+    "engine_off": 11,
+    "raised_rpm_stationary": 1
+   },
+   "fuel_readings": 75
+  },
+  "NSF_OAC1948066/230706/213345_obd.jsonl": {
+   "usable": true,
+   "span_s": 568.4811310768127,
+   "seconds": 569,
+   "context_seconds": {
+    "moving": 468,
+    "idle": 90,
+    "engine_off": 10,
+    "unknown": 1
+   },
+   "fuel_readings": 56
+  },
+  "NSF_OAC1948066/230707/012342_obd.jsonl": {
+   "usable": true,
+   "span_s": 586.1005718708038,
+   "seconds": 587,
+   "context_seconds": {
+    "moving": 479,
+    "idle": 97,
+    "engine_off": 11
+   },
+   "fuel_readings": 58
+  },
+  "NSF_OAC1948066/230707/140753_obd.jsonl": {
+   "usable": true,
+   "span_s": 1294.4671020507812,
+   "seconds": 1295,
+   "context_seconds": {
+    "moving": 926,
+    "idle": 360,
+    "engine_off": 9
+   },
+   "fuel_readings": 129
+  },
+  "NSF_OAC1948066/230707/145024_obd.jsonl": {
+   "usable": true,
+   "span_s": 1378.8834068775177,
+   "seconds": 1379,
+   "context_seconds": {
+    "moving": 983,
+    "idle": 382,
+    "engine_off": 10,
+    "raised_rpm_stationary": 4
+   },
+   "fuel_readings": 136
+  },
+  "NSF_OAC1948066/230707/154301_obd.jsonl": {
+   "usable": true,
+   "span_s": 198.45482087135315,
+   "seconds": 199,
+   "context_seconds": {
+    "unknown": 77,
+    "engine_off": 42,
+    "moving": 40,
+    "idle": 40
+   },
+   "fuel_readings": 11
+  },
+  "NSF_OAC1948066/230707/154934_obd.jsonl": {
+   "usable": true,
+   "span_s": 2849.523164987564,
+   "seconds": 2850,
+   "context_seconds": {
+    "moving": 2078,
+    "idle": 758,
+    "engine_off": 11,
+    "raised_rpm_stationary": 3
+   },
+   "fuel_readings": 282
+  },
+  "NSF_OAC1948066/230707/171342_obd.jsonl": {
+   "usable": true,
+   "span_s": 467.28899002075195,
+   "seconds": 468,
+   "context_seconds": {
+    "moving": 235,
+    "idle": 222,
+    "engine_off": 11
+   },
+   "fuel_readings": 46
+  },
+  "NSF_OAC1948066/230707/174732_obd.jsonl": {
+   "usable": true,
+   "span_s": 540.4262409210205,
+   "seconds": 541,
+   "context_seconds": {
+    "moving": 372,
+    "idle": 160,
+    "engine_off": 9
+   },
+   "fuel_readings": 54
+  },
+  "NSF_OAC1948066/230707/183821_obd.jsonl": {
+   "usable": true,
+   "span_s": 235.3966989517212,
+   "seconds": 236,
+   "context_seconds": {
+    "moving": 213,
+    "idle": 11,
+    "engine_off": 11,
+    "unknown": 1
+   },
+   "fuel_readings": 23
+  },
+  "NSF_OAC1948066/230707/191005_obd.jsonl": {
+   "usable": true,
+   "span_s": 3728.907748937607,
+   "seconds": 3729,
+   "context_seconds": {
+    "moving": 2499,
+    "idle": 1005,
+    "unknown": 164,
+    "engine_off": 34,
+    "raised_rpm_stationary": 27
+   },
+   "fuel_readings": 352
+  },
+  "NSF_OAC1948066/230707/223236_obd.jsonl": {
+   "usable": true,
+   "span_s": 480.0571370124817,
+   "seconds": 481,
+   "context_seconds": {
+    "idle": 309,
+    "moving": 161,
+    "engine_off": 11
+   },
+   "fuel_readings": 48
+  },
+  "NSF_OAC1948066/230708/121819_obd.jsonl": {
+   "usable": true,
+   "span_s": 181.58080887794495,
+   "seconds": 182,
+   "context_seconds": {
+    "unknown": 170,
+    "moving": 12
+   },
+   "fuel_readings": 19
+  },
+  "NSF_OAC1948066/230708/142556_obd.jsonl": {
+   "usable": true,
+   "span_s": 100.88479900360107,
+   "seconds": 101,
+   "context_seconds": {
+    "unknown": 97,
+    "moving": 4
+   },
+   "fuel_readings": 11
+  },
+  "NSF_OAC1948066/230708/223339_obd.jsonl": {
+   "usable": true,
+   "span_s": 251.79096603393555,
+   "seconds": 252,
+   "context_seconds": {
+    "unknown": 231,
+    "idle": 13,
+    "moving": 8
+   },
+   "fuel_readings": 25
+  },
+  "NSF_OAC1948066/230709/013033_obd.jsonl": {
+   "usable": true,
+   "span_s": 306.38493180274963,
+   "seconds": 307,
+   "context_seconds": {
+    "unknown": 285,
+    "moving": 21,
+    "engine_off": 1
+   },
+   "fuel_readings": 30
+  },
+  "NSF_OAC1948066/230709/145441_obd.jsonl": {
+   "usable": true,
+   "span_s": 292.36041808128357,
+   "seconds": 293,
+   "context_seconds": {
+    "unknown": 272,
+    "moving": 12,
+    "idle": 9
+   },
+   "fuel_readings": 29
+  },
+  "NSF_OAC1948066/230709/151547_obd.jsonl": {
+   "usable": true,
+   "span_s": 211.5075340270996,
+   "seconds": 212,
+   "context_seconds": {
+    "unknown": 195,
+    "moving": 13,
+    "idle": 4
+   },
+   "fuel_readings": 21
+  },
+  "NSF_OAC1948066/230709/175245_obd.jsonl": {
+   "usable": true,
+   "span_s": 837.3975639343262,
+   "seconds": 838,
+   "context_seconds": {
+    "unknown": 782,
+    "moving": 40,
+    "idle": 16
+   },
+   "fuel_readings": 83
+  },
+  "NSF_OAC1948066/230709/184735_obd.jsonl": {
+   "usable": true,
+   "span_s": 282.2230181694031,
+   "seconds": 283,
+   "context_seconds": {
+    "unknown": 262,
+    "moving": 12,
+    "idle": 9
+   },
+   "fuel_readings": 28
+  },
+  "NSF_OAC1948066/230709/192102_obd.jsonl": {
+   "usable": true,
+   "span_s": 181.40483784675598,
+   "seconds": 182,
+   "context_seconds": {
+    "unknown": 169,
+    "idle": 13
+   },
+   "fuel_readings": 18
+  },
+  "NSF_OAC1948066/230709/192618_obd.jsonl": {
+   "usable": true,
+   "span_s": 696.0426290035248,
+   "seconds": 697,
+   "context_seconds": {
+    "unknown": 656,
+    "moving": 33,
+    "idle": 8
+   },
+   "fuel_readings": 60
+  },
+  "NSF_OAC1948066/230709/215834_obd.jsonl": {
+   "usable": true,
+   "span_s": 1028.719006061554,
+   "seconds": 1029,
+   "context_seconds": {
+    "unknown": 960,
+    "moving": 57,
+    "idle": 12
+   },
+   "fuel_readings": 102
+  },
+  "NSF_OAC1948066/230710/002327_obd.jsonl": {
+   "usable": true,
+   "span_s": 433.548180103302,
+   "seconds": 434,
+   "context_seconds": {
+    "unknown": 401,
+    "moving": 25,
+    "idle": 8
+   },
+   "fuel_readings": 43
+  },
+  "NSF_OAC1948066/230710/003250_obd.jsonl": {
+   "usable": true,
+   "span_s": 383.23446393013,
+   "seconds": 384,
+   "context_seconds": {
+    "unknown": 355,
+    "moving": 21,
+    "idle": 8
+   },
+   "fuel_readings": 38
+  },
+  "NSF_OAC1948066/230710/182235_obd.jsonl": {
+   "usable": true,
+   "span_s": 292.3476331233978,
+   "seconds": 293,
+   "context_seconds": {
+    "unknown": 272,
+    "moving": 16,
+    "idle": 5
+   },
+   "fuel_readings": 29
+  },
+  "NSF_OAC1948066/230710/183234_obd.jsonl": {
+   "usable": true,
+   "span_s": 574.613557100296,
+   "seconds": 575,
+   "context_seconds": {
+    "unknown": 534,
+    "moving": 25,
+    "idle": 16
+   },
+   "fuel_readings": 57
+  },
+  "NSF_OAC1948066/230710/192232_obd.jsonl": {
+   "usable": true,
+   "span_s": 766.4781420230865,
+   "seconds": 767,
+   "context_seconds": {
+    "unknown": 715,
+    "moving": 31,
+    "idle": 21
+   },
+   "fuel_readings": 76
+  },
+  "NSF_OAC1948066/230711/214428_obd.jsonl": {
+   "usable": true,
+   "span_s": 67.60250997543335,
+   "seconds": 68,
+   "context_seconds": {
+    "unknown": 60,
+    "moving": 4,
+    "idle": 4
+   },
+   "fuel_readings": 7
+  },
+  "NSF_OAC1948066/230712/004145_obd.jsonl": {
+   "usable": true,
+   "span_s": 151.0838418006897,
+   "seconds": 152,
+   "context_seconds": {
+    "unknown": 139,
+    "moving": 9,
+    "idle": 4
+   },
+   "fuel_readings": 15
+  },
+  "NSF_OAC1948066/230712/123432_obd.jsonl": {
+   "usable": true,
+   "span_s": 47.68631196022034,
+   "seconds": 48,
+   "context_seconds": {
+    "unknown": 44,
+    "moving": 4
+   },
+   "fuel_readings": 5
+  },
+  "NSF_OAC1948066/230712/142742_obd.jsonl": {
+   "usable": true,
+   "span_s": 158.47360491752625,
+   "seconds": 159,
+   "context_seconds": {
+    "unknown": 147,
+    "moving": 12
+   },
+   "fuel_readings": 16
+  },
+  "NSF_OAC1948066/230712/181418_obd.jsonl": {
+   "usable": true,
+   "span_s": 321.2202820777893,
+   "seconds": 322,
+   "context_seconds": {
+    "unknown": 298,
+    "moving": 20,
+    "idle": 4
+   },
+   "fuel_readings": 32
+  },
+  "NSF_OAC1948066/230712/183444_obd.jsonl": {
+   "usable": true,
+   "span_s": 151.27376103401184,
+   "seconds": 152,
+   "context_seconds": {
+    "unknown": 144,
+    "idle": 4,
+    "moving": 4
+   },
+   "fuel_readings": 16
+  },
+  "NSF_OAC1948066/230712/184346_obd.jsonl": {
+   "usable": true,
+   "span_s": 141.21119785308838,
+   "seconds": 142,
+   "context_seconds": {
+    "unknown": 134,
+    "idle": 4,
+    "moving": 4
+   },
+   "fuel_readings": 15
+  },
+  "NSF_OAC1948066/230712/191429_obd.jsonl": {
+   "usable": true,
+   "span_s": 522.6859731674194,
+   "seconds": 523,
+   "context_seconds": {
+    "unknown": 487,
+    "moving": 32,
+    "idle": 4
+   },
+   "fuel_readings": 52
+  },
+  "NSF_OAC1948066/230713/195508_obd.jsonl": {
+   "usable": true,
+   "span_s": 1070.6141169071198,
+   "seconds": 1071,
+   "context_seconds": {
+    "unknown": 1000,
+    "moving": 47,
+    "idle": 24
+   },
+   "fuel_readings": 106
+  },
+  "NSF_OAC1948066/230713/223717_obd.jsonl": {
+   "usable": true,
+   "span_s": 108.11959600448608,
+   "seconds": 109,
+   "context_seconds": {
+    "unknown": 101,
+    "moving": 4,
+    "idle": 4
+   },
+   "fuel_readings": 11
+  },
+  "NSF_OAC1948066/230713/231001_obd.jsonl": {
+   "usable": true,
+   "span_s": 1109.8343160152435,
+   "seconds": 1110,
+   "context_seconds": {
+    "unknown": 1040,
+    "moving": 63,
+    "idle": 7
+   },
+   "fuel_readings": 111
+  },
+  "NSF_OAC1948066/230713/234500_obd.jsonl": {
+   "usable": true,
+   "span_s": 573.5369980335236,
+   "seconds": 574,
+   "context_seconds": {
+    "unknown": 535,
+    "moving": 31,
+    "idle": 8
+   },
+   "fuel_readings": 57
+  },
+  "NSF_OAC1948066/230714/142859_obd.jsonl": {
+   "usable": true,
+   "span_s": 766.8247289657593,
+   "seconds": 767,
+   "context_seconds": {
+    "unknown": 721,
+    "idle": 24,
+    "moving": 22
+   },
+   "fuel_readings": 77
+  },
+  "NSF_OAC1948066/230714/144509_obd.jsonl": {
+   "usable": true,
+   "span_s": 443.9549820423126,
+   "seconds": 444,
+   "context_seconds": {
+    "unknown": 417,
+    "moving": 15,
+    "idle": 12
+   },
+   "fuel_readings": 45
+  },
+  "NSF_OAC1948066/230714/152303_obd.jsonl": {
+   "usable": true,
+   "span_s": 432.00087690353394,
+   "seconds": 433,
+   "context_seconds": {
+    "unknown": 402,
+    "moving": 19,
+    "idle": 12
+   },
+   "fuel_readings": 43
+  },
+  "NSF_OAC1948066/230714/154702_obd.jsonl": {
+   "usable": true,
+   "span_s": 1409.277428150177,
+   "seconds": 1410,
+   "context_seconds": {
+    "unknown": 1316,
+    "moving": 67,
+    "idle": 27
+   },
+   "fuel_readings": 140
+  },
+  "NSF_OAC1948066/230714/201821_obd.jsonl": {
+   "usable": true,
+   "span_s": 524.487044095993,
+   "seconds": 525,
+   "context_seconds": {
+    "unknown": 494,
+    "moving": 31
+   },
+   "fuel_readings": 53
+  },
+  "NSF_OAC1948066/230714/203228_obd.jsonl": {
+   "usable": false,
+   "span_s": 50.47718620300293,
+   "seconds": null,
+   "context_seconds": null,
+   "fuel_readings": 6
+  },
+  "NSF_OAC1948066/230714/210555_obd.jsonl": {
+   "usable": true,
+   "span_s": 552.0107960700989,
+   "seconds": 553,
+   "context_seconds": {
+    "unknown": 514,
+    "moving": 36,
+    "idle": 3
+   },
+   "fuel_readings": 55
+  },
+  "NSF_OAC1948066/230715/130213_obd.jsonl": {
+   "usable": true,
+   "span_s": 90.79303312301636,
+   "seconds": 91,
+   "context_seconds": {
+    "unknown": 87,
+    "moving": 4
+   },
+   "fuel_readings": 10
+  },
+  "NSF_OAC1948066/230715/131813_obd.jsonl": {
+   "usable": true,
+   "span_s": 462.54798698425293,
+   "seconds": 463,
+   "context_seconds": {
+    "unknown": 431,
+    "moving": 28,
+    "idle": 4
+   },
+   "fuel_readings": 46
+  },
+  "NSF_OAC1948066/230715/151158_obd.jsonl": {
+   "usable": true,
+   "span_s": 1482.5283761024475,
+   "seconds": 1483,
+   "context_seconds": {
+    "unknown": 1385,
+    "moving": 77,
+    "idle": 21
+   },
+   "fuel_readings": 147
+  },
+  "NSF_OAC1948066/230715/172534_obd.jsonl": {
+   "usable": true,
+   "span_s": 1641.3404569625854,
+   "seconds": 1642,
+   "context_seconds": {
+    "unknown": 1533,
+    "moving": 87,
+    "idle": 19,
+    "engine_off": 3
+   },
+   "fuel_readings": 163
+  },
+  "NSF_OAC1948066/230715/182712_obd.jsonl": {
+   "usable": false,
+   "span_s": 27.137531042099,
+   "seconds": null,
+   "context_seconds": null,
+   "fuel_readings": 3
+  },
+  "NSF_OAC1948066/230716/123642_obd.jsonl": {
+   "usable": true,
+   "span_s": 158.49099397659302,
+   "seconds": 159,
+   "context_seconds": {
+    "unknown": 147,
+    "moving": 12
+   },
+   "fuel_readings": 16
+  },
+  "NSF_OAC1948066/230716/135838_obd.jsonl": {
+   "usable": true,
+   "span_s": 60.32554006576538,
+   "seconds": 61,
+   "context_seconds": {
+    "unknown": 57,
+    "moving": 4
+   },
+   "fuel_readings": 6
+  },
+  "NSF_OAC1948066/230716/155849_obd.jsonl": {
+   "usable": true,
+   "span_s": 218.97471618652344,
+   "seconds": 219,
+   "context_seconds": {
+    "unknown": 203,
+    "moving": 16
+   },
+   "fuel_readings": 22
+  },
+  "NSF_OAC1948066/230716/163833_obd.jsonl": {
+   "usable": true,
+   "span_s": 229.1164779663086,
+   "seconds": 230,
+   "context_seconds": {
+    "unknown": 214,
+    "moving": 16
+   },
+   "fuel_readings": 23
+  },
+  "NSF_OAC1948066/230717/211254_obd.jsonl": {
+   "usable": true,
+   "span_s": 28.39646005630493,
+   "seconds": 29,
+   "context_seconds": {
+    "engine_off": 15,
+    "idle": 9,
+    "moving": 5
+   },
+   "fuel_readings": 0
+  },
+  "NSF_OAC1948066/230717/212221_obd.jsonl": {
+   "usable": true,
+   "span_s": 1166.031674861908,
+   "seconds": 1167,
+   "context_seconds": {
+    "moving": 676,
+    "idle": 473,
+    "engine_off": 15,
+    "raised_rpm_stationary": 3
+   },
+   "fuel_readings": 0
+  },
+  "NSF_OAC1948066/230717/221021_obd.jsonl": {
+   "usable": true,
+   "span_s": 2870.1348810195923,
+   "seconds": 2871,
+   "context_seconds": {
+    "idle": 1575,
+    "moving": 1275,
+    "engine_off": 16,
+    "raised_rpm_stationary": 5
+   },
+   "fuel_readings": 0
+  },
+  "NSF_OAC1948066/230718/121405_obd.jsonl": {
+   "usable": true,
+   "span_s": 444.4229187965393,
+   "seconds": 445,
+   "context_seconds": {
+    "unknown": 425,
+    "moving": 20
+   },
+   "fuel_readings": 35
+  },
+  "NSF_OAC1948066/230718/135149_obd.jsonl": {
+   "usable": true,
+   "span_s": 121.02334499359131,
+   "seconds": 122,
+   "context_seconds": {
+    "unknown": 114,
+    "moving": 4,
+    "idle": 4
+   },
+   "fuel_readings": 13
+  },
+  "NSF_OAC1948066/230718/144159_obd.jsonl": {
+   "usable": true,
+   "span_s": 190.01369309425354,
+   "seconds": 191,
+   "context_seconds": {
+    "unknown": 175,
+    "moving": 12,
+    "idle": 4
+   },
+   "fuel_readings": 19
+  },
+  "NSF_OAC1948066/230718/170041_obd.jsonl": {
+   "usable": true,
+   "span_s": 370.406790971756,
+   "seconds": 371,
+   "context_seconds": {
+    "unknown": 344,
+    "moving": 15,
+    "idle": 12
+   },
+   "fuel_readings": 37
+  },
+  "NSF_OAC1948066/230718/172027_obd.jsonl": {
+   "usable": true,
+   "span_s": 743.398059129715,
+   "seconds": 744,
+   "context_seconds": {
+    "unknown": 694,
+    "moving": 32,
+    "idle": 18
+   },
+   "fuel_readings": 74
+  },
+  "NSF_OAC1948066/230718/180213_obd.jsonl": {
+   "usable": true,
+   "span_s": 312.694522857666,
+   "seconds": 313,
+   "context_seconds": {
+    "unknown": 293,
+    "idle": 12,
+    "moving": 8
+   },
+   "fuel_readings": 32
+  },
+  "NSF_OAC1948066/230718/181235_obd.jsonl": {
+   "usable": true,
+   "span_s": 200.24207305908203,
+   "seconds": 201,
+   "context_seconds": {
+    "unknown": 184,
+    "moving": 13,
+    "idle": 4
+   },
+   "fuel_readings": 20
+  },
+  "NSF_OAC1948066/230718/182356_obd.jsonl": {
+   "usable": true,
+   "span_s": 451.1086690425873,
+   "seconds": 452,
+   "context_seconds": {
+    "unknown": 421,
+    "moving": 23,
+    "idle": 8
+   },
+   "fuel_readings": 45
+  },
+  "NSF_OAC1948066/230718/183841_obd.jsonl": {
+   "usable": true,
+   "span_s": 393.43365001678467,
+   "seconds": 394,
+   "context_seconds": {
+    "unknown": 370,
+    "moving": 16,
+    "idle": 8
+   },
+   "fuel_readings": 40
+  },
+  "NSF_OAC1948066/230718/234952_obd.jsonl": {
+   "usable": true,
+   "span_s": 343.16769099235535,
+   "seconds": 344,
+   "context_seconds": {
+    "unknown": 324,
+    "moving": 12,
+    "idle": 8
+   },
+   "fuel_readings": 35
+  },
+  "NSF_OAC1948066/230719/002546_obd.jsonl": {
+   "usable": true,
+   "span_s": 260.6788809299469,
+   "seconds": 261,
+   "context_seconds": {
+    "unknown": 241,
+    "moving": 16,
+    "idle": 4
+   },
+   "fuel_readings": 26
+  },
+  "NSF_OAC1948066/230719/124042_obd.jsonl": {
+   "usable": true,
+   "span_s": 171.49511003494263,
+   "seconds": 172,
+   "context_seconds": {
+    "unknown": 164,
+    "moving": 8
+   },
+   "fuel_readings": 18
+  },
+  "NSF_OAC1948066/230719/144938_obd.jsonl": {
+   "usable": false,
+   "span_s": 40.37326407432556,
+   "seconds": null,
+   "context_seconds": null,
+   "fuel_readings": 5
+  },
+  "NSF_OAC1948066/230719/152052_obd.jsonl": {
+   "usable": true,
+   "span_s": 282.3936879634857,
+   "seconds": 283,
+   "context_seconds": {
+    "unknown": 267,
+    "moving": 16
+   },
+   "fuel_readings": 29
+  },
+  "NSF_OAC1948066/230719/153544_obd.jsonl": {
+   "usable": true,
+   "span_s": 333.0404040813446,
+   "seconds": 334,
+   "context_seconds": {
+    "unknown": 314,
+    "moving": 20
+   },
+   "fuel_readings": 34
+  },
+  "NSF_OAC1948066/230720/153649_obd.jsonl": {
+   "usable": true,
+   "span_s": 272.61921405792236,
+   "seconds": 273,
+   "context_seconds": {
+    "unknown": 258,
+    "moving": 15
+   },
+   "fuel_readings": 28
+  },
+  "NSF_OAC1948066/230720/155608_obd.jsonl": {
+   "usable": true,
+   "span_s": 907.766597032547,
+   "seconds": 908,
+   "context_seconds": {
+    "unknown": 849,
+    "moving": 39,
+    "idle": 20
+   },
+   "fuel_readings": 91
+  },
+  "NSF_OAC1948066/230720/161942_obd.jsonl": {
+   "usable": true,
+   "span_s": 141.26201009750366,
+   "seconds": 142,
+   "context_seconds": {
+    "unknown": 134,
+    "idle": 4,
+    "moving": 4
+   },
+   "fuel_readings": 15
+  },
+  "NSF_OAC1948066/230720/163203_obd.jsonl": {
+   "usable": true,
+   "span_s": 393.43138694763184,
+   "seconds": 394,
+   "context_seconds": {
+    "unknown": 370,
+    "moving": 16,
+    "idle": 8
+   },
+   "fuel_readings": 40
+  },
+  "NSF_OAC1948066/230720/164543_obd.jsonl": {
+   "usable": true,
+   "span_s": 211.85003995895386,
+   "seconds": 212,
+   "context_seconds": {
+    "unknown": 200,
+    "moving": 8,
+    "idle": 4
+   },
+   "fuel_readings": 22
+  },
+  "NSF_OAC1948066/230720/171552_obd.jsonl": {
+   "usable": true,
+   "span_s": 544.7328140735626,
+   "seconds": 545,
+   "context_seconds": {
+    "unknown": 509,
+    "moving": 24,
+    "idle": 12
+   },
+   "fuel_readings": 55
+  },
+  "NSF_OAC1948066/230721/122853_obd.jsonl": {
+   "usable": true,
+   "span_s": 151.27331399917603,
+   "seconds": 152,
+   "context_seconds": {
+    "unknown": 144,
+    "moving": 8
+   },
+   "fuel_readings": 16
+  },
+  "NSF_OAC1948066/230721/135612_obd.jsonl": {
+   "usable": true,
+   "span_s": 222.07959985733032,
+   "seconds": 223,
+   "context_seconds": {
+    "unknown": 211,
+    "moving": 12
+   },
+   "fuel_readings": 23
+  },
+  "NSF_OAC1948066/230721/171537_obd.jsonl": {
+   "usable": true,
+   "span_s": 9.879226922988892,
+   "seconds": 10,
+   "context_seconds": {
+    "unknown": 5,
+    "idle": 5
+   },
+   "fuel_readings": 1
+  },
+  "NSF_OAC1948066/230721/172147_obd.jsonl": {
+   "usable": true,
+   "span_s": 2088.394275903702,
+   "seconds": 2089,
+   "context_seconds": {
+    "unknown": 1957,
+    "moving": 113,
+    "idle": 19
+   },
+   "fuel_readings": 208
+  },
+  "NSF_OAC1948066/230721/214049_obd.jsonl": {
+   "usable": true,
+   "span_s": 2834.6310670375824,
+   "seconds": 2835,
+   "context_seconds": {
+    "unknown": 2657,
+    "moving": 139,
+    "idle": 39
+   },
+   "fuel_readings": 282
+  },
+  "NSF_OAC1948066/230721/230747_obd.jsonl": {
+   "usable": false,
+   "span_s": 20.215419054031372,
+   "seconds": null,
+   "context_seconds": null,
+   "fuel_readings": 3
+  },
+  "NSF_OAC1948066/230722/133916_obd.jsonl": {
+   "usable": true,
+   "span_s": 625.3581421375275,
+   "seconds": 626,
+   "context_seconds": {
+    "unknown": 587,
+    "moving": 27,
+    "idle": 12
+   },
+   "fuel_readings": 63
+  },
+  "NSF_OAC1948066/230722/155100_obd.jsonl": {
+   "usable": true,
+   "span_s": 796.6261270046234,
+   "seconds": 797,
+   "context_seconds": {
+    "unknown": 741,
+    "moving": 40,
+    "idle": 16
+   },
+   "fuel_readings": 79
+  },
+  "NSF_OAC1948066/230722/161625_obd.jsonl": {
+   "usable": true,
+   "span_s": 504.47356820106506,
+   "seconds": 505,
+   "context_seconds": {
+    "unknown": 473,
+    "moving": 16,
+    "idle": 16
+   },
+   "fuel_readings": 51
+  },
+  "NSF_OAC1948066/230722/193807_obd.jsonl": {
+   "usable": false,
+   "span_s": 10.109392166137695,
+   "seconds": null,
+   "context_seconds": null,
+   "fuel_readings": 2
+  },
+  "NSF_OAC1948066/230722/211938_obd.jsonl": {
+   "usable": true,
+   "span_s": 645.4602410793304,
+   "seconds": 646,
+   "context_seconds": {
+    "unknown": 607,
+    "moving": 23,
+    "idle": 16
+   },
+   "fuel_readings": 65
+  },
+  "NSF_OAC1948066/230722/223506_obd.jsonl": {
+   "usable": true,
+   "span_s": 544.7268669605255,
+   "seconds": 545,
+   "context_seconds": {
+    "unknown": 510,
+    "moving": 27,
+    "idle": 8
+   },
+   "fuel_readings": 55
+  },
+  "NSF_OAC1948066/230723/010312_obd.jsonl": {
+   "usable": true,
+   "span_s": 1028.945590019226,
+   "seconds": 1029,
+   "context_seconds": {
+    "unknown": 961,
+    "moving": 52,
+    "idle": 16
+   },
+   "fuel_readings": 103
+  },
+  "NSF_OAC1948066/230723/121536_obd.jsonl": {
+   "usable": true,
+   "span_s": 161.3013870716095,
+   "seconds": 162,
+   "context_seconds": {
+    "unknown": 154,
+    "moving": 8
+   },
+   "fuel_readings": 17
+  },
+  "NSF_OAC1948066/230723/143318_obd.jsonl": {
+   "usable": true,
+   "span_s": 304.9648060798645,
+   "seconds": 305,
+   "context_seconds": {
+    "unknown": 285,
+    "moving": 11,
+    "idle": 8,
+    "engine_off": 1
+   },
+   "fuel_readings": 30
+  },
+  "NSF_OAC1948066/230723/213023_obd.jsonl": {
+   "usable": true,
+   "span_s": 692.8238170146942,
+   "seconds": 693,
+   "context_seconds": {
+    "unknown": 645,
+    "moving": 40,
+    "idle": 8
+   },
+   "fuel_readings": 69
+  },
+  "NSF_OAC1948066/230723/214351_obd.jsonl": {
+   "usable": false,
+   "span_s": 30.36192011833191,
+   "seconds": null,
+   "context_seconds": null,
+   "fuel_readings": 4
+  },
+  "NSF_OAC1948066/230723/231643_obd.jsonl": {
+   "usable": true,
+   "span_s": 1068.574464082718,
+   "seconds": 1069,
+   "context_seconds": {
+    "unknown": 996,
+    "moving": 57,
+    "idle": 16
+   },
+   "fuel_readings": 106
+  },
+  "NSF_OAC1948066/230724/163423_obd.jsonl": {
+   "usable": true,
+   "span_s": 535.2353720664978,
+   "seconds": 536,
+   "context_seconds": {
+    "unknown": 508,
+    "moving": 24,
+    "engine_off": 4
+   },
+   "fuel_readings": 46
+  },
+  "NSF_OAC1948066/230724/164322_obd.jsonl": {
+   "usable": true,
+   "span_s": 460.0811848640442,
+   "seconds": 461,
+   "context_seconds": {
+    "unknown": 434,
+    "moving": 20,
+    "idle": 7
+   },
+   "fuel_readings": 46
+  },
+  "NSF_OAC1948066/230724/165655_obd.jsonl": {
+   "usable": true,
+   "span_s": 766.7074289321899,
+   "seconds": 767,
+   "context_seconds": {
+    "unknown": 720,
+    "moving": 39,
+    "idle": 8
+   },
+   "fuel_readings": 77
+  },
+  "NSF_OAC1948066/230724/171430_obd.jsonl": {
+   "usable": true,
+   "span_s": 80.73082685470581,
+   "seconds": 81,
+   "context_seconds": {
+    "unknown": 77,
+    "moving": 4
+   },
+   "fuel_readings": 9
+  },
+  "NSF_OAC1948066/230724/174949_obd.jsonl": {
+   "usable": true,
+   "span_s": 988.4689340591431,
+   "seconds": 989,
+   "context_seconds": {
+    "unknown": 925,
+    "moving": 44,
+    "idle": 20
+   },
+   "fuel_readings": 99
+  },
+  "NSF_OAC1948066/230724/183345_obd.jsonl": {
+   "usable": true,
+   "span_s": 433.89769411087036,
+   "seconds": 434,
+   "context_seconds": {
+    "unknown": 407,
+    "moving": 23,
+    "idle": 4
+   },
+   "fuel_readings": 44
+  },
+  "NSF_OAC1948066/230725/122135_obd.jsonl": {
+   "usable": false,
+   "span_s": 40.45438480377197,
+   "seconds": null,
+   "context_seconds": null,
+   "fuel_readings": 5
+  },
+  "NSF_OAC1948066/230725/133958_obd.jsonl": {
+   "usable": true,
+   "span_s": 118.04842209815979,
+   "seconds": 119,
+   "context_seconds": {
+    "unknown": 111,
+    "moving": 4,
+    "idle": 4
+   },
+   "fuel_readings": 12
+  },
+  "NSF_OAC1948066/230725/172435_obd.jsonl": {
+   "usable": true,
+   "span_s": 704.5091049671173,
+   "seconds": 705,
+   "context_seconds": {
+    "unknown": 657,
+    "moving": 39,
+    "idle": 9
+   },
+   "fuel_readings": 70
+  },
+  "NSF_OAC1948066/230725/173829_obd.jsonl": {
+   "usable": true,
+   "span_s": 427.8158359527588,
+   "seconds": 428,
+   "context_seconds": {
+    "unknown": 399,
+    "moving": 29
+   },
+   "fuel_readings": 42
+  },
+  "NSF_OAC1948066/230725/174734_obd.jsonl": {
+   "usable": true,
+   "span_s": 564.8019380569458,
+   "seconds": 565,
+   "context_seconds": {
+    "unknown": 530,
+    "moving": 23,
+    "idle": 12
+   },
+   "fuel_readings": 57
+  },
+  "NSF_OAC1948066/230725/180159_obd.jsonl": {
+   "usable": true,
+   "span_s": 792.5306489467621,
+   "seconds": 793,
+   "context_seconds": {
+    "unknown": 740,
+    "moving": 49,
+    "idle": 4
+   },
+   "fuel_readings": 78
+  },
+  "NSF_OAC1948066/230725/181721_obd.jsonl": {
+   "usable": true,
+   "span_s": 494.2575750350952,
+   "seconds": 495,
+   "context_seconds": {
+    "unknown": 464,
+    "idle": 19,
+    "moving": 12
+   },
+   "fuel_readings": 50
+  },
+  "NSF_OAC1948066/230725/185910_obd.jsonl": {
+   "usable": true,
+   "span_s": 763.5261471271515,
+   "seconds": 764,
+   "context_seconds": {
+    "unknown": 713,
+    "moving": 43,
+    "idle": 8
+   },
+   "fuel_readings": 76
+  },
+  "NSF_OAC1948066/230725/193329_obd.jsonl": {
+   "usable": true,
+   "span_s": 400.7459399700165,
+   "seconds": 401,
+   "context_seconds": {
+    "unknown": 373,
+    "moving": 28
+   },
+   "fuel_readings": 40
+  },
+  "NSF_OAC1948066/230725/225708_obd.jsonl": {
+   "usable": true,
+   "span_s": 110.95516014099121,
+   "seconds": 111,
+   "context_seconds": {
+    "unknown": 107,
+    "idle": 4
+   },
+   "fuel_readings": 12
+  },
+  "NSF_OAC1948066/230725/230250_obd.jsonl": {
+   "usable": true,
+   "span_s": 141.14138793945312,
+   "seconds": 142,
+   "context_seconds": {
+    "unknown": 134,
+    "moving": 8
+   },
+   "fuel_readings": 15
+  },
+  "NSF_OAC1948066/230726/014558_obd.jsonl": {
+   "usable": true,
+   "span_s": 243.01183104515076,
+   "seconds": 244,
+   "context_seconds": {
+    "unknown": 226,
+    "moving": 16,
+    "engine_off": 2
+   },
+   "fuel_readings": 24
+  },
+  "NSF_OAC1948066/230726/144115_obd.jsonl": {
+   "usable": true,
+   "span_s": 585.5319089889526,
+   "seconds": 586,
+   "context_seconds": {
+    "unknown": 555,
+    "moving": 27,
+    "idle": 4
+   },
+   "fuel_readings": 54
+  },
+  "NSF_OAC1948066/230726/145618_obd.jsonl": {
+   "usable": true,
+   "span_s": 131.02178406715393,
+   "seconds": 132,
+   "context_seconds": {
+    "unknown": 124,
+    "moving": 8
+   },
+   "fuel_readings": 14
+  },
+  "NSF_OAC1948066/230726/151630_obd.jsonl": {
+   "usable": true,
+   "span_s": 443.89774990081787,
+   "seconds": 444,
+   "context_seconds": {
+    "unknown": 417,
+    "moving": 19,
+    "idle": 8
+   },
+   "fuel_readings": 45
+  },
+  "NSF_OAC1948066/230726/153732_obd.jsonl": {
+   "usable": true,
+   "span_s": 332.93443298339844,
+   "seconds": 333,
+   "context_seconds": {
+    "unknown": 313,
+    "moving": 16,
+    "idle": 4
+   },
+   "fuel_readings": 34
+  },
+  "NSF_OAC1948066/230727/150026_obd.jsonl": {
+   "usable": true,
+   "span_s": 292.47841691970825,
+   "seconds": 293,
+   "context_seconds": {
+    "unknown": 273,
+    "moving": 20
+   },
+   "fuel_readings": 30
+  },
+  "NSF_OAC1948066/230727/151040_obd.jsonl": {
+   "usable": true,
+   "span_s": 716.5221431255341,
+   "seconds": 717,
+   "context_seconds": {
+    "unknown": 675,
+    "moving": 23,
+    "idle": 19
+   },
+   "fuel_readings": 72
+  },
+  "NSF_OAC1948066/230727/154455_obd.jsonl": {
+   "usable": true,
+   "span_s": 118.1910469532013,
+   "seconds": 119,
+   "context_seconds": {
+    "unknown": 111,
+    "moving": 8
+   },
+   "fuel_readings": 12
+  },
+  "NSF_OAC1948066/230727/155219_obd.jsonl": {
+   "usable": true,
+   "span_s": 400.61001110076904,
+   "seconds": 401,
+   "context_seconds": {
+    "unknown": 373,
+    "moving": 16,
+    "idle": 12
+   },
+   "fuel_readings": 40
+  },
+  "NSF_OAC1948066/230727/160647_obd.jsonl": {
+   "usable": true,
+   "span_s": 645.6423630714417,
+   "seconds": 646,
+   "context_seconds": {
+    "unknown": 606,
+    "moving": 28,
+    "idle": 12
+   },
+   "fuel_readings": 65
+  },
+  "NSF_OAC1948066/230727/162713_obd.jsonl": {
+   "usable": true,
+   "span_s": 302.5127110481262,
+   "seconds": 303,
+   "context_seconds": {
+    "unknown": 283,
+    "moving": 12,
+    "idle": 8
+   },
+   "fuel_readings": 31
+  },
+  "NSF_OAC1948066/230728/121543_obd.jsonl": {
+   "usable": true,
+   "span_s": 171.44566988945007,
+   "seconds": 172,
+   "context_seconds": {
+    "unknown": 160,
+    "moving": 8,
+    "idle": 4
+   },
+   "fuel_readings": 18
+  },
+  "NSF_OAC1948066/230728/135537_obd.jsonl": {
+   "usable": false,
+   "span_s": 10.106101036071777,
+   "seconds": null,
+   "context_seconds": null,
+   "fuel_readings": 2
+  },
+  "NSF_OAC1948066/230728/140054_obd.jsonl": {
+   "usable": true,
+   "span_s": 252.24266910552979,
+   "seconds": 253,
+   "context_seconds": {
+    "unknown": 237,
+    "moving": 12,
+    "idle": 4
+   },
+   "fuel_readings": 26
+  },
+  "NSF_OAC1948066/230728/171002_obd.jsonl": {
+   "usable": true,
+   "span_s": 834.295413017273,
+   "seconds": 835,
+   "context_seconds": {
+    "unknown": 779,
+    "moving": 44,
+    "idle": 12
+   },
+   "fuel_readings": 83
+  },
+  "NSF_OAC1948066/230728/173943_obd.jsonl": {
+   "usable": true,
+   "span_s": 716.2081098556519,
+   "seconds": 717,
+   "context_seconds": {
+    "unknown": 673,
+    "moving": 28,
+    "idle": 16
+   },
+   "fuel_readings": 72
+  },
+  "NSF_OAC1948066/230728/190220_obd.jsonl": {
+   "usable": true,
+   "span_s": 121.54936981201172,
+   "seconds": 122,
+   "context_seconds": {
+    "unknown": 117,
+    "moving": 4,
+    "idle": 1
+   },
+   "fuel_readings": 12
+  },
+  "NSF_OAC1948066/230728/191937_obd.jsonl": {
+   "usable": true,
+   "span_s": 184.9514081478119,
+   "seconds": 185,
+   "context_seconds": {
+    "unknown": 171,
+    "moving": 13,
+    "engine_off": 1
+   },
+   "fuel_readings": 18
+  },
+  "NSF_OAC1948066/230728/192814_obd.jsonl": {
+   "usable": true,
+   "span_s": 191.65716218948364,
+   "seconds": 192,
+   "context_seconds": {
+    "unknown": 181,
+    "idle": 11
+   },
+   "fuel_readings": 20
+  },
+  "NSF_OAC1948066/230728/201626_obd.jsonl": {
+   "usable": true,
+   "span_s": 60.47540593147278,
+   "seconds": 61,
+   "context_seconds": {
+    "unknown": 57,
+    "idle": 4
+   },
+   "fuel_readings": 7
+  },
+  "NSF_OAC1948066/230728/231619_obd.jsonl": {
+   "usable": true,
+   "span_s": 171.23363590240479,
+   "seconds": 172,
+   "context_seconds": {
+    "unknown": 159,
+    "moving": 9,
+    "idle": 4
+   },
+   "fuel_readings": 17
+  },
+  "NSF_OAC1948066/230729/133903_obd.jsonl": {
+   "usable": true,
+   "span_s": 907.9768860340118,
+   "seconds": 908,
+   "context_seconds": {
+    "unknown": 852,
+    "moving": 31,
+    "idle": 25
+   },
+   "fuel_readings": 84
+  },
+  "NSF_OAC1948066/230729/162222_obd.jsonl": {
+   "usable": true,
+   "span_s": 634.9800641536713,
+   "seconds": 635,
+   "context_seconds": {
+    "unknown": 591,
+    "moving": 44
+   },
+   "fuel_readings": 63
+  },
+  "NSF_OAC1948066/230729/181425_obd.jsonl": {
+   "usable": true,
+   "span_s": 843.3402779102325,
+   "seconds": 844,
+   "context_seconds": {
+    "unknown": 792,
+    "moving": 40,
+    "idle": 12
+   },
+   "fuel_readings": 84
+  },
+  "NSF_OAC1948066/230729/183040_obd.jsonl": {
+   "usable": true,
+   "span_s": 60.89886403083801,
+   "seconds": 61,
+   "context_seconds": {
+    "unknown": 56,
+    "idle": 4,
+    "engine_off": 1
+   },
+   "fuel_readings": 6
+  },
+  "NSF_OAC1948066/230730/120435_obd.jsonl": {
+   "usable": false,
+   "span_s": 40.37377381324768,
+   "seconds": null,
+   "context_seconds": null,
+   "fuel_readings": 5
+  },
+  "NSF_OAC1948066/230730/135457_obd.jsonl": {
+   "usable": true,
+   "span_s": 67.77737593650818,
+   "seconds": 68,
+   "context_seconds": {
+    "unknown": 60,
+    "moving": 4,
+    "idle": 4
+   },
+   "fuel_readings": 7
+  },
+  "NSF_OAC1948066/230730/143126_obd.jsonl": {
+   "usable": true,
+   "span_s": 249.03604102134705,
+   "seconds": 250,
+   "context_seconds": {
+    "unknown": 234,
+    "moving": 12,
+    "idle": 4
+   },
+   "fuel_readings": 25
+  },
+  "NSF_OAC1948066/230730/214035_obd.jsonl": {
+   "usable": true,
+   "span_s": 766.5818309783936,
+   "seconds": 767,
+   "context_seconds": {
+    "unknown": 721,
+    "moving": 46
+   },
+   "fuel_readings": 77
+  },
+  "NSF_OAC1948066/230730/230440_obd.jsonl": {
+   "usable": true,
+   "span_s": 461.16304993629456,
+   "seconds": 462,
+   "context_seconds": {
+    "unknown": 430,
+    "moving": 20,
+    "idle": 12
+   },
+   "fuel_readings": 46
+  },
+  "NSF_OAC1948066/230730/231806_obd.jsonl": {
+   "usable": true,
+   "span_s": 615.2643389701843,
+   "seconds": 616,
+   "context_seconds": {
+    "unknown": 577,
+    "moving": 27,
+    "idle": 12
+   },
+   "fuel_readings": 62
+  },
+  "NSF_OAC1948066/230730/233026_obd.jsonl": {
+   "usable": true,
+   "span_s": 17.256832122802734,
+   "seconds": 18,
+   "context_seconds": {
+    "unknown": 14,
+    "idle": 4
+   },
+   "fuel_readings": 2
+  },
+  "NSF_OAC1948066/230731/125400_obd.jsonl": {
+   "usable": true,
+   "span_s": 139.7427761554718,
+   "seconds": 140,
+   "context_seconds": {
+    "unknown": 127,
+    "moving": 9,
+    "idle": 4
+   },
+   "fuel_readings": 14
+  },
+  "NSF_OAC1948066/230731/130934_obd.jsonl": {
+   "usable": true,
+   "span_s": 645.8660562038422,
+   "seconds": 646,
+   "context_seconds": {
+    "unknown": 611,
+    "moving": 31,
+    "idle": 4
+   },
+   "fuel_readings": 59
+  },
+  "NSF_OAC1948066/230731/165756_obd.jsonl": {
+   "usable": true,
+   "span_s": 1362.7081871032715,
+   "seconds": 1363,
+   "context_seconds": {
+    "unknown": 1290,
+    "moving": 58,
+    "idle": 15
+   },
+   "fuel_readings": 118
+  },
+  "NSF_OAC1948066/230731/172518_obd.jsonl": {
+   "usable": true,
+   "span_s": 1190.2373020648956,
+   "seconds": 1191,
+   "context_seconds": {
+    "unknown": 1120,
+    "moving": 38,
+    "idle": 33
+   },
+   "fuel_readings": 109
+  },
+  "NSF_OAC1948066/230731/181347_obd.jsonl": {
+   "usable": true,
+   "span_s": 544.717127084732,
+   "seconds": 545,
+   "context_seconds": {
+    "unknown": 510,
+    "moving": 27,
+    "idle": 8
+   },
+   "fuel_readings": 55
+  },
+  "NSF_OAC1948066/230801/121107_obd.jsonl": {
+   "usable": true,
+   "span_s": 302.64394211769104,
+   "seconds": 303,
+   "context_seconds": {
+    "unknown": 283,
+    "idle": 12,
+    "moving": 8
+   },
+   "fuel_readings": 31
+  },
+  "NSF_OAC1948066/230801/135612_obd.jsonl": {
+   "usable": false,
+   "span_s": 50.4454300403595,
+   "seconds": null,
+   "context_seconds": null,
+   "fuel_readings": 6
+  },
+  "NSF_OAC1948066/230801/144003_obd.jsonl": {
+   "usable": true,
+   "span_s": 218.99094200134277,
+   "seconds": 219,
+   "context_seconds": {
+    "unknown": 203,
+    "moving": 12,
+    "idle": 4
+   },
+   "fuel_readings": 22
+  },
+  "NSF_OAC1948066/230801/212437_obd.jsonl": {
+   "usable": true,
+   "span_s": 912.9871809482574,
+   "seconds": 913,
+   "context_seconds": {
+    "unknown": 860,
+    "moving": 32,
+    "idle": 16,
+    "raised_rpm_stationary": 5
+   },
+   "fuel_readings": 75
+  },
+  "NSF_OAC1948066/230802/122520_obd.jsonl": {
+   "usable": true,
+   "span_s": 151.33769702911377,
+   "seconds": 152,
+   "context_seconds": {
+    "unknown": 144,
+    "moving": 8
+   },
+   "fuel_readings": 16
+  },
+  "NSF_OAC1948066/230802/143047_obd.jsonl": {
+   "usable": true,
+   "span_s": 191.68107891082764,
+   "seconds": 192,
+   "context_seconds": {
+    "unknown": 180,
+    "moving": 8,
+    "raised_rpm_stationary": 4
+   },
+   "fuel_readings": 20
+  },
+  "NSF_OAC1948066/230802/175717_obd.jsonl": {
+   "usable": true,
+   "span_s": 1331.7338149547577,
+   "seconds": 1332,
+   "context_seconds": {
+    "unknown": 1246,
+    "moving": 66,
+    "idle": 20
+   },
+   "fuel_readings": 133
+  },
+  "NSF_OAC1948066/230802/182145_obd.jsonl": {
+   "usable": true,
+   "span_s": 252.16967606544495,
+   "seconds": 253,
+   "context_seconds": {
+    "unknown": 238,
+    "moving": 11,
+    "idle": 4
+   },
+   "fuel_readings": 26
+  },
+  "NSF_OAC1948066/230802/185147_obd.jsonl": {
+   "usable": true,
+   "span_s": 175.1737151145935,
+   "seconds": 176,
+   "context_seconds": {
+    "unknown": 167,
+    "moving": 9
+   },
+   "fuel_readings": 18
+  },
+  "NSF_OAC1948066/230802/185900_obd.jsonl": {
+   "usable": true,
+   "span_s": 181.63485503196716,
+   "seconds": 182,
+   "context_seconds": {
+    "unknown": 171,
+    "idle": 7,
+    "moving": 4
+   },
+   "fuel_readings": 19
+  },
+  "NSF_OAC1948066/230802/190411_obd.jsonl": {
+   "usable": true,
+   "span_s": 766.3726160526276,
+   "seconds": 767,
+   "context_seconds": {
+    "unknown": 720,
+    "moving": 31,
+    "idle": 16
+   },
+   "fuel_readings": 77
+  },
+  "NSF_OAC1948066/230802/194553_obd.jsonl": {
+   "usable": true,
+   "span_s": 904.0197248458862,
+   "seconds": 905,
+   "context_seconds": {
+    "unknown": 850,
+    "moving": 49,
+    "idle": 4,
+    "engine_off": 2
+   },
+   "fuel_readings": 90
+  },
+  "NSF_OAC1948066/230803/140820_obd.jsonl": {
+   "usable": true,
+   "span_s": 1049.1117849349976,
+   "seconds": 1050,
+   "context_seconds": {
+    "unknown": 982,
+    "moving": 64,
+    "idle": 4
+   },
+   "fuel_readings": 105
+  },
+  "NSF_OAC1948066/230803/152012_obd.jsonl": {
+   "usable": true,
+   "span_s": 817.0742330551147,
+   "seconds": 818,
+   "context_seconds": {
+    "unknown": 767,
+    "moving": 35,
+    "idle": 16
+   },
+   "fuel_readings": 82
+  },
+  "NSF_OAC1948066/230803/160052_obd.jsonl": {
+   "usable": true,
+   "span_s": 988.6347949504852,
+   "seconds": 989,
+   "context_seconds": {
+    "unknown": 927,
+    "moving": 46,
+    "idle": 12,
+    "raised_rpm_stationary": 4
+   },
+   "fuel_readings": 99
+  },
+  "NSF_OAC1948066/230803/175155_obd.jsonl": {
+   "usable": true,
+   "span_s": 595.3068571090698,
+   "seconds": 596,
+   "context_seconds": {
+    "unknown": 563,
+    "moving": 24,
+    "idle": 9
+   },
+   "fuel_readings": 48
+  },
+  "NSF_OAC1948066/230803/191923_obd.jsonl": {
+   "usable": true,
+   "span_s": 479.1918568611145,
+   "seconds": 480,
+   "context_seconds": {
+    "unknown": 463,
+    "idle": 8,
+    "moving": 8,
+    "engine_off": 1
+   },
+   "fuel_readings": 26
+  },
+  "NSF_OAC1948066/230803/193126_obd.jsonl": {
+   "usable": true,
+   "span_s": 70.58640098571777,
+   "seconds": 71,
+   "context_seconds": {
+    "unknown": 67,
+    "moving": 4
+   },
+   "fuel_readings": 8
+  },
+  "NSF_OAC1948066/230803/193850_obd.jsonl": {
+   "usable": false,
+   "span_s": 40.3606641292572,
+   "seconds": null,
+   "context_seconds": null,
+   "fuel_readings": 5
+  },
+  "NSF_OAC1948066/230803/195955_obd.jsonl": {
+   "usable": true,
+   "span_s": 9.90382695198059,
+   "seconds": 10,
+   "context_seconds": {
+    "unknown": 5,
+    "idle": 5
+   },
+   "fuel_readings": 1
+  },
+  "NSF_OAC1948066/230803/220125_obd.jsonl": {
+   "usable": true,
+   "span_s": 114.4058690071106,
+   "seconds": 115,
+   "context_seconds": {
+    "unknown": 110,
+    "moving": 4,
+    "engine_off": 1
+   },
+   "fuel_readings": 12
+  },
+  "NSF_OAC1948066/230803/222237_obd.jsonl": {
+   "usable": true,
+   "span_s": 168.33881998062134,
+   "seconds": 169,
+   "context_seconds": {
+    "unknown": 161,
+    "moving": 8
+   },
+   "fuel_readings": 17
+  },
+  "NSF_OAC1948066/230804/134249_obd.jsonl": {
+   "usable": true,
+   "span_s": 229.18039178848267,
+   "seconds": 230,
+   "context_seconds": {
+    "unknown": 214,
+    "moving": 12,
+    "idle": 4
+   },
+   "fuel_readings": 23
+  },
+  "NSF_OAC1948066/230804/143912_obd.jsonl": {
+   "usable": true,
+   "span_s": 302.62736797332764,
+   "seconds": 303,
+   "context_seconds": {
+    "unknown": 284,
+    "idle": 11,
+    "moving": 8
+   },
+   "fuel_readings": 31
+  },
+  "NSF_OAC1948066/230805/122201_obd.jsonl": {
+   "usable": true,
+   "span_s": 211.81974291801453,
+   "seconds": 212,
+   "context_seconds": {
+    "unknown": 200,
+    "moving": 8,
+    "idle": 4
+   },
+   "fuel_readings": 22
+  },
+  "NSF_OAC1948066/230805/142433_obd.jsonl": {
+   "usable": true,
+   "span_s": 231.96347999572754,
+   "seconds": 232,
+   "context_seconds": {
+    "unknown": 220,
+    "moving": 8,
+    "idle": 4
+   },
+   "fuel_readings": 24
+  },
+  "NSF_OAC1948066/230805/153840_obd.jsonl": {
+   "usable": true,
+   "span_s": 289.6617350578308,
+   "seconds": 290,
+   "context_seconds": {
+    "unknown": 270,
+    "moving": 16,
+    "idle": 4
+   },
+   "fuel_readings": 29
+  },
+  "NSF_OAC1948066/230805/161520_obd.jsonl": {
+   "usable": true,
+   "span_s": 259.3852469921112,
+   "seconds": 260,
+   "context_seconds": {
+    "unknown": 240,
+    "moving": 16,
+    "idle": 4
+   },
+   "fuel_readings": 26
+  },
+  "NSF_OAC1948066/230806/173125_obd.jsonl": {
+   "usable": true,
+   "span_s": 1052.2741739749908,
+   "seconds": 1053,
+   "context_seconds": {
+    "unknown": 980,
+    "moving": 40,
+    "idle": 33
+   },
+   "fuel_readings": 104
+  },
+  "NSF_OAC1948066/230806/182246_obd.jsonl": {
+   "usable": true,
+   "span_s": 342.6261899471283,
+   "seconds": 343,
+   "context_seconds": {
+    "unknown": 318,
+    "moving": 13,
+    "idle": 12
+   },
+   "fuel_readings": 34
+  },
+  "NSF_OAC1948066/230806/185736_obd.jsonl": {
+   "usable": true,
+   "span_s": 1018.7411279678345,
+   "seconds": 1019,
+   "context_seconds": {
+    "unknown": 956,
+    "moving": 51,
+    "idle": 12
+   },
+   "fuel_readings": 102
+  },
+  "NSF_OAC1948066/230806/221909_obd.jsonl": {
+   "usable": true,
+   "span_s": 614.98797082901,
+   "seconds": 615,
+   "context_seconds": {
+    "unknown": 570,
+    "moving": 37,
+    "idle": 8
+   },
+   "fuel_readings": 61
+  },
+  "NSF_OAC1948066/230806/232841_obd.jsonl": {
+   "usable": true,
+   "span_s": 342.5502288341522,
+   "seconds": 343,
+   "context_seconds": {
+    "unknown": 318,
+    "idle": 13,
+    "moving": 12
+   },
+   "fuel_readings": 34
+  },
+  "NSF_OAC1948066/230806/234546_obd.jsonl": {
+   "usable": true,
+   "span_s": 464.1091818809509,
+   "seconds": 465,
+   "context_seconds": {
+    "unknown": 437,
+    "moving": 20,
+    "idle": 8
+   },
+   "fuel_readings": 47
+  },
+  "NSF_OAC1948066/230807/123212_obd.jsonl": {
+   "usable": true,
+   "span_s": 67.49064993858337,
+   "seconds": 68,
+   "context_seconds": {
+    "unknown": 64,
+    "idle": 4
+   },
+   "fuel_readings": 7
+  },
+  "NSF_OAC1948066/230807/140337_obd.jsonl": {
+   "usable": true,
+   "span_s": 141.08656883239746,
+   "seconds": 142,
+   "context_seconds": {
+    "unknown": 134,
+    "moving": 8
+   },
+   "fuel_readings": 15
+  },
+  "NSF_OAC1948066/230807/143134_obd.jsonl": {
+   "usable": true,
+   "span_s": 221.9252371788025,
+   "seconds": 222,
+   "context_seconds": {
+    "unknown": 211,
+    "moving": 11
+   },
+   "fuel_readings": 23
+  },
+  "NSF_OAC1948066/230807/192204_obd.jsonl": {
+   "usable": true,
+   "span_s": 605.3391058444977,
+   "seconds": 606,
+   "context_seconds": {
+    "unknown": 567,
+    "moving": 35,
+    "idle": 4
+   },
+   "fuel_readings": 61
+  },
+  "NSF_OAC1948066/230807/224028_obd.jsonl": {
+   "usable": true,
+   "span_s": 582.3098318576813,
+   "seconds": 583,
+   "context_seconds": {
+    "unknown": 544,
+    "moving": 27,
+    "idle": 12
+   },
+   "fuel_readings": 58
+  },
+  "NSF_OAC1948066/230807/235757_obd.jsonl": {
+   "usable": true,
+   "span_s": 120.98177099227905,
+   "seconds": 121,
+   "context_seconds": {
+    "unknown": 113,
+    "moving": 8
+   },
+   "fuel_readings": 13
+  },
+  "NSF_OAC1948066/230808/000000_obd.jsonl": {
+   "usable": true,
+   "span_s": 1049.01149892807,
+   "seconds": 1050,
+   "context_seconds": {
+    "unknown": 984,
+    "moving": 55,
+    "idle": 11
+   },
+   "fuel_readings": 105
+  },
+  "NSF_OAC1948066/230808/215753_obd.jsonl": {
+   "usable": true,
+   "span_s": 364.5051620006561,
+   "seconds": 365,
+   "context_seconds": {
+    "unknown": 341,
+    "moving": 15,
+    "idle": 8,
+    "engine_off": 1
+   },
+   "fuel_readings": 36
+  },
+  "NSF_OAC1948066/230808/222448_obd.jsonl": {
+   "usable": true,
+   "span_s": 312.6383059024811,
+   "seconds": 313,
+   "context_seconds": {
+    "unknown": 293,
+    "moving": 16,
+    "idle": 4
+   },
+   "fuel_readings": 32
+  },
+  "NSF_OAC1948066/230808/224241_obd.jsonl": {
+   "usable": true,
+   "span_s": 393.2975950241089,
+   "seconds": 394,
+   "context_seconds": {
+    "unknown": 370,
+    "moving": 16,
+    "idle": 4,
+    "raised_rpm_stationary": 4
+   },
+   "fuel_readings": 40
+  },
+  "NSF_OAC1948066/230809/134541_obd.jsonl": {
+   "usable": true,
+   "span_s": 148.5457878112793,
+   "seconds": 149,
+   "context_seconds": {
+    "unknown": 137,
+    "moving": 8,
+    "idle": 4
+   },
+   "fuel_readings": 15
+  },
+  "NSF_OAC1948066/230809/135331_obd.jsonl": {
+   "usable": true,
+   "span_s": 229.1487798690796,
+   "seconds": 230,
+   "context_seconds": {
+    "unknown": 214,
+    "moving": 16
+   },
+   "fuel_readings": 23
+  },
+  "NSF_OAC1948066/230809/141107_obd.jsonl": {
+   "usable": true,
+   "span_s": 121.02751612663269,
+   "seconds": 122,
+   "context_seconds": {
+    "unknown": 114,
+    "moving": 4,
+    "idle": 4
+   },
+   "fuel_readings": 13
+  },
+  "NSF_OAC1948066/230809/141941_obd.jsonl": {
+   "usable": false,
+   "span_s": 30.2945499420166,
+   "seconds": null,
+   "context_seconds": null,
+   "fuel_readings": 4
+  },
+  "NSF_OAC1948066/230809/143215_obd.jsonl": {
+   "usable": true,
+   "span_s": 296.9860019683838,
+   "seconds": 297,
+   "context_seconds": {
+    "unknown": 281,
+    "idle": 11,
+    "moving": 5
+   },
+   "fuel_readings": 30
+  },
+  "NSF_OAC1948066/230809/143951_obd.jsonl": {
+   "usable": true,
+   "span_s": 201.721449136734,
+   "seconds": 202,
+   "context_seconds": {
+    "unknown": 190,
+    "moving": 8,
+    "idle": 4
+   },
+   "fuel_readings": 21
+  },
+  "NSF_OAC1948066/230809/153016_obd.jsonl": {
+   "usable": true,
+   "span_s": 645.6348690986633,
+   "seconds": 646,
+   "context_seconds": {
+    "unknown": 607,
+    "moving": 32,
+    "idle": 7
+   },
+   "fuel_readings": 65
+  },
+  "NSF_OAC1948066/230810/132658_obd.jsonl": {
+   "usable": true,
+   "span_s": 181.47497582435608,
+   "seconds": 182,
+   "context_seconds": {
+    "unknown": 170,
+    "moving": 12
+   },
+   "fuel_readings": 18
+  },
+  "NSF_OAC1948066/230810/135238_obd.jsonl": {
+   "usable": true,
+   "span_s": 333.0358350276947,
+   "seconds": 334,
+   "context_seconds": {
+    "unknown": 314,
+    "idle": 20
+   },
+   "fuel_readings": 34
+  },
+  "NSF_OAC1948066/230810/140356_obd.jsonl": {
+   "usable": true,
+   "span_s": 874.5477969646454,
+   "seconds": 875,
+   "context_seconds": {
+    "unknown": 815,
+    "moving": 44,
+    "idle": 16
+   },
+   "fuel_readings": 87
+  },
+  "NSF_OAC1948066/230810/142104_obd.jsonl": {
+   "usable": true,
+   "span_s": 403.4024338722229,
+   "seconds": 404,
+   "context_seconds": {
+    "unknown": 380,
+    "idle": 12,
+    "moving": 12
+   },
+   "fuel_readings": 41
+  },
+  "NSF_OAC1948066/230810/143726_obd.jsonl": {
+   "usable": true,
+   "span_s": 806.7872111797333,
+   "seconds": 807,
+   "context_seconds": {
+    "unknown": 755,
+    "moving": 32,
+    "idle": 20
+   },
+   "fuel_readings": 81
+  },
+  "NSF_OAC1948066/230810/145702_obd.jsonl": {
+   "usable": true,
+   "span_s": 736.4583768844604,
+   "seconds": 737,
+   "context_seconds": {
+    "unknown": 690,
+    "moving": 35,
+    "idle": 12
+   },
+   "fuel_readings": 74
+  },
+  "NSF_OAC1948066/230810/153153_obd.jsonl": {
+   "usable": true,
+   "span_s": 835.8390169143677,
+   "seconds": 836,
+   "context_seconds": {
+    "unknown": 780,
+    "moving": 35,
+    "idle": 21
+   },
+   "fuel_readings": 83
+  },
+  "NSF_OAC1948066/230810/155213_obd.jsonl": {
+   "usable": true,
+   "span_s": 110.74160313606262,
+   "seconds": 111,
+   "context_seconds": {
+    "unknown": 102,
+    "idle": 9
+   },
+   "fuel_readings": 11
+  },
+  "NSF_OAC1948066/230810/180441_obd.jsonl": {
+   "usable": true,
+   "span_s": 221.934396982193,
+   "seconds": 222,
+   "context_seconds": {
+    "unknown": 211,
+    "moving": 11
+   },
+   "fuel_readings": 23
+  },
+  "NSF_OAC1948066/230810/182705_obd.jsonl": {
+   "usable": true,
+   "span_s": 282.43003702163696,
+   "seconds": 283,
+   "context_seconds": {
+    "unknown": 268,
+    "moving": 15
+   },
+   "fuel_readings": 29
+  },
+  "NSF_OAC1948066/230811/142005_obd.jsonl": {
+   "usable": true,
+   "span_s": 908.0495591163635,
+   "seconds": 909,
+   "context_seconds": {
+    "unknown": 849,
+    "moving": 48,
+    "idle": 12
+   },
+   "fuel_readings": 91
+  },
+  "NSF_OAC1948066/230811/153419_obd.jsonl": {
+   "usable": true,
+   "span_s": 410.7343440055847,
+   "seconds": 411,
+   "context_seconds": {
+    "unknown": 383,
+    "moving": 24,
+    "idle": 4
+   },
+   "fuel_readings": 41
+  },
+  "NSF_OAC1948066/230811/155435_obd.jsonl": {
+   "usable": true,
+   "span_s": 675.8408920764923,
+   "seconds": 676,
+   "context_seconds": {
+    "unknown": 634,
+    "moving": 35,
+    "idle": 7
+   },
+   "fuel_readings": 68
+  },
+  "NSF_OAC1948066/230811/165013_obd.jsonl": {
+   "usable": true,
+   "span_s": 1391.9714460372925,
+   "seconds": 1392,
+   "context_seconds": {
+    "unknown": 1303,
+    "moving": 66,
+    "idle": 23
+   },
+   "fuel_readings": 139
+  },
+  "NSF_OAC1948066/230811/215303_obd.jsonl": {
+   "usable": true,
+   "span_s": 191.44144916534424,
+   "seconds": 192,
+   "context_seconds": {
+    "unknown": 176,
+    "idle": 16
+   },
+   "fuel_readings": 19
+  },
+  "NSF_OAC1948066/230811/215904_obd.jsonl": {
+   "usable": true,
+   "span_s": 928.1050000190735,
+   "seconds": 929,
+   "context_seconds": {
+    "unknown": 870,
+    "moving": 44,
+    "idle": 15
+   },
+   "fuel_readings": 93
+  },
+  "NSF_OAC1948066/230811/235911_obd.jsonl": {
+   "usable": false,
+   "span_s": 40.32997393608093,
+   "seconds": null,
+   "context_seconds": null,
+   "fuel_readings": 5
+  },
+  "NSF_OAC1948066/230812/000000_obd.jsonl": {
+   "usable": true,
+   "span_s": 796.9528667926788,
+   "seconds": 797,
+   "context_seconds": {
+    "unknown": 742,
+    "moving": 43,
+    "idle": 12
+   },
+   "fuel_readings": 80
+  },
+  "NSF_OAC1948066/230812/143602_obd.jsonl": {
+   "usable": true,
+   "span_s": 4569.14045214653,
+   "seconds": 4570,
+   "context_seconds": {
+    "unknown": 4270,
+    "moving": 277,
+    "idle": 23
+   },
+   "fuel_readings": 453
+  },
+  "NSF_OAC1948066/230812/163739_obd.jsonl": {
+   "usable": true,
+   "span_s": 494.0999400615692,
+   "seconds": 495,
+   "context_seconds": {
+    "unknown": 458,
+    "moving": 33,
+    "idle": 4
+   },
+   "fuel_readings": 49
+  },
+  "NSF_OAC1948066/230812/204834_obd.jsonl": {
+   "usable": true,
+   "span_s": 524.145733833313,
+   "seconds": 525,
+   "context_seconds": {
+    "unknown": 488,
+    "moving": 37
+   },
+   "fuel_readings": 52
+  },
+  "NSF_OAC1948066/230812/205924_obd.jsonl": {
+   "usable": true,
+   "span_s": 242.10097002983093,
+   "seconds": 243,
+   "context_seconds": {
+    "unknown": 228,
+    "moving": 15
+   },
+   "fuel_readings": 25
+  },
+  "NSF_OAC1948066/230812/210936_obd.jsonl": {
+   "usable": true,
+   "span_s": 242.1365451812744,
+   "seconds": 243,
+   "context_seconds": {
+    "unknown": 227,
+    "moving": 16
+   },
+   "fuel_readings": 25
+  },
+  "NSF_OAC1948066/230812/211617_obd.jsonl": {
+   "usable": true,
+   "span_s": 211.78548288345337,
+   "seconds": 212,
+   "context_seconds": {
+    "unknown": 201,
+    "moving": 11
+   },
+   "fuel_readings": 22
+  },
+  "NSF_OAC1948066/230812/212319_obd.jsonl": {
+   "usable": true,
+   "span_s": 282.4499399662018,
+   "seconds": 283,
+   "context_seconds": {
+    "unknown": 267,
+    "moving": 16
+   },
+   "fuel_readings": 29
+  },
+  "NSF_OAC1948066/230812/213025_obd.jsonl": {
+   "usable": true,
+   "span_s": 1714.4452681541443,
+   "seconds": 1715,
+   "context_seconds": {
+    "unknown": 1605,
+    "moving": 91,
+    "idle": 19
+   },
+   "fuel_readings": 171
+  },
+  "NSF_OAC1948066/230812/221255_obd.jsonl": {
+   "usable": true,
+   "span_s": 605.2239029407501,
+   "seconds": 606,
+   "context_seconds": {
+    "unknown": 567,
+    "moving": 35,
+    "idle": 4
+   },
+   "fuel_readings": 61
+  },
+  "NSF_OAC1948066/230813/115559_obd.jsonl": {
+   "usable": true,
+   "span_s": 60.67515707015991,
+   "seconds": 61,
+   "context_seconds": {
+    "unknown": 57,
+    "moving": 4
+   },
+   "fuel_readings": 7
+  },
+  "NSF_OAC1948066/230813/143224_obd.jsonl": {
+   "usable": true,
+   "span_s": 121.04563808441162,
+   "seconds": 122,
+   "context_seconds": {
+    "unknown": 114,
+    "moving": 4,
+    "idle": 4
+   },
+   "fuel_readings": 13
+  },
+  "NSF_OAC1948066/230814/132103_obd.jsonl": {
+   "usable": true,
+   "span_s": 888.3232300281525,
+   "seconds": 889,
+   "context_seconds": {
+    "unknown": 841,
+    "idle": 24,
+    "moving": 20,
+    "engine_off": 4
+   },
+   "fuel_readings": 76
+  },
+  "NSF_OAC1948066/230814/141212_obd.jsonl": {
+   "usable": true,
+   "span_s": 282.5325720310211,
+   "seconds": 283,
+   "context_seconds": {
+    "unknown": 267,
+    "moving": 8,
+    "idle": 8
+   },
+   "fuel_readings": 29
+  },
+  "NSF_OAC1948066/230814/145514_obd.jsonl": {
+   "usable": true,
+   "span_s": 635.4982311725616,
+   "seconds": 636,
+   "context_seconds": {
+    "unknown": 597,
+    "moving": 27,
+    "idle": 12
+   },
+   "fuel_readings": 64
+  },
+  "NSF_OAC1948066/230814/151025_obd.jsonl": {
+   "usable": true,
+   "span_s": 242.13577699661255,
+   "seconds": 243,
+   "context_seconds": {
+    "unknown": 228,
+    "moving": 11,
+    "idle": 4
+   },
+   "fuel_readings": 25
+  },
+  "NSF_OAC1948066/230815/135731_obd.jsonl": {
+   "usable": true,
+   "span_s": 1937.3320288658142,
+   "seconds": 1938,
+   "context_seconds": {
+    "unknown": 1812,
+    "moving": 99,
+    "idle": 27
+   },
+   "fuel_readings": 192
+  },
+  "NSF_OAC1948066/230815/145003_obd.jsonl": {
+   "usable": true,
+   "span_s": 201.72205781936646,
+   "seconds": 202,
+   "context_seconds": {
+    "unknown": 191,
+    "idle": 11
+   },
+   "fuel_readings": 21
+  }
+ }
+}

@@ -14,7 +14,7 @@
 <img alt="Windows" src="https://img.shields.io/badge/Windows-desktop-0078D4?logo=windows&logoColor=white">
 <img alt="Offline" src="https://img.shields.io/badge/runs-100%25%20offline-2E7D32">
 <img alt="Arabic and English" src="https://img.shields.io/badge/UI-%D8%B9%D8%B1%D8%A8%D9%8A%20%7C%20English-6A1B9A">
-<img alt="Tests" src="https://img.shields.io/badge/tests-493%20passing-brightgreen">
+<img alt="Tests" src="https://img.shields.io/badge/tests-530%20passing-brightgreen">
 <img alt="OBD-II read only" src="https://img.shields.io/badge/OBD--II-read%20only-B71C1C">
 </p>
 
@@ -99,7 +99,8 @@ PDF in Arabic or English, plus CSV for the data, the findings, the codes and the
 
 **🌗 Built for real use**<br>
 Arabic right-to-left and English, light and dark, keyboard navigation, large text. Every screen was
-checked against ten written criteria ([T17](tasks/T17-redesign-plan-AR.md)).
+checked against ten written criteria ([T17](tasks/T17-redesign-plan-AR.md)); two Report-screen items
+are still open (see Status).
 
 </td>
 </tr>
@@ -177,14 +178,14 @@ flowchart LR
 | File import, mapping editor, unit conversion, quality report | ✅ Done and tested |
 | Replay, findings, explanations (AR/EN), history, PDF and CSV | ✅ Done and tested |
 | One case result with conflicting evidence shown | ✅ Done and tested |
-| All ten screens redesigned (RTL/LTR, light/dark, keyboard, large text) | ✅ Done and tested |
+| All ten screens redesigned (RTL/LTR, light/dark, keyboard, large text) | ✅ Done and tested, except two open Report-screen items: a very long save path widens the page ([REV-026](tasks/reviews.md)), and the reason the trouble-code button is disabled shows only in a tooltip, out of keyboard reach ([REV-027](tasks/reviews.md)) |
 | Distance counters, oil readings left unknown without a maker reference | ✅ Simulated adapter |
 | Live OBD-II on a real car | ⏳ Needs a field test ([T19](tasks/todo.md)) |
 | Manufacturer-specific code meanings | ⏳ Needs a licensed reference ([T14](tasks/todo.md)) |
 | Expected-range model approval | 🔬 Protocol drafted, [awaiting freeze](docs/evaluation/protocol-expected-range-v1.md) |
 | Vehicle health %, named fault classification | ❌ Intentionally not computed: no ground truth |
 
-**Tests:** 493 passing on Windows with exit code 0
+**Tests:** 530 passing on Windows with exit code 0
 (`$env:QT_QPA_PLATFORM="offscreen"; .venv\Scripts\python -m pytest -q`). The packaged EXE passes its
 own offline self-test.
 
@@ -240,7 +241,7 @@ attribution: [ATTRIBUTION.md](ATTRIBUTION.md). Evidence for each dataset:
 
 - **مش جهاز تشخيص:** الملاحظة دليل تتأكد منه، مش عطل مؤكد. والبرنامج عمره ما بيمسح أكواد أو بيكتب في العربية.
 - **صريح في حدوده:** القراءة الناقصة «غير معروف»، مش صفر. والفحص اللي فشل مش «مفيش أكواد».
-- **الحالة:** البرنامج شغال ومتجرب، ونجح فيه 493 اختبار. فاضل تجربة على عربية حقيقية، واعتماد الموديل بعد تجميد بروتوكول التقييم.
+- **الحالة:** البرنامج شغال ومتجرب، ونجح فيه 530 اختبار. فاضل تجربة على عربية حقيقية، واعتماد الموديل بعد تجميد بروتوكول التقييم.
 
 شرح المشروع للمناقشة: [docs/PROJECT_EXPLAINED_AR.md](docs/PROJECT_EXPLAINED_AR.md) ·
 خطة المشروع: [docs/foundation/01-PROJECT-PLAN-AR.md](docs/foundation/01-PROJECT-PLAN-AR.md)

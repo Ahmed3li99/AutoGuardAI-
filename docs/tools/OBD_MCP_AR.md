@@ -32,6 +32,7 @@
 ```
 .venv\Scripts\python.exe -m pip install -r requirements-mcp.txt
 ```
+أو من البداية مع الإعداد: `powershell -ExecutionPolicy Bypass -File setup.ps1 -WithObdMcp`. بدون هذه الخطوة يفشل الخادم بـ`ModuleNotFoundError: No module named 'mcp'` ويتخطى اختبار الاكتشاف نفسه.
 
 التسجيل في الملف المتتبع `.mcp.json` في جذر المشروع (أُضيف لإغلاق REV-009). افتح Claude Code من جذر المشروع، ووافق على خادم `autoguard-obd` عند السؤال. يتشغل من `.venv/Scripts/python.exe` بمسار نسبي، لذلك يلزم أن يبدأ Claude Code من الجذر، وأن تكون البيئة `.venv` منشأة بـ `setup.ps1`.
 

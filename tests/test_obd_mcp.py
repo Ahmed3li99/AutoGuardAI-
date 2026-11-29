@@ -291,3 +291,11 @@ def test_a_stdio_client_discovers_the_six_tools_with_the_simulator():
     names, text = asyncio.run(asyncio.wait_for(probe(), 60))
     assert names == TOOLS
     assert json.loads(text)["simulated"] is True
+
+
+def test_setup_script_offers_the_mcp_dependency_step():
+    """REV-009: setup.ps1 installed requirements-dev.txt only, so `mcp` was missing and the server
+    failed to start under Claude Code on a fresh Windows machine. Keeps the opt-in step in place."""
+    script = (ROOT / "setup.ps1").read_text(encoding="utf-8")
+    assert "param([switch]$WithObdMcp)" in script
+    assert "requirements-mcp.txt" in script
