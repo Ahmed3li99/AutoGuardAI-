@@ -26,6 +26,7 @@
 
 - **`core/analytics/injection.py`:** يستخدمه العرض التجريبي في الرئيسية (`core/data_sources/synthetic_demo.py`) واختبارات المنتج.
 - **`ai/active_diagnosis.py` (`ActiveScheduler`):** يستورده `OBDDataSource` عند الإنشاء. فك هذا الارتباط هو المهمة T9. بعد حذف نافذة التحليل المتقدم لم يعد في الواجهة ما يفعّل القراءة الانتقائية، فالمسار `active=True` صار بلا مستدعٍ في التطبيق حتى تُنفّذ T9.
+  - **تصحيح (T9، 27 نوفمبر):** الجملة السابقة غير دقيقة. نافذة القراءة المباشرة `app/pages/live_dialog.py` كانت ما زالت فيها خانة «الفحص النشط» تفعّل المسار. في T9 حُذفت الخانة ومعامل `active` من `OBDDataSource`، ونُقل الملف إلى `research/active_diagnosis.py` بتاريخه في Git. التسجيلات القديمة التي تحمل علامة `ACTIVE_SAMPLING` تبقى مستثناة من فحص انقطاع القراءة في `ai/pipeline.py`.
 - **«اتعلّم عربيتك» (`ai/personal.py`):** يخص Expected vs Actual وليس من قائمة الجرد.
 
 ## التحقق

@@ -10,7 +10,7 @@ import pytest
 
 
 def test_active_scheduler_fairness_and_evidence():
-    from ai.active_diagnosis import ActiveScheduler
+    from research.active_diagnosis import ActiveScheduler
     scheduler = ActiveScheduler(max_queries=2, budget_s=.25)
     supported = ["rpm", "speed_kmh", "control_module_voltage", "coolant_temp_c", "engine_load_pct"]
     seen = set()
@@ -23,19 +23,6 @@ def test_active_scheduler_fairness_and_evidence():
     scheduler = ActiveScheduler()
     for now in range(10): scheduler.observe("control_module_voltage", 10, now)
     assert scheduler.summary()["patterns"]["voltage_pattern"] > .5
-
-
-def test_active_obd_only_supported_read_queries():
-    from test_obd_optional import FakeConn, fake_obd, Q
-    from core.data_sources.obd_optional import OBDDataSource, READ_ONLY_PIDS
-    conn = FakeConn(set(READ_ONLY_PIDS), {"RPM": Q(1000, "rpm")})
-    clock = iter([0., 1., 2.]).__next__
-    source = OBDDataSource(enabled=True, active=True, obd_module=fake_obd([conn]), clock=clock)
-    source.open(); reading = source.poll_once()
-    assert reading.t_s == 1 and 1 <= len(conn.queries) <= 4
-    assert set(conn.queries) <= set(READ_ONLY_PIDS)
-    assert any("ACTIVE_SAMPLING" in n for n in source.read_session().meta.notes)
-    source.close()
 
 
 def test_multimodal_files_alignment_and_event(tmp_path):

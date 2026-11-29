@@ -11,12 +11,42 @@ import pandas as pd
 
 from ai.approvals import alert_in_decision
 from ai.events import Alert, AnalysisResult, DetectorScores
-from core.schema import (NUMERIC_FIELDS, SIGNAL_ATTRIBUTION, STALE_VOLTAGE_REASON, TIME_COL, NormalizedSession,
-                         SessionMetadata, canonical_name, legacy_scan_tool_sources, reattribute_scan_tool_voltage)
+from core.schema import (
+    NUMERIC_FIELDS,
+    SIGNAL_ATTRIBUTION,
+    STALE_VOLTAGE_REASON,
+    TIME_COL,
+    NormalizedSession,
+    SessionMetadata,
+    canonical_name,
+    legacy_scan_tool_sources,
+    reattribute_scan_tool_voltage,
+)
+
+
+def scan_needs_followup(meta_json: str | None) -> bool:
+    """A saved code scan with a stored or pending code, or a lit MIL: evidence of a fault that needs follow-up,
+    so the trip is never a normal reference (REV-029)."""
+    from ai.explain import has_scan_codes
+    try:
+        meta = json.loads(meta_json or "{}")
+    except ValueError:
+        return False
+    return has_scan_codes(meta.get("diagnostic_scan") if isinstance(meta, dict) else None)
 
 
 def _j(x: Any) -> str:
     return json.dumps(x, default=str)
+
+
+def _session_signals_json(signals_json: str | None, meta_json: str | None) -> str | None:
+    """Signal list for the trip list, with the same names the opened session shows (T6, REV-008)."""
+    if not signals_json:
+        return signals_json
+    signals = [canonical_name(s) for s in json.loads(signals_json)]
+    if legacy_scan_tool_sources(json.loads(meta_json or "{}").get("column_map")):
+        signals = ["scan_tool_voltage" if s == "control_module_voltage" else s for s in signals]
+    return json.dumps(signals)
 
 
 def _canonical_json_list(text: str | None) -> str | None:
@@ -112,23 +142,43 @@ class Repository:
         df = pd.read_sql_query(q, self.conn, params=(vehicle_id,) if vehicle_id is not None else ())
         if len(df):
             df["n_alerts"] = df["n_alerts"] - df["id"].map(self._research_alert_counts()).fillna(0).astype(int)
-            df["n_alerts"] = df["n_alerts"] - df["id"].map(self._stale_alert_counts()).fillna(0).astype(int)
-            df["signals_json"] = df["signals_json"].map(_canonical_json_list)      # legacy names before T6
+            stale, stale_warnings = self._stale_alert_counts()                       # REV-008
+            df["n_alerts"] = df["n_alerts"] - df["id"].map(stale).fillna(0).astype(int)
+            df["n_rule_warnings"] = df["n_rule_warnings"] - df["id"].map(stale_warnings).fillna(0).astype(int)
+            df["needs_reanalysis"] = [self._needs_reanalysis(int(sid), run)
+                                      for sid, run in zip(df["id"], df["last_run_id"])]
+            df["signals_json"] = [_session_signals_json(sig, meta) for sig, meta in zip(df["signals_json"],
+                                                                                         df["meta_json"])]
+            df["scan_followup"] = [scan_needs_followup(m) for m in df["meta_json"]]            # REV-029
+        else:
+            df["needs_reanalysis"] = pd.Series(dtype=bool)
+            df["scan_followup"] = pd.Series(dtype=bool)
         return df
 
-    def _stale_alert_counts(self) -> dict[int, int]:
-        """Non-model voltage alerts held back in each session's latest run (REV-008)."""
+    def _needs_reanalysis(self, session_id: int, last_run_id) -> bool:
+        """The latest saved analysis predates the scan-tool voltage correction (REV-008)."""
+        if pd.isna(last_run_id):
+            return False
+        row = self.conn.execute("SELECT config_json FROM analysis_runs WHERE id=?", (int(last_run_id),)).fetchone()
+        return self._run_predates_voltage_fix(session_id, json.loads((row and row["config_json"]) or "{}"))
+
+    def _stale_alert_counts(self) -> tuple[dict[int, int], dict[int, int]]:
+        """(all, rule warnings): non-model voltage alerts held back in each session's latest run (REV-008)."""
         rows = self.conn.execute(
-            """SELECT a.session_id, a.signals_json, r.config_json FROM alerts a JOIN analysis_runs r ON r.id = a.run_id
+            """SELECT a.session_id, a.signals_json, a.detector_kind, a.severity, r.config_json
+               FROM alerts a JOIN analysis_runs r ON r.id = a.run_id
                WHERE a.detector NOT LIKE 'model:%'
                  AND a.run_id = (SELECT MAX(id) FROM analysis_runs r2 WHERE r2.session_id = a.session_id)""").fetchall()
         out: dict[int, int] = {}
-        for sid, signals_json, config_json in rows:
+        warnings: dict[int, int] = {}
+        for sid, signals_json, kind, severity, config_json in rows:
             signals = {canonical_name(s) for s in json.loads(signals_json)}
             if ("control_module_voltage" in signals
                     and self._run_predates_voltage_fix(sid, json.loads(config_json or "{}"))):
                 out[sid] = out.get(sid, 0) + 1
-        return out
+                if kind == "heuristic_rule" and severity == "warning":
+                    warnings[sid] = warnings.get(sid, 0) + 1
+        return out, warnings
 
     def _research_alert_counts(self) -> dict[int, int]:
         """Model alerts in each session's latest run that the approval gate keeps out of the verdict.
@@ -162,8 +212,13 @@ class Repository:
             row = self.list_sessions().set_index("id").loc[session_id]
             if pd.isna(row["last_run_id"]):
                 raise ValueError("Analyse the trip before using it as a reference.")
+            if bool(row["needs_reanalysis"]):
+                raise ValueError("Re-analyse the trip before using it as a reference: its saved analysis predates "
+                                 "the scan-tool voltage correction (REV-008).")
             if int(row["n_rule_warnings"]) > 0:
                 raise ValueError("This trip has a confirmed warning, so it cannot be a normal reference trip.")
+            if bool(row["scan_followup"]):
+                raise ValueError("This trip has a trouble code or a lit MIL, so it cannot be a normal reference trip.")
             if self.conn.execute("SELECT 1 FROM alerts WHERE run_id=? AND detector_kind='data_consistency' LIMIT 1",
                                  (int(row["last_run_id"]),)).fetchone():
                 raise ValueError("Resolve data consistency problems before approving a reference trip.")
@@ -173,12 +228,15 @@ class Repository:
             self.conn.execute("UPDATE sessions SET is_reference=? WHERE id=?", (int(is_reference), session_id))
 
     def reference_sessions(self, vehicle_id: int) -> list[int]:
+        """Approved reference trips the personal model may learn from. A trip approved before the code-scan
+        check existed is still left out when its scan shows a fault (REV-029)."""
         return [r[0] for r in self.conn.execute(
-            "SELECT s.id FROM sessions s WHERE vehicle_profile_id=? AND is_reference=1 "
+            "SELECT s.id, s.meta_json FROM sessions s WHERE vehicle_profile_id=? AND is_reference=1 "
             "AND EXISTS (SELECT 1 FROM analysis_runs r WHERE r.session_id=s.id) "
             "AND NOT EXISTS (SELECT 1 FROM alerts a WHERE a.run_id=(SELECT MAX(id) FROM analysis_runs r "
             "WHERE r.session_id=s.id) AND ((a.detector_kind='heuristic_rule' AND a.severity='warning') "
-            "OR a.detector_kind='data_consistency')) ORDER BY s.id", (vehicle_id,))]
+            "OR a.detector_kind='data_consistency')) ORDER BY s.id", (vehicle_id,))
+            if not scan_needs_followup(r[1])]
 
     def set_vehicle_model(self, vehicle_id: int, info: dict | None) -> None:
         with self.conn:

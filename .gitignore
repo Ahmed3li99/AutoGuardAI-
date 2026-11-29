@@ -20,3 +20,5 @@ data/processed/*.pkl
 .claude/settings.json.graphify-bak
 # Knowledge graph built locally by graphify (owner decision 2026-11-27: not committed)
 graphify-out/
+# Earlier packaged builds kept for traceability (REV-012)
+dist-archive/

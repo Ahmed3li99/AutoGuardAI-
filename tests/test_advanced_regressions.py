@@ -51,10 +51,8 @@ def test_long_dropout_detected_but_leading_absence_not_dropout():
     assert not any("dropout" in a.detector for a in run_consistency(d))
 
 
-def test_deleted_trip_completion_and_superseded_job(tmp_path):
-    from PySide6.QtWidgets import QApplication
+def test_deleted_trip_completion_and_superseded_job(qapp, tmp_path):
     from app.state import AppState
-    _app = QApplication.instance() or QApplication([])  # keep a Qt app alive for widgets
     repo = Repository(connect(tmp_path / "jobs.db")); st = AppState(repo)
     s = session(); sid = repo.save_session(s)
     st.set_session(s, None, sid)
@@ -70,10 +68,8 @@ def test_deleted_trip_completion_and_superseded_job(tmp_path):
     assert not errors and repo.load_latest_analysis(sid) is None
 
 
-def test_report_uses_trip_car_not_active_selection(tmp_path):
-    from PySide6.QtWidgets import QApplication
+def test_report_uses_trip_car_not_active_selection(qapp, tmp_path):
     from app.state import AppState
-    _app = QApplication.instance() or QApplication([])  # keep a Qt app alive for widgets
     repo = Repository(connect(tmp_path / "cars.db"))
     a, b = repo.save_vehicle("Trip car"), repo.save_vehicle("Selected car")
     s = session(); sid = repo.save_session(s, vehicle_profile_id=a)
@@ -82,10 +78,8 @@ def test_report_uses_trip_car_not_active_selection(tmp_path):
     assert st.vehicle_profile()["id"] == a
 
 
-def test_import_keeps_captured_car_and_discards_superseded_load(tmp_path):
-    from PySide6.QtWidgets import QApplication
+def test_import_keeps_captured_car_and_discards_superseded_load(qapp, tmp_path):
     from app.state import AppState
-    _app = QApplication.instance() or QApplication([])  # keep a Qt app alive for widgets
     repo = Repository(connect(tmp_path / "imports.db"))
     a, b = repo.save_vehicle("A"), repo.save_vehicle("B")
     state = AppState(repo); state._generation = 2
@@ -96,12 +90,10 @@ def test_import_keeps_captured_car_and_discards_superseded_load(tmp_path):
     assert repo.session_vehicle(state.session_id) == a
 
 
-def test_live_recording_waits_for_worker_before_import(tmp_path, monkeypatch):
+def test_live_recording_waits_for_worker_before_import(qapp, tmp_path, monkeypatch):
     from types import SimpleNamespace
-    from PySide6.QtWidgets import QApplication
     from app.state import AppState
     from app.pages.live_dialog import LiveDialog
-    _app = QApplication.instance() or QApplication([])  # keep a Qt app alive for widgets
     state = AppState(Repository(connect(tmp_path / "live.db")))
     loaded = []; stopped = []
     monkeypatch.setattr(state, "load_source_async", loaded.append)
@@ -117,12 +109,10 @@ def test_live_recording_waits_for_worker_before_import(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("ending",["disconnect","escape"])
-def test_live_disconnect_or_escape_keeps_partial_recording(tmp_path, monkeypatch, ending):
+def test_live_disconnect_or_escape_keeps_partial_recording(qapp, tmp_path, monkeypatch, ending):
     from types import SimpleNamespace
-    from PySide6.QtWidgets import QApplication
     from app.state import AppState
     from app.pages.live_dialog import LiveDialog
-    _app = QApplication.instance() or QApplication([])  # keep a Qt app alive for widgets
     state=AppState(Repository(connect(tmp_path/"partial.db")))
     loaded=[]; stopped=[]
     monkeypatch.setattr(state,"load_source_async",loaded.append)

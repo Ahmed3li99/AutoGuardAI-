@@ -66,17 +66,16 @@ def test_what_if_removes_only_the_related_finding():
         what_if_normal(demo, "throttle_pct", 0, 10, ModelRegistry(**REG))  # no expected-value model for it
 
 
-def test_lab_dialog_runs(tmp_path):
+def test_lab_dialog_runs(qapp, tmp_path):
     pytest.importorskip("PySide6")
     from PySide6.QtCore import QEventLoop, QTimer
-    from PySide6.QtWidgets import QApplication
 
     from app.main_window import MainWindow
     from research.ui.lab_dialog import LabDialog
     from app.state import AppState
     from database.connection import connect
     from database.repositories import Repository
-    app = QApplication.instance() or QApplication([])  # noqa: F841 - must stay referenced while Qt runs
+    app = qapp  # noqa: F841 - must stay referenced while Qt runs
     repo = Repository(connect(tmp_path / "l.sqlite3"))
     st = AppState(repo)
     w = MainWindow(st)

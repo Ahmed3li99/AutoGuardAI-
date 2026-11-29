@@ -3,25 +3,38 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QComboBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QMessageBox,
-                               QScrollArea, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (
+    QComboBox,
+    QFileDialog,
+    QFrame,
+    QHBoxLayout,
+    QHeaderView,
+    QLabel,
+    QScrollArea,
+    QVBoxLayout,
+    QWidget,
+)
 
+from ai.explain import display_name, scan_brief
 from app import icons, theme
 from app.i18n import lang, pick, tr
+from app.samples import sample_choices
 from app.state import AppState
-from ai.explain import display_name, scan_brief
-from app.widgets.common import Card, button, fill_table, h1, h2, hline, readonly_table, wrap
+from app.widgets.common import (
+    Card,
+    ask,
+    button,
+    fill_table,
+    h1,
+    h2,
+    hline,
+    readonly_table,
+    trip_duration,
+    wrap,
+)
 from core.data_sources.files import RecordedFileSource
 from core.data_sources.synthetic_demo import SyntheticDemoDataSource
-from core.paths import SAMPLE_DIR, resource_root
-
-SAMPLE_LABELS = {
-    "toyota_carobd_long10.csv": ("رحلة طويلة على الطريق (41 دقيقة)", "Long highway trip (41 min)"),
-    "toyota_carobd_ufpe7.csv": ("رحلة داخل الجامعة، سرعة قليلة (19 دقيقة)", "Campus trip, low speed (19 min)"),
-    "toyota_carobd_idle3.csv": ("العربية واقفة والمحرك شغال (11 دقيقة)", "Parked, engine idling (11 min)"),
-    "dieselobd_test_excerpt_3000rows.xlsx": ("عربيات ديزل — ملف Excel بدون وقت", "Diesel cars — Excel file without time"),
-}
+from core.paths import resource_root
 
 
 class HomePage(QWidget):
@@ -39,7 +52,7 @@ class HomePage(QWidget):
         scroll.setWidget(body)
         outer.addWidget(scroll)
 
-        title = h1(pick("مساحة الفحص", "Inspection workspace"))
+        title = h1(tr("nav_home"))                   # names the screen like its tab
         lay.addWidget(title)
 
         # The primary route is a live connection. Offline sources stay within reach.
@@ -86,12 +99,8 @@ class HomePage(QWidget):
         files_card.lay.addWidget(hline())
         files_card.lay.addWidget(wrap(pick("تسجيل من المكتبة", "Sample recording"), bold=True))
         self.samples = QComboBox()
-        order = list(SAMPLE_LABELS)
-        files = [p for p in SAMPLE_DIR.glob("*") if p.suffix.lower() in (".csv", ".xlsx", ".json")
-                 and p.name != "SAMPLES.json"]
-        for p in sorted(files, key=lambda x: order.index(x.name) if x.name in order else len(order)):
-            ar, en = SAMPLE_LABELS.get(p.name, (p.name, p.name))
-            self.samples.addItem(pick(ar, en), str(p))
+        for label, path in sample_choices():           # one library for Home and advanced import
+            self.samples.addItem(label, path)
         files_card.lay.addWidget(self.samples)
         files_card.lay.addWidget(button(tr("card_sample_btn"), "", self.open_sample))
         files_card.lay.addWidget(hline())
@@ -107,12 +116,17 @@ class HomePage(QWidget):
         self.table = readonly_table()
         self.table.setMinimumHeight(150)
         self.table.doubleClicked.connect(lambda _: self.open_selected())
+        self.table.installEventFilter(self)          # Enter opens, Delete deletes (keyboard, T17)
+        self.table.itemSelectionChanged.connect(self._selection_changed)
         hist.lay.addWidget(self.table)
         self.history_actions = QWidget()
+        self.history_actions.setObjectName("cardRow")   # takes the card's colour, not the page's
         top = QHBoxLayout(self.history_actions)
         top.setContentsMargins(0, 0, 0, 0)
-        top.addWidget(button(tr("open"), "", self.open_selected))
-        top.addWidget(button(tr("delete"), "", self.delete_selected))
+        self.b_open = button(tr("open"), "", self.open_selected)
+        self.b_delete = button(tr("delete"), "", self.delete_selected)
+        top.addWidget(self.b_open)
+        top.addWidget(self.b_delete)
         top.addStretch()
         top.addWidget(button(tr("delete_all"), "danger", self.delete_all))
         hist.lay.addWidget(self.history_actions)
@@ -128,8 +142,8 @@ class HomePage(QWidget):
 
     # ---- sources ---------------------------------------------------------
     def open_file(self) -> None:
-        path, _ = QFileDialog.getOpenFileName(self, tr("card_file_title"), "",
-                                              "Vehicle data (*.csv *.xlsx *.xls *.json *.txt)")
+        path, _ = QFileDialog.getOpenFileName(
+            self, tr("card_file_title"), "", pick("داتا عربية", "Vehicle data") + " (*.csv *.xlsx *.xls *.json *.txt)")
         if path:
             self._go(RecordedFileSource(Path(path)))
 
@@ -179,17 +193,46 @@ class HomePage(QWidget):
             **{pick("التاريخ", "Date"): df["created_at"].str.slice(0, 16),
                pick("الرحلة", "Trip"): df["source_name"].map(lambda n: display_name(n, lang())),
                pick("النوع", "Type"): df["origin"].map(origin),
-               pick("المدة", "Duration"): df["duration_s"].map(lambda s: f"{int(s) // 60} min"),
-               pick("التنبيهات", "Alerts"): df["n_alerts"].fillna(0).astype(int).astype(str),
+               pick("المدة", "Duration"): [trip_duration(r) for r in df.itertuples()],
+               pick("التنبيهات", "Alerts"): [_alerts_cell(r) for r in df.itertuples()],
                pick("فحص الأكواد", "Code scan"): df["meta_json"].map(lambda m: scan_brief(m, lang()))}
         )[[pick("التاريخ", "Date"), pick("الرحلة", "Trip"), pick("النوع", "Type"), pick("المدة", "Duration"),
            pick("التنبيهات", "Alerts"), pick("فحص الأكواد", "Code scan")]] if len(df) else df.iloc[0:0, 0:0]
         fill_table(self.table, show)
+        if len(df):                                     # every column visible without side scrolling (T17)
+            hdr = self.table.horizontalHeader()
+            for c in range(self.table.columnCount()):
+                hdr.setSectionResizeMode(c, QHeaderView.ResizeToContents)
+            for c in (1, self.table.columnCount() - 1):  # trip name and code scan share the rest and elide
+                hdr.setSectionResizeMode(c, QHeaderView.Stretch)
+                for r in range(self.table.rowCount()):
+                    item = self.table.item(r, c)
+                    if item is not None:
+                        item.setToolTip(item.text())
         self.empty_history.setVisible(df.empty)
         self.table.setVisible(not df.empty)
         self.history_actions.setVisible(not df.empty)
+        self._selection_changed()
+
+    def _selection_changed(self) -> None:
+        has = self._selected() is not None             # Open and Delete act on a selected trip only
+        self.b_open.setEnabled(has)
+        self.b_delete.setEnabled(has)
+
+    def eventFilter(self, obj, event) -> bool:
+        from PySide6.QtCore import QEvent, Qt
+        if obj is self.table and event.type() == QEvent.KeyPress:
+            if event.key() in (Qt.Key_Return, Qt.Key_Enter):
+                self.open_selected()
+                return True
+            if event.key() == Qt.Key_Delete:
+                self.delete_selected()
+                return True
+        return super().eventFilter(obj, event)
 
     def _selected(self) -> int | None:
+        if not getattr(self, "_ids", None):
+            return None
         rows = self.table.selectionModel().selectedRows()
         return int(self._ids[rows[0].row()]) if rows else None
 
@@ -201,14 +244,23 @@ class HomePage(QWidget):
 
     def delete_selected(self) -> None:
         sid = self._selected()
-        if sid is not None and QMessageBox.question(self, tr("delete"), tr("confirm_delete")) == QMessageBox.Yes:
+        if sid is not None and ask(self, tr("delete"), tr("confirm_delete"), tr("delete")):
             self.state.repo.delete_session(sid)
             if self.state.session_id == sid:
                 self.state.session_id = None
             self.state.history_changed.emit()
 
     def delete_all(self) -> None:
-        if QMessageBox.question(self, tr("delete_all"), tr("confirm_delete_all")) == QMessageBox.Yes:
+        if ask(self, tr("delete_all"), tr("confirm_delete_all"), tr("delete_all")):
             self.state.repo.delete_all_history()
             self.state.session_id = None
             self.state.history_changed.emit()
+
+
+def _alerts_cell(row) -> str:
+    """Never-analysed is not zero alerts (check 5); an outdated analysis says so instead of a count."""
+    if row.last_run_id is None or row.last_run_id != row.last_run_id:      # None or NaN: no analysis saved
+        return pick("لم تُحلَّل", "not analysed")
+    if bool(getattr(row, "needs_reanalysis", False)):
+        return pick("محتاجة إعادة تحليل", "needs re-analysis")
+    return str(int(row.n_alerts))

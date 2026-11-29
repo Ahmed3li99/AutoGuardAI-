@@ -11,7 +11,7 @@ from PySide6.QtCore import QObject, QRunnable, QThreadPool, QTimer, Signal
 from ai.events import AnalysisResult
 from ai.model_registry import ModelRegistry
 from ai.pipeline import run_analysis
-from ai.rules_baseline import RuleConfig
+from ai.rules_baseline import RuleConfig, rule_value_ok
 from core.playback.replay import ReplayEngine, ReplayState
 from core.schema import NormalizedSession
 from database.repositories import Repository
@@ -49,6 +49,7 @@ class AppState(QObject):
     error = Signal(str)
     history_changed = Signal()
     focus_time = Signal(float, float)  # ask the Trip screen to show [t0, t1]
+    appearance_changed = Signal(str)   # T16: "system", "light" or "dark"
 
     TICK_MS = 100
 
@@ -63,6 +64,11 @@ class AppState(QObject):
         self.run_id: int | None = None
         self.engine: ReplayEngine | None = None
         self.lang = repo.get_setting("language", "ar")
+        # REV-021: view choices live here, not in a page, so a page rebuild (appearance, language) keeps them
+        self.plot_signals: list[str] | None = None   # trip chart signals; None = the default set
+        self.replay_speed = 4.0
+        saved = repo.get_setting("appearance", "system")
+        self.appearance = saved if saved in ("system", "light", "dark") else "system"
         self._generation = 0
         self._analysis_requests = {}
         self.pool = QThreadPool.globalInstance()
@@ -89,9 +95,17 @@ class AppState(QObject):
         saved = self.repo.get_setting("rule_config", {}) or {}
         cfg = RuleConfig()
         for k, v in saved.items():
-            if hasattr(cfg, k):
+            if hasattr(cfg, k) and rule_value_ok(k, v):     # a value the rules cannot run keeps its default (REV-030)
                 setattr(cfg, k, float(v))
         return cfg
+
+    def set_appearance(self, choice: str) -> None:
+        """Save the colour mode choice (T16) and tell the window to apply it."""
+        if choice not in ("system", "light", "dark"):
+            raise ValueError(f"Unknown appearance {choice!r}")
+        self.appearance = choice
+        self.repo.set_setting("appearance", choice)
+        self.appearance_changed.emit(choice)
 
     def vehicle_profile(self) -> dict | None:
         vid = self.repo.session_vehicle(self.session_id) if self.session_id is not None else None
@@ -120,22 +134,29 @@ class AppState(QObject):
         gen, vehicle_id, then_analyse, s, q = res
         if gen != self._generation:
             return  # A newer import or an explicitly opened trip takes precedence.
-        if q and q.get("status") == "Unusable":
+        scan_only = bool(q and q.get("status") == "Unusable")
+        if scan_only and not s.meta.diagnostic_scan:
             self.busy_changed.emit(False, "")
-            self.error.emit("; ".join(q.get("warnings", [])) or "Unusable file")
+            from ai.explain import quality_warning
+            from app.i18n import lang, pick
+            self.error.emit("; ".join(quality_warning(w, lang()) for w in q.get("warnings", []))
+                            or pick("الملف مش صالح للاستخدام", "Unusable file"))
             return
+        # A live recording with no usable readings is still saved for its code scan (REV-028), unanalysed.
         if vehicle_id is not None and not any(v["id"] == vehicle_id for v in self.repo.list_vehicles()):
             vehicle_id = None  # The selected car may have been deleted while importing.
         sid = self.repo.save_session(s, q, vehicle_id)
         self.set_session(s, q, sid)
         self.history_changed.emit()
         self.busy_changed.emit(False, "")
-        if then_analyse:
+        if then_analyse and not scan_only:
             self.run_analysis_async()
 
     def _load_failed(self, msg: str) -> None:
+        from ai.explain import import_error
+        from app.i18n import lang
         self.busy_changed.emit(False, "")
-        self.error.emit(msg)
+        self.error.emit(import_error(msg, lang()))      # REV-034: the same wording as Advanced import
 
     def set_session(self, session: NormalizedSession, quality: dict | None, session_id: int | None,
                     result: AnalysisResult | None = None, run_id: int | None = None) -> None:
@@ -145,6 +166,9 @@ class AppState(QObject):
         self.result, self.run_id = result, run_id
         self._refresh_findings()
         self.engine = ReplayEngine(session) if not session.data.empty else None
+        if self.engine:
+            self.engine.set_speed(self.replay_speed)
+        self.plot_signals = None                     # another trip starts from the default chart signals
         self.session_changed.emit()
         self.analysis_changed.emit()
         self.replay_tick.emit()
@@ -181,6 +205,7 @@ class AppState(QObject):
             self.replay_tick.emit()
 
     def set_speed(self, speed: float) -> None:
+        self.replay_speed = speed
         if self.engine:
             self.engine.set_speed(speed)
 

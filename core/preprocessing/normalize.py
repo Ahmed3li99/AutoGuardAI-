@@ -4,9 +4,17 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from core.coverage import file_coverage
 from core.mapping import ColumnMapping, convert_units, parse_time_column
-from core.schema import (CANONICAL_FIELDS, LEGACY_VOLTAGE_NOTE, TIME_COL, DataOrigin, NormalizedSession,
-                         SessionMetadata, TimeBasis)
+from core.schema import (
+    CANONICAL_FIELDS,
+    LEGACY_VOLTAGE_NOTE,
+    TIME_COL,
+    DataOrigin,
+    NormalizedSession,
+    SessionMetadata,
+    TimeBasis,
+)
 from core.validation.quality import QualityReport, build_quality_report
 
 
@@ -100,6 +108,7 @@ def normalize(raw: pd.DataFrame, mapping: ColumnMapping, source_name: str,
         playback_interval_s=interval,
         column_map={k: v.to for k, v in rules.items()},
         unit_conversions=conversions, notes=notes,
+        coverage=file_coverage({k: v.to for k, v in rules.items()}, out),
     )
     session = NormalizedSession(out, meta)
     unmapped = [c for c in raw.columns if c not in rules and c != mapping.time_column]

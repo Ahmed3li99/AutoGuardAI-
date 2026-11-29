@@ -24,18 +24,17 @@ ALL_OK = {k: {"status": "ok"} for k in ("rules", "expected_vs_actual", "isolatio
 
 
 # ---- 1. analysis result attached to the wrong trip --------------------------------------
-def test_slow_analysis_is_saved_to_its_own_trip_not_the_one_opened_meanwhile(tmp_path):
+def test_slow_analysis_is_saved_to_its_own_trip_not_the_one_opened_meanwhile(qapp, tmp_path):
     pytest.importorskip("PySide6")
     import threading
 
     from PySide6.QtCore import QEventLoop, QTimer
-    from PySide6.QtWidgets import QApplication
 
     import app.state as state_mod
     from app.state import AppState
     from database.connection import connect
     from database.repositories import Repository
-    app = QApplication.instance() or QApplication([])  # noqa: F841 - must stay referenced while Qt runs
+    app = qapp  # noqa: F841 - must stay referenced while Qt runs
     st = AppState(Repository(connect(tmp_path / "t.sqlite3")))
     a, b = _session(300), _session(400)
     sid_a = st.repo.save_session(a)

@@ -118,9 +118,11 @@ def test_historical_export_without_measurement_evidence_is_flagged(tmp_path):
 
 
 # REV-008 (reopened): an analysis saved before the correction must not keep its scan-tool charging verdict.
-def _legacy_chrysler_db_with_analysis(db):
-    """A database the app left before REV-008: a 400 s Chrysler session at 11 V stored as
-    control_module_voltage, with the charging analysis that the old import produced."""
+def _legacy_chrysler_db_with_analysis(db, version=3, independent_warning=False):
+    """A database the app left before REV-008: a 400 s Chrysler session at 11 V stored as the voltage field
+    of that schema version (v2: battery_voltage, before T6; v3: control_module_voltage), with the charging
+    analysis that the old import produced."""
+    volt = "battery_voltage" if version == 2 else "control_module_voltage"
     import numpy as np
 
     from ai.model_registry import ModelRegistry
@@ -129,19 +131,18 @@ def _legacy_chrysler_db_with_analysis(db):
     conn = sqlite3.connect(db)
     conn.execute("CREATE TABLE schema_version (version INTEGER NOT NULL, applied_at TEXT NOT NULL "
                  "DEFAULT (datetime('now')))")
-    for version, sql in MIGRATIONS:
-        if version <= 3:
+    for version_, sql in MIGRATIONS:
+        if version_ <= version:
             conn.executescript(sql)
-            conn.execute("INSERT INTO schema_version (version) VALUES (?)", (version,))
+            conn.execute("INSERT INTO schema_version (version) VALUES (?)", (version_,))
     n = 400
     meta = {"source_name": "chrysler.csv", "origin": "recorded", "time_basis": "relative_recorded",
             "mapping_id": "apmonitor_chrysler_v1", "notes": [],
-            "column_map": {SCAN: "control_module_voltage", "Engine RPM (RPM)": "rpm",
-                           "Vehicle speed (MPH)": "speed_kmh"}}
+            "column_map": {SCAN: volt, "Engine RPM (RPM)": "rpm", "Vehicle speed (MPH)": "speed_kmh"}}
     conn.execute("INSERT INTO sessions (id, source_name, origin, time_basis, n_rows, duration_s, signals_json, "
                  "meta_json) VALUES (1, 'chrysler.csv', 'recorded', 'relative_recorded', ?, ?, ?, ?)",
-                 (n, float(n - 1), json.dumps(["rpm", "speed_kmh", "control_module_voltage"]), json.dumps(meta)))
-    conn.executemany("INSERT INTO readings (session_id, idx, t_s, rpm, speed_kmh, control_module_voltage) "
+                 (n, float(n - 1), json.dumps(["rpm", "speed_kmh", volt]), json.dumps(meta)))
+    conn.executemany(f"INSERT INTO readings (session_id, idx, t_s, rpm, speed_kmh, {volt}) "
                      "VALUES (1, ?, ?, 2000, 48, 11.0)", [(i, float(i)) for i in range(n)])
     conn.commit()
     conn.close()
@@ -152,18 +153,26 @@ def _legacy_chrysler_db_with_analysis(db):
     result = run_analysis(old, ModelRegistry())          # what the old import made of it
     assert any(a.detector == "rule:charging_voltage_low" for a in result.alerts)
     result.config.pop("signal_attribution", None)       # runs saved before REV-008 carry no attribution mark
+    if independent_warning:                              # a real warning on another signal must stay visible
+        from ai.events import Alert
+        result.alerts.append(Alert(10, 40, "warning", "rule:coolant_high", "heuristic_rule", ["coolant_temp_c"],
+                                   "coolant above limit", values={"coolant_temp_c": 112.0}))
+    for a in result.alerts:                              # a v2 run stored the pre-T6 signal names
+        a.signals = [volt if x == "control_module_voltage" else x for x in a.signals]
+        a.values = {(volt + k[len("control_module_voltage"):] if k.startswith("control_module_voltage") else k): v
+                    for k, v in a.values.items()}
     repo.save_analysis(1, result)
     return repo
 
 
-def test_saved_analysis_from_before_the_correction_is_held_back_on_open(tmp_path):
+@pytest.mark.parametrize("version", [2, 3])
+def test_saved_analysis_from_before_the_correction_is_held_back_on_open(qapp, tmp_path, version):
     pytest.importorskip("PySide6")
-    from PySide6.QtWidgets import QApplication
 
     from ai.explain import verdict
     from app.state import AppState
-    app = QApplication.instance() or QApplication([])          # noqa: F841 - AppState is a QObject
-    repo = _legacy_chrysler_db_with_analysis(tmp_path / "legacy.sqlite3")
+    app = qapp          # noqa: F841 - AppState is a QObject
+    repo = _legacy_chrysler_db_with_analysis(tmp_path / "legacy.sqlite3", version)
     stored = [a.detector for a in repo.load_latest_analysis(1)[1].alerts]
     state = AppState(repo)
     state.open_saved_session(1)                                # the user's entry point, no re-analysis
@@ -184,9 +193,10 @@ def test_saved_analysis_from_before_the_correction_is_held_back_on_open(tmp_path
     assert any(d == "rule:charging_voltage_low" for d in stored)
 
 
-def test_history_counter_does_not_count_the_held_back_alert(tmp_path):
+@pytest.mark.parametrize("version", [2, 3])
+def test_history_counter_does_not_count_the_held_back_alert(tmp_path, version):
     from ai.approvals import decision_alerts
-    repo = _legacy_chrysler_db_with_analysis(tmp_path / "legacy.sqlite3")
+    repo = _legacy_chrysler_db_with_analysis(tmp_path / "legacy.sqlite3", version)
     _, result = repo.load_latest_analysis(1)
     kept = decision_alerts(result)
     assert not any("control_module_voltage" in a.signals for a in kept)
@@ -204,3 +214,58 @@ def test_a_fresh_analysis_after_the_correction_is_not_flagged(tmp_path):
     assert not result.config.get("stale_signals")
     assert not verdict([], result, session).get("reanalysis_needed")
     assert not any(a.detector == "rule:charging_voltage_low" for a in result.alerts)
+
+
+# REV-008 (third reopen): the trip list and the cars screen must agree with the held-back verdict.
+@pytest.mark.parametrize("version", [2, 3])
+def test_trip_list_flags_reanalysis_and_shows_the_corrected_signal(tmp_path, version):
+    repo = _legacy_chrysler_db_with_analysis(tmp_path / "legacy.sqlite3", version)
+    row = repo.list_sessions().iloc[0]
+    assert bool(row["needs_reanalysis"]) is True
+    assert int(row["n_rule_warnings"]) == 0                       # the held-back charging warning is not counted
+    signals = json.loads(row["signals_json"])
+    assert "scan_tool_voltage" in signals and "control_module_voltage" not in signals
+    with pytest.raises(ValueError, match="[Rr]e-analy"):
+        repo.set_reference(1, True)                              # an outdated analysis cannot vouch for normality
+
+
+@pytest.mark.parametrize("version", [2, 3])
+def test_independent_warning_still_counts_in_the_trip_list(tmp_path, version):
+    repo = _legacy_chrysler_db_with_analysis(tmp_path / "legacy.sqlite3", version, independent_warning=True)
+    row = repo.list_sessions().iloc[0]
+    assert int(row["n_rule_warnings"]) == 1 and bool(row["needs_reanalysis"]) is True
+
+
+def test_reanalysis_clears_the_flag(tmp_path):
+    from ai.model_registry import ModelRegistry
+    from ai.pipeline import run_analysis
+    repo = _legacy_chrysler_db_with_analysis(tmp_path / "legacy.sqlite3", 2)
+    session, _ = repo.load_session(1)
+    repo.save_analysis(1, run_analysis(session, ModelRegistry()))
+    assert bool(repo.list_sessions().iloc[0]["needs_reanalysis"]) is False
+
+
+@pytest.mark.parametrize(("version", "independent"), [(2, False), (3, False), (3, True)])
+def test_cars_screen_shows_the_reason_and_blocks_the_reference(qapp, tmp_path, version, independent):
+    pytest.importorskip("PySide6")
+    from PySide6.QtWidgets import QCheckBox
+
+    from app.i18n import lang, set_lang
+    from app.pages.cars_dialog import CarsDialog
+    from app.state import AppState
+    repo = _legacy_chrysler_db_with_analysis(tmp_path / "legacy.sqlite3", version, independent_warning=independent)
+    vid = repo.save_vehicle("Pacifica", "Chrysler", "Pacifica", 2021)
+    repo.set_session_vehicle(1, vid)
+    previous = lang()
+    try:
+        set_lang("en")
+        dialog = CarsDialog(AppState(repo))
+        dialog._fill_trips(vid)
+        status = dialog.table.item(0, 3).text().lower()
+        assert "re-analy" in status
+        assert ("1 warning" in status) is independent             # a real warning is still shown
+        reference = dialog.table.cellWidget(0, 5).findChild(QCheckBox)
+        assert not reference.isEnabled() and "re-analy" in reference.toolTip().lower()
+        dialog.close()
+    finally:
+        set_lang(previous)

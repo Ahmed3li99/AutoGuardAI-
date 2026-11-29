@@ -3,26 +3,51 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
-from PySide6.QtWidgets import QComboBox, QFileDialog, QHBoxLayout, QLabel, QMessageBox, QVBoxLayout, QWidget
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QComboBox, QFileDialog, QGridLayout, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
 
+from ai.case_result import build_case_result
+from ai.explain import display_name, findings_frame
 from app.i18n import lang, pick, tr
 from app.state import AppState, Worker
 from app.widgets.common import Card, button, h1, muted, wrap
-from ai.explain import display_name, findings_frame
-from reporting.csv_export import export_diagnostic_csv, export_session_csv
+from reporting.csv_export import export_diagnostic_csv, export_result_csv, export_session_csv
 from reporting.pdf_export import build_pdf_report
+
+
+def _save_file(path: str, write):
+    """Only replace a previous export after the new document is complete."""
+    target = Path(path)
+    with NamedTemporaryFile(dir=target.parent, suffix=target.suffix, delete=False) as f:
+        temp = Path(f.name)
+    try:
+        write(temp)
+        os.replace(temp, target)
+    finally:
+        temp.unlink(missing_ok=True)
+    return target
 
 
 class ReportPage(QWidget):
     def __init__(self, state: AppState):
         super().__init__()
         self.state = state
-        lay = QVBoxLayout(self)
+        self._pending_pdf = None
+        self._pdf_session = None
+        self._saved_path = None
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        outer.addWidget(scroll)
+        body = QWidget()
+        scroll.setWidget(body)
+        lay = QVBoxLayout(body)
         lay.setContentsMargins(36, 28, 36, 28)
         lay.setSpacing(16)
         lay.addWidget(h1(tr("report_title")))
-        lay.addWidget(muted(tr("report_text")))
         c = Card()
         self.cur = wrap("", 11.5, True)
         c.lay.addWidget(self.cur)
@@ -31,39 +56,58 @@ class ReportPage(QWidget):
         self.home = button(tr("nav_home"), "link", lambda: self.window().navigate("home"))
         c.lay.addWidget(self.home)
         row = QHBoxLayout()
-        row.addWidget(QLabel(tr("report_lang")))
+        language_label = QLabel(tr("report_lang"))
+        row.addWidget(language_label)
         self.rlang = QComboBox()
+        language_label.setBuddy(self.rlang)
+        self.rlang.setAccessibleName(language_label.text())
         self.rlang.addItem("العربية", "ar")
         self.rlang.addItem("English", "en")
         self.rlang.setCurrentIndex(0 if lang() == "ar" else 1)
         row.addWidget(self.rlang)
         row.addStretch()
         c.lay.addLayout(row)
-        btns = QHBoxLayout()
+        btns = QGridLayout()
         self.b_pdf = button(tr("export_pdf"), "primary", self.export_pdf)
         self.b_find = button(tr("export_csv_findings"), "", self.export_findings)
         self.b_data = button(tr("export_csv_data"), "", self.export_data)
         self.b_codes = button(pick("أكواد الأعطال (CSV)", "Trouble codes (CSV)"), "", self.export_codes)
-        for b in (self.b_pdf, self.b_find, self.b_data, self.b_codes):
-            btns.addWidget(b)
-        btns.addStretch()
+        self.b_result = button(pick("النتيجة (CSV)", "Result (CSV)"), "", self.export_result)
+        btns.addWidget(self.b_pdf, 0, 0, 1, 2)
+        for i, b in enumerate((self.b_result, self.b_find, self.b_data, self.b_codes)):
+            btns.addWidget(b, i // 2 + 1, i % 2)
         c.lay.addLayout(btns)
         self.last = muted("")
+        self.last.setTextFormat(Qt.PlainText)
+        self.last.setTextInteractionFlags(Qt.TextSelectableByMouse | Qt.TextSelectableByKeyboard)
         c.lay.addWidget(self.last)
+        self.open_saved = button(pick("افتح الملف المحفوظ", "Open saved file"), "link", self._open_saved)
+        self.open_saved.hide()
+        c.lay.addWidget(self.open_saved)
         lay.addWidget(c)
         lay.addStretch()
-        state.session_changed.connect(self.refresh)
+        state.session_changed.connect(self._session_changed)
         state.analysis_changed.connect(self.refresh)
+        self.refresh()
+
+    def _session_changed(self) -> None:
+        self._saved_path = None
+        self.open_saved.hide()
+        if self._pending_pdf is None:
+            self.last.clear()
         self.refresh()
 
     def refresh(self) -> None:
         s = self.state.session
         on = s is not None
-        self.b_pdf.setEnabled(on)
-        self.b_data.setEnabled(on)
-        self.b_find.setEnabled(on and self.state.result is not None)
+        ready = on and self._pending_pdf is None
+        self.rlang.setEnabled(ready)
+        self.b_pdf.setEnabled(ready)
+        self.b_data.setEnabled(ready)
+        self.b_find.setEnabled(ready and self.state.result is not None)
+        self.b_result.setEnabled(ready)
         has_scan = on and bool(s.meta.diagnostic_scan)
-        self.b_codes.setEnabled(has_scan)
+        self.b_codes.setEnabled(ready and has_scan)
         self.b_codes.setToolTip("" if has_scan else pick("لا يوجد فحص أكواد محفوظ مع هذه الجلسة.",
                                                          "No diagnostic scan was saved with this session."))
         self.cur.setText(display_name(s.meta.source_name, lang()) if on else tr("no_trip"))
@@ -79,38 +123,85 @@ class ReportPage(QWidget):
         return path or None
 
     def _done(self, path) -> None:
-        self.state.busy_changed.emit(False, "")
+        self._saved_path = Path(path)
         self.last.setText(f"{tr('saved_to')} {path}")
-        if QMessageBox.question(self, tr("report_title"), f"{tr('saved_to')}\n{path}\n\n{tr('open_now')}") \
-                == QMessageBox.Yes:
-            os.startfile(str(path))  # noqa: S606 - a local file the user just created
+        self.open_saved.show()
+
+    def _open_saved(self) -> None:
+        try:
+            os.startfile(str(self._saved_path))
+        except OSError as exc:
+            self.last.setText(pick("اتحفظ الملف، لكن تعذّر فتحه.", "File saved, but it could not be opened.")
+                              + f"\n{self._saved_path}\n{exc}")
+
+    def _save_failed(self, path, reason) -> None:
+        self.open_saved.hide()
+        self._saved_path = None
+        self.last.setText(pick("تعذّر حفظ الملف. جرّب مسار تاني أو اقفل الملف المفتوح.",
+                               "Could not save the file. Try another location or close the open file.")
+                          + f"\n{path}\n{reason}")
+
+    def _csv(self, name, write) -> None:
+        path = self._ask(name, "CSV (*.csv)")
+        if path:
+            try:
+                saved = _save_file(path, write)
+            except Exception as exc:
+                self._save_failed(path, exc)
+            else:
+                self._done(saved)
+
+    def _pdf_done(self, path) -> None:
+        origin, self._pdf_session = self._pdf_session, None
+        self._pending_pdf = None
+        self.refresh()
+        if self.state.session is origin:
+            self._done(path)
+        else:
+            self.last.setText(f"{display_name(origin.meta.source_name, lang())}\n{tr('saved_to')} {path}")
+
+    def _pdf_failed(self, reason) -> None:
+        origin, self._pdf_session = self._pdf_session, None
+        path, self._pending_pdf = self._pending_pdf, None
+        self.refresh()
+        self._save_failed(path, reason)
+        if self.state.session is not origin:
+            self.last.setText(f"{display_name(origin.meta.source_name, lang())}\n{self.last.text()}")
 
     def export_pdf(self) -> None:
         path = self._ask("report.pdf", "PDF (*.pdf)")
         if not path:
             return
         st = self.state
-        self.state.busy_changed.emit(True, "PDF…")
-        w = Worker(build_pdf_report, path, st.session, st.quality, st.result, st.session_id,
-                   st.vehicle_profile(), self.rlang.currentData())
-        w.signals.finished.connect(self._done)
-        w.signals.failed.connect(self.state._load_failed)
+        args = (st.session, st.quality, st.result, st.session_id, st.vehicle_profile(), self.rlang.currentData())
+        self._pending_pdf = path
+        self._pdf_session = st.session
+        self.refresh()
+        self.open_saved.hide()
+        self.last.setText(pick("جارٍ حفظ تقرير PDF…", "Saving PDF report…")
+                          + "\n" + display_name(st.session.meta.source_name, lang()))
+        w = Worker(_save_file, path, lambda temp: build_pdf_report(temp, *args))
+        w.signals.finished.connect(self._pdf_done)
+        w.signals.failed.connect(self._pdf_failed)
         self.state.pool.start(w)
 
     def export_findings(self) -> None:
-        path = self._ask("findings.csv", "CSV (*.csv)")
-        if path:
+        def write(path):
             df = findings_frame(self.state.findings, self.rlang.currentData())
             df.insert(0, "data_origin", self.state.session.meta.origin.value)
             df.to_csv(path, index=False, encoding="utf-8-sig")
-            self._done(path)
+        self._csv("findings.csv", write)
+
+    def export_result(self) -> None:
+        """The one case result (T13): status, the four axes, conflicts and each conclusion's evidence."""
+        def write(path):
+            st = self.state
+            case = build_case_result(st.findings, st.result, st.session, st.quality)
+            export_result_csv(case, st.session, path, st.session_id, self.rlang.currentData())
+        self._csv("result.csv", write)
 
     def export_codes(self) -> None:
-        path = self._ask("trouble_codes.csv", "CSV (*.csv)")
-        if path:
-            self._done(export_diagnostic_csv(self.state.session, path, self.state.session_id))
+        self._csv("trouble_codes.csv", lambda path: export_diagnostic_csv(self.state.session, path, self.state.session_id))
 
     def export_data(self) -> None:
-        path = self._ask("data.csv", "CSV (*.csv)")
-        if path:
-            self._done(export_session_csv(self.state.session, path))
+        self._csv("data.csv", lambda path: export_session_csv(self.state.session, path))

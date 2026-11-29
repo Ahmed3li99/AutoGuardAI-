@@ -208,3 +208,13 @@ def test_history_counter_ignores_research_alerts_after_reopen(tmp_path):
     approved = {"rules": {"status": "ok"}, "moment": {"status": "ok", "version": "m1", "approval": "approved"}}
     repo.save_analysis(sid, AnalysisResult([_model_alert("moment", "m1"), _rule_alert()], {}, approved, {}, {}))
     assert dict(zip(repo.list_sessions()["id"], repo.list_sessions()["n_alerts"]))[sid] == 2
+
+
+def test_first_expected_range_candidate_is_recorded_as_research():
+    # T12: decision recorded in the ledger; both variants stay out of the verdict
+    ledger = load_ledger()
+    entry = ledger["models"]["expected_range_rpm"]
+    assert entry["status"] == "research" and entry["reason"] and entry["decided"]
+    for version in ("expected-range-rpm-qr-speed_only-v1", "expected-range-rpm-qr-trip_history-v1"):
+        assert version in entry["versions_reviewed"]
+        assert approval("expected_range_rpm", version, ledger)["status"] == "research"

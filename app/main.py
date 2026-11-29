@@ -24,7 +24,7 @@ def selftest(out_dir: str) -> int:
     from pathlib import Path
 
     from ai.model_registry import ModelRegistry
-    from ai.pipeline import overall_status, run_analysis
+    from ai.pipeline import run_analysis
     from core.data_sources.files import RecordedFileSource
     from core.paths import SAMPLE_DIR, resource_root
     from database.connection import connect
@@ -48,7 +48,7 @@ def selftest(out_dir: str) -> int:
         build_pdf_report(out / "selftest_report_en.pdf", s2, q2, r2, sid, lang="en")
         build_pdf_report(out / "selftest_report_ar.pdf", s2, q2, r2, sid, lang="ar")
         export_alerts_csv(s2, r2, out / "selftest_alerts.csv", sid)
-        from ai.explain import findings, verdict
+        from ai.explain import findings
         fs = findings(r2, s2)
         # demo with injected faults must be found and explained
         from core.data_sources.synthetic_demo import SyntheticDemoDataSource
@@ -97,8 +97,10 @@ def selftest(out_dir: str) -> int:
         res.update(adaptation_car_map=adapted.meta.get("car_map"),
                    consistency_status=r.detector_status.get("consistency", {}).get("status"))
         assert isinstance(base_nbm, NormalBehaviorModel)
+        from ai.case_result import build_case_result
+        case = build_case_result(fs, r2, s2, q2)            # T13: the one case result
         res.update(ok=True, rows=len(s.data), quality=src.quality.status, n_alerts=len(r.alerts),
-                   status=overall_status(r, s), verdict=verdict(fs, r2, s2)["en"],
+                   status=case.status, verdict=case.headline["en"], result_version=case.version,
                    findings=[f.en["title"] for f in fs if f.confidence != "low"],
                    demo_findings=[f"{f.severity}: {f.en['title']}" for f in dfs if f.confidence != "low"],
                    simulated_adapter_signals=sorted(sim_vals), detectors=r.detector_status,

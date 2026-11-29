@@ -1,17 +1,32 @@
 """Results: verdict, trip summary and plain-language findings."""
 from __future__ import annotations
 
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QGridLayout, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget)
+from PySide6.QtCore import Qt, QTimer
+from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
 
-from ai.explain import Finding, coverage, diagnostic_summary, display_name, mmss, trip_summary, verdict
+from ai.case_result import axis_lines, build_case_result, conflict_lines
+from ai.explain import (
+    Finding,
+    counters_summary,
+    coverage,
+    coverage_summary,
+    diagnostic_summary,
+    display_name,
+    mmss,
+    trip_summary,
+)
 from app import icons, theme
 from app.i18n import lang, pick, tr
 from app.state import AppState
 from app.widgets.common import Card, Pill, button, h2, hline, muted, wrap
 
 LEVEL_ICON = {"ok": "check", "attention": "info", "warning": "alert", "none": "info"}
-ROW_ICONS = {"what": "results", "normal": "gauge", "meaning": "info", "action": "settings", "evidence": "shield"}
+COVERED_BY_AXES = {"checks", "valid_data", "duration"}   # stated by the four result lines (check 9)
+
+
+def _disclosure(shown: bool) -> str:
+    """Words, not arrow glyphs (the UI font has none): what pressing the link will do."""
+    return pick(" — اخفي", " — hide") if shown else pick(" — اعرض", " — show")
 
 
 def rgba(hex_color: str, alpha: float) -> str:
@@ -19,11 +34,9 @@ def rgba(hex_color: str, alpha: float) -> str:
     return f"rgba({int(h[0:2], 16)},{int(h[2:4], 16)},{int(h[4:6], 16)},{alpha})"
 
 
-def titled(icon_name: str, text: str) -> QHBoxLayout:
-    """Section heading with a small icon tile."""
+def titled(text: str) -> QHBoxLayout:
+    """Section heading. Text only: the former icon tiles were decoration (T17, check 9)."""
     row = QHBoxLayout()
-    row.setSpacing(10)
-    row.addWidget(icons.tile(icon_name, theme.ACCENT_TEXT, theme.ACCENT_SOFT, 32, 8))
     row.addWidget(h2(text), 1)
     return row
 
@@ -40,8 +53,8 @@ class FindingCard(Card):
         sev_bg = theme.WARNING_SOFT if f.severity == "warning" else theme.ATTENTION_SOFT
         head.addWidget(Pill(tr("sev_" + f.severity), color, sev_bg))
         conf_col = {"high": theme.OK, "medium": theme.PRIMARY, "low": theme.MUTED}[f.confidence]
-        head.addWidget(Pill(tr("conf_" + f.confidence), conf_col, "#F1F4F8"))
-        head.addWidget(Pill(f"{mmss(f.t_start_s)}–{mmss(f.t_end_s)}", theme.MUTED, "#F1F4F8"))
+        head.addWidget(Pill(tr("conf_" + f.confidence), conf_col, theme.NEUTRAL_SOFT))
+        head.addWidget(Pill(f"{mmss(f.t_start_s)}–{mmss(f.t_end_s)}", theme.MUTED, theme.NEUTRAL_SOFT))
         self.lay.addLayout(head)
         grid = QGridLayout()
         grid.setHorizontalSpacing(14)
@@ -50,20 +63,10 @@ class FindingCard(Card):
         for key in ("what", "normal", "meaning", "action", "evidence"):
             if not t.get(key):
                 continue
-            cell = QWidget()
-            cell.setStyleSheet("background:transparent")
-            cl = QHBoxLayout(cell)
-            cl.setContentsMargins(0, 1, 0, 0)
-            cl.setSpacing(7)
-            ic = QLabel()
-            ic.setPixmap(icons.pixmap(ROW_ICONS[key], theme.MUTED, 15))
-            cl.addWidget(ic)
-            lab = QLabel(tr(key))
+            lab = QLabel(tr(key))                     # the label names the row; no decorative icon
             lab.setStyleSheet(f"color:{theme.MUTED}; font-weight:600; background:transparent")
-            cl.addWidget(lab)
-            cl.addStretch()
-            cell.setMinimumWidth(140)
-            grid.addWidget(cell, r, 0, Qt.AlignTop)
+            lab.setMinimumWidth(120)
+            grid.addWidget(lab, r, 0, Qt.AlignTop)
             grid.addWidget(wrap(t[key], 10.5, key == "action"), r, 1)
             r += 1
         grid.setColumnStretch(1, 1)
@@ -85,6 +88,8 @@ class ResultsPage(QWidget):
         outer.addWidget(self.scroll)
         self._show_low = False
         self._show_methods = False
+        self._focus_after: str | None = None
+        self._toggles: dict = {}
         state.analysis_changed.connect(self.rebuild)
         state.session_changed.connect(self.rebuild)
         state.busy_changed.connect(self._busy)
@@ -92,10 +97,27 @@ class ResultsPage(QWidget):
         self.rebuild()
 
     def _busy(self, on: bool, msg: str) -> None:
-        self._busy_msg = msg if on else ""
+        """Only loading and analysing concern this screen; messages from other screens leave it as it is."""
+        shown = msg if on and msg in ("loading", "analysing") else ""
+        if shown == self._busy_msg:
+            return
+        self._busy_msg = shown
         self.rebuild()
 
     def rebuild(self) -> None:
+        """Rebuild the content and keep the reader's place: the scroll position and, after a toggle, the focus."""
+        bar = self.scroll.verticalScrollBar()
+        kept = bar.value()
+        self._build()
+        # tied to the page: if it is deleted before the next event loop, the call is dropped (REV-023)
+        QTimer.singleShot(0, self, lambda: bar.setValue(min(kept, bar.maximum())))
+        focus = self._toggles.get(self._focus_after)
+        self._focus_after = None
+        if focus is not None:
+            focus.setFocus(Qt.TabFocusReason)
+
+    def _build(self) -> None:
+        self._toggles: dict = {}
         body = QWidget()
         lay = QVBoxLayout(body)
         lay.setContentsMargins(36, 24, 36, 28)
@@ -122,14 +144,15 @@ class ResultsPage(QWidget):
             self.scroll.setWidget(body)
             return
 
-        # ---- verdict banner ---------------------------------------------
-        v = verdict(self.state.findings, res, s)
+        # ---- verdict banner: the one case result (T13) -------------------
+        case = build_case_result(self.state.findings, res, s, self.state.quality)
+        v = {**case.headline, "level": case.level}
         fg, bg = theme.LEVEL_COLORS[v["level"]]
         banner = Card()
         banner.setStyleSheet(f"QFrame#card {{ background:{bg}; border:1px solid {rgba(fg, 0.35)}; }}")
         row = QHBoxLayout()
         row.setSpacing(18)
-        row.addWidget(icons.tile(LEVEL_ICON[v["level"]], fg, "#FFFFFF", 64, 16), 0, Qt.AlignTop)
+        row.addWidget(icons.tile(LEVEL_ICON[v["level"]], fg, theme.CARD, 64, 16), 0, Qt.AlignTop)
         col = QVBoxLayout()
         col.addWidget(wrap(pick(v["ar"], v["en"]), 19, True, fg))
         col.addWidget(wrap(pick(v["ar_sub"], v["en_sub"]), 11, False, theme.TEXT))
@@ -150,20 +173,47 @@ class ResultsPage(QWidget):
         lay.addWidget(banner)
 
         evidence = Card()
-        evidence.lay.addLayout(titled("shield", pick("أدلة فحص الأكواد", "Diagnostic code evidence")))
+        evidence.lay.addLayout(titled(pick("أدلة فحص الأكواد", "Diagnostic code evidence")))
         evidence_text = wrap(diagnostic_summary(s, lang()), 10.5)
         evidence_text.setTextFormat(Qt.PlainText)
         evidence.lay.addWidget(evidence_text)
+        if s.meta.vehicle_counters:                       # T8b: only sessions read over a live connection
+            evidence.lay.addLayout(titled(pick("عدادات العربية", "Vehicle counters")))
+            counters_text = wrap(counters_summary(s, lang()), 10.5)
+            counters_text.setTextFormat(Qt.PlainText)
+            evidence.lay.addWidget(counters_text)
         lay.addWidget(evidence)
 
-        # ---- how reliable is this result ---------------------------------
+        # ---- how reliable is this result: the four lines of the case result (T13), each fact once ----
         cov = Card()
-        cov.lay.addLayout(titled("shield", pick("النتيجة دي موثوقة لأي درجة؟", "How reliable is this result?")))
-        cg = QGridLayout()
+        cov.lay.addLayout(titled(pick("النتيجة دي موثوقة لأي درجة؟", "How reliable is this result?")))
+        axes = QGridLayout()
+        axes.setHorizontalSpacing(14)
+        for i, (label, value) in enumerate(axis_lines(case, lang())):
+            lab = QLabel(label)
+            lab.setStyleSheet(f"color:{theme.MUTED}; font-weight:600; background:transparent")
+            axes.addWidget(lab, i, 0, Qt.AlignTop)
+            val = wrap(value, 10.5)
+            val.setTextFormat(Qt.PlainText)
+            axes.addWidget(val, i, 1)
+        axes.setColumnStretch(1, 1)
+        cov.lay.addLayout(axes)
+        conflicts = conflict_lines(case, lang())
+        if conflicts:                              # kept with their impact, never averaged away
+            cov.lay.addWidget(hline())
+            cov.lay.addWidget(wrap(pick("تعارض في الأدلة", "Conflicting evidence"), 11, True, theme.ATTENTION))
+            for line in conflicts:
+                conflict = wrap(line, 10.5)
+                conflict.setTextFormat(Qt.PlainText)
+                cov.lay.addWidget(conflict)
+        cov.lay.addWidget(hline())
+        cg = QGridLayout()                         # supporting details the four lines do not already state
         cg.setHorizontalSpacing(14)
-        for i, c in enumerate(coverage(res, s, self.state.quality)):
+        rows = [c for c in coverage(res, s, self.state.quality) if c["key"] not in COVERED_BY_AXES]
+        for i, c in enumerate(rows):
             mark = {True: ("check", theme.OK), False: ("alert", theme.ATTENTION), None: ("info", theme.MUTED)}[c["ok"]]
             m = QLabel()
+            m.setObjectName("markIcon")            # a state mark next to its text, not decoration
             m.setPixmap(icons.pixmap(mark[0], mark[1], 18, 2.0))
             m.setStyleSheet("background:transparent")
             cg.addWidget(m, i, 0, Qt.AlignTop)
@@ -171,16 +221,21 @@ class ResultsPage(QWidget):
             lab.setStyleSheet(f"color:{theme.MUTED}; font-weight:600; background:transparent")
             cg.addWidget(lab, i, 1, Qt.AlignTop)
             val = wrap(pick(c["value_ar"], c["value_en"]), 10.5)
-            # number-only text (e.g. "100%") would otherwise align by its own LTR direction
-            val.setAlignment((Qt.AlignRight if lang() == "ar" else Qt.AlignLeft) | Qt.AlignVCenter)
+            # a number-only value ("8 of 8") must still start next to its label in Arabic
+            val.setAlignment(Qt.AlignLeading | Qt.AlignVCenter)   # logical start: Qt mirrors it in Arabic
             cg.addWidget(val, i, 2)
         cg.setColumnStretch(2, 1)
         cov.lay.addLayout(cg)
+        cov.lay.addWidget(muted(pick("تغطية القراءات", "Reading coverage")))     # T8
+        reading_cov = wrap(coverage_summary(s, lang()), 10.5)
+        reading_cov.setTextFormat(Qt.PlainText)
+        cov.lay.addWidget(reading_cov)
+        cov.lay.addWidget(wrap(pick("إصدار النتيجة: ", "Result version: ") + case.version, 9, False, theme.MUTED))
         lay.addWidget(cov)
 
         # ---- trip summary ------------------------------------------------
         summ = Card()
-        summ.lay.addLayout(titled("gauge", tr("trip_summary")))
+        summ.lay.addLayout(titled(tr("trip_summary")))
         g = QGridLayout()
         for i, (ar, en, val) in enumerate(trip_summary(s, lang())):
             box = QVBoxLayout()
@@ -195,7 +250,7 @@ class ResultsPage(QWidget):
             main = [f for f in self.state.findings if f.confidence != "low" and f.category == "car"]
             data = [f for f in self.state.findings if f.confidence != "low" and f.category == "data"]
             low = [f for f in self.state.findings if f.confidence == "low"]
-            lay.addLayout(titled("results", tr("findings")))
+            lay.addLayout(titled(tr("findings")))
             if not main:
                 c = Card()
                 c.lay.addWidget(wrap((tr("no_findings") if not data else pick(
@@ -204,7 +259,7 @@ class ResultsPage(QWidget):
             for f in main:
                 lay.addWidget(FindingCard(f, self._show))
             if data:
-                lay.addLayout(titled("plug", pick("ملاحظات على القراءات", "Reading quality")))
+                lay.addLayout(titled(pick("ملاحظات على القراءات", "Reading quality")))
                 lay.addWidget(muted(pick(
                     "هنا الأوقات اللي الحساسات قالت فيها حاجات متناقضة أو مستحيلة فيزيائياً. البرنامج بيراجع الداتا "
                     "نفسها قبل ما يحكم على العربية.",
@@ -213,8 +268,9 @@ class ResultsPage(QWidget):
                 for f in data:
                     lay.addWidget(FindingCard(f, self._show))
             if low:
-                tog = button(("▾ " if self._show_low else "▸ ") + tr("less_important", n=len(low)), "link",
+                tog = button(tr("less_important", n=len(low)) + _disclosure(self._show_low), "link",
                              self._toggle_low)
+                self._toggles["low"] = tog
                 lay.addWidget(tog, 0, Qt.AlignLeft if lang() == "en" else Qt.AlignRight)
                 if self._show_low:
                     for f in low:
@@ -222,9 +278,9 @@ class ResultsPage(QWidget):
 
         # ---- how it works + disclaimer --------------------------------------
         how = Card()
-        how.lay.addWidget(button(("▾ " if self._show_methods else "▸ ") + tr("how_it_works"),
-                                 "link", self._toggle_methods),
-                          0, Qt.AlignLeft if lang() == "en" else Qt.AlignRight)
+        self._toggles["methods"] = button(tr("how_it_works") + _disclosure(self._show_methods),
+                                          "link", self._toggle_methods)
+        how.lay.addWidget(self._toggles["methods"], 0, Qt.AlignLeft if lang() == "en" else Qt.AlignRight)
         if self._show_methods:
             for k in ("how_rules", "how_consistency"):
                 how.lay.addWidget(wrap("• " + tr(k), 10.5))
@@ -237,10 +293,12 @@ class ResultsPage(QWidget):
 
     def _toggle_methods(self) -> None:
         self._show_methods = not self._show_methods
+        self._focus_after = "methods"
         self.rebuild()
 
     def _toggle_low(self) -> None:
         self._show_low = not self._show_low
+        self._focus_after = "low"
         self.rebuild()
 
     def _show(self, f: Finding) -> None:
