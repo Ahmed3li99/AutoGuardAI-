@@ -3,13 +3,68 @@ from __future__ import annotations
 
 import pandas as pd
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import (QAbstractItemView, QFrame, QGraphicsDropShadowEffect, QHBoxLayout, QHeaderView,
-                               QLabel, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
-from PySide6.QtGui import QColor
+from PySide6.QtWidgets import (
+    QAbstractItemView,
+    QFrame,
+    QGraphicsDropShadowEffect,
+    QHBoxLayout,
+    QHeaderView,
+    QLabel,
+    QMessageBox,
+    QPushButton,
+    QTableWidget,
+    QTableWidgetItem,
+    QVBoxLayout,
+    QWidget,
+)
 
 from app import theme
 from app.i18n import pick, tr
 from core.schema import CANONICAL_FIELDS
+
+
+def trip_duration(row) -> str:
+    """Nearest minute with Arabic number agreement; a trip under a minute says so instead of '0'. A file without
+    time has only a playback clock, so its real length is unknown (REV-022). Used by Home and My cars."""
+    from ai.explain import count_ar
+    if row.time_basis == "synthetic_clock":
+        return pick("غير معروفة (الملف بلا توقيت)", "unknown (no time in the file)")
+    seconds = row.duration_s
+    if pd.isna(seconds):                                     # nothing recorded
+        return pick("غير معروفة", "unknown")
+    if seconds < 60:
+        return pick("أقل من دقيقة", "under 1 min")
+    m = round(seconds / 60)
+    return pick(count_ar(m, "دقيقة", "دقيقتين", "دقائق", "دقيقة"), f"{m} min")
+
+
+def message_box(parent, title: str, text: str, warning: bool = False) -> QMessageBox:
+    """A message with its button in the interface language: the app loads no Qt translation, so Qt's own
+    'OK', 'Yes' and 'No' would stay English in the Arabic interface (T17)."""
+    box = QMessageBox(QMessageBox.Warning if warning else QMessageBox.Information, title, text, parent=parent)
+    box.addButton(pick("تمام", "OK"), QMessageBox.AcceptRole)
+    return box
+
+
+def tell(parent, title: str, text: str, warning: bool = False) -> None:
+    message_box(parent, title, text, warning).exec()
+
+
+def question_box(parent, title: str, text: str, yes: str) -> tuple[QMessageBox, QPushButton]:
+    """A question whose answer names the action ('Delete', not 'Yes'). Enter and Esc both pick Cancel, so a
+    stray key never deletes anything."""
+    box = QMessageBox(QMessageBox.Question, title, text, parent=parent)
+    yes_button = box.addButton(yes, QMessageBox.AcceptRole)
+    cancel = box.addButton(pick("إلغاء", "Cancel"), QMessageBox.RejectRole)
+    box.setDefaultButton(cancel)
+    box.setEscapeButton(cancel)
+    return box, yes_button
+
+
+def ask(parent, title: str, text: str, yes: str) -> bool:
+    box, yes_button = question_box(parent, title, text, yes)
+    box.exec()
+    return box.clickedButton() is yes_button
 
 
 def h1(text: str) -> QLabel:
@@ -68,14 +123,14 @@ class Card(QFrame):
             eff = QGraphicsDropShadowEffect(self)
             eff.setBlurRadius(18)
             eff.setOffset(0, 2)
-            eff.setColor(QColor(20, 40, 80, 22))
+            eff.setColor(theme.shadow_color())
             self.setGraphicsEffect(eff)
 
 
 class Pill(QLabel):
-    def __init__(self, text: str = "", fg: str = theme.MUTED, bg: str = "#EEF1F5"):
+    def __init__(self, text: str = "", fg: str | None = None, bg: str | None = None):
         super().__init__()
-        self.set(text, fg, bg)
+        self.set(text, fg or theme.MUTED, bg or theme.NEUTRAL_SOFT)      # read at build time (T16)
 
     def set(self, text: str, fg: str, bg: str) -> None:
         self.setText(text)
@@ -84,14 +139,14 @@ class Pill(QLabel):
 
 # Backwards-compatible name used by older widgets.
 class Badge(Pill):
-    def __init__(self, text: str = "", color: str = theme.MUTED):
-        super().__init__(text, "white", color)
+    def __init__(self, text: str = "", color: str | None = None):
+        super().__init__(text, theme.ON_STATUS, color or theme.MUTED)
 
     def set(self, text: str, color: str, bg: str | None = None) -> None:  # type: ignore[override]
         if bg is not None:
             super().set(text, color, bg)
         else:
-            super().set(text, "white", color)
+            super().set(text, theme.ON_STATUS, color)
 
 
 SIGNAL_LABELS = {
@@ -130,11 +185,17 @@ class ValueCard(Card):
         row.addWidget(self.value)
         row.addWidget(self.unit, 0, Qt.AlignBottom)
         row.addStretch()
+        self.state_lbl = QLabel("")                  # the severity in words, beside its colour (T17, check 4)
+        self.state_lbl.setStyleSheet("font-weight:700; background:transparent")
         self.lay.addWidget(self.title)
         self.lay.addLayout(row)
+        self.lay.addWidget(self.state_lbl)
         self.setMinimumWidth(150)
 
-    def update_value(self, v: float | None, available: bool = True, color: str | None = None) -> None:
+    def update_value(self, v: float | None, available: bool = True, color: str | None = None,
+                     severity_text: str = "") -> None:
+        self.state_lbl.setText(severity_text if available else "")
+        self.state_lbl.setStyleSheet(f"font-weight:700; color:{color or theme.MUTED}; background:transparent")
         if not available:
             self.value.setText(tr("na"))
             self.value.setStyleSheet(f"font-size:16pt; font-weight:600; color:{theme.MUTED}; background:transparent")
@@ -169,6 +230,8 @@ def fill_table(table: QTableWidget, df: pd.DataFrame, max_rows: int | None = Non
                 txt = "" if v != v else float_fmt.format(v)
             else:
                 txt = "" if v is None else str(v)
+            if txt[:1] == "-" and txt[1:2].isdigit():
+                txt = "‎" + txt                   # keeps the minus in front in a right-to-left table (T17)
             item = QTableWidgetItem(txt)
             item.setFlags(item.flags() & ~Qt.ItemIsEditable)
             table.setItem(i, j, item)

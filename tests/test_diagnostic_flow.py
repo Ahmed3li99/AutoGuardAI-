@@ -104,17 +104,17 @@ def test_historical_session_without_scan(tmp_path):
 
 
 @pytest.mark.parametrize("language", ["en", "ar"])
-def test_code_visible_in_results_and_pdf(tmp_path, language):
+def test_code_visible_in_results_and_pdf(qapp, tmp_path, language):
     import sklearn  # noqa: F401 - load scientific stack before Qt's import hook
     pytest.importorskip("PySide6")
     pymupdf = pytest.importorskip("pymupdf")
     from app.state import AppState
-    from PySide6.QtWidgets import QApplication, QLabel
+    from PySide6.QtWidgets import QLabel
     from app.i18n import lang, set_lang
     from app.pages.results_page import ResultsPage
     from reporting.pdf_export import build_pdf_report
 
-    app = QApplication.instance() or QApplication([])
+    app = qapp
     repo = Repository(connect(tmp_path / "screen.sqlite3"))
     sid = repo.save_session(acquire([("P0118", "ECT circuit high")], True))
     loaded, quality = repo.load_session(sid)
@@ -207,17 +207,16 @@ def test_diagnostic_csv_and_history_brief(tmp_path):
 
 
 @pytest.mark.parametrize("language", ["en", "ar"])
-def test_history_column_and_codes_export_button(tmp_path, language):
+def test_history_column_and_codes_export_button(qapp, tmp_path, language):
     import sklearn  # noqa: F401 - load scientific stack before Qt's import hook
     pytest.importorskip("PySide6")
-    from PySide6.QtWidgets import QApplication
 
     from app.i18n import lang, set_lang
     from app.pages.home_page import HomePage
     from app.pages.report_page import ReportPage
     from app.state import AppState
 
-    app = QApplication.instance() or QApplication([])
+    app = qapp
     repo = Repository(connect(tmp_path / "ui.sqlite3"))
     sid = repo.save_session(acquire([("P0118", "ECT circuit high")], True))
     plain = acquire([], None, read=False)

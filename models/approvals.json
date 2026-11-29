@@ -29,6 +29,15 @@
         "moment-1-small@411e288267+zero-shot+thr-carobd-v1-2026-10-22",
         "moment-1-small@411e288267+carobd-adapted+thr-carobd-v1-2026-10-22"
       ]
+    },
+    "expected_range_rpm": {
+      "status": "research",
+      "decided": "2026-11-28",
+      "reason": "Development check only (T12, data/processed/expected_range_comparison.json): protocol expected-range-rpm-v1 is a draft and no sealed final test set exists, so the highest possible decision is insufficient evidence. On 25 VED calibration cars both variants narrow the range (M3 0.38 and 0.50 against 0.21 for the context baseline) but stay far below 0.90, raise false alarms above the baseline in both contexts (1.36 and 1.65 per hour against 0.93; the comparison rule fails) and above the 0.5 per hour cap, and exceed the 5 ms per recording minute cost limit. Not used by the app or the verdict.",
+      "versions_reviewed": [
+        "expected-range-rpm-qr-speed_only-v1",
+        "expected-range-rpm-qr-trip_history-v1"
+      ]
     }
   }
 }

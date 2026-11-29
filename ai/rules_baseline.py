@@ -7,6 +7,7 @@ single noisy sample does not raise an alert.
 """
 from __future__ import annotations
 
+import math
 from dataclasses import asdict, dataclass
 
 import numpy as np
@@ -33,6 +34,25 @@ class RuleConfig:
 
     def to_dict(self) -> dict:
         return asdict(self)
+
+
+# Time limits run on the one-second grid: whole seconds, with the least value each detector can use.
+# The frozen-reading window needs at least two samples; a 0 or 0.5 s window stopped the analysis (REV-030).
+WHOLE_SECONDS_MIN = {"coolant_min_duration_s": 0, "voltage_min_duration_s": 0, "rpm_min_duration_s": 0,
+                     "stuck_window_s": 2}
+
+
+def rule_value_ok(name: str, value) -> bool:
+    """Whether a saved or entered limit can be used by the rules as it is."""
+    try:
+        v = float(value)
+    except (TypeError, ValueError):
+        return False
+    if not math.isfinite(v):
+        return False
+    if name in WHOLE_SECONDS_MIN:
+        return v.is_integer() and v >= WHOLE_SECONDS_MIN[name]
+    return True
 
 
 RULE_RATIONALE = {

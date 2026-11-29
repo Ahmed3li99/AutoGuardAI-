@@ -3,17 +3,35 @@ from __future__ import annotations
 
 import pandas as pd
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout,
-                               QLineEdit, QMessageBox, QProgressBar, QSpinBox, QTableWidget, QTableWidgetItem, QVBoxLayout,
-                               QWidget)
+from PySide6.QtWidgets import (
+    QCheckBox,
+    QComboBox,
+    QDialog,
+    QDialogButtonBox,
+    QFormLayout,
+    QHBoxLayout,
+    QLineEdit,
+    QProgressBar,
+    QScrollArea,
+    QSpinBox,
+    QTableWidget,
+    QTableWidgetItem,
+    QVBoxLayout,
+    QWidget,
+)
 
-from ai.explain import display_name
-from ai.personal import MIN_MINUTES, MIN_TRIPS, forget_personal_model, has_personal_model, readiness, \
-    train_personal_model
+from ai.explain import display_name, scan_brief
+from ai.personal import (
+    MIN_MINUTES,
+    MIN_TRIPS,
+    forget_personal_model,
+    has_personal_model,
+    readiness,
+    train_personal_model,
+)
 from app.i18n import lang, pick
 from app.state import AppState, Worker
-from app.widgets.common import Card, button, h2, muted, wrap
-
+from app.widgets.common import Card, ask, button, h2, muted, tell, trip_duration, wrap
 
 POWERTRAINS = [("", "مش معروف", "Unknown"), ("ice", "بنزين / ديزل", "Petrol / diesel"),
                ("hybrid", "هايبرد (أو plug-in)", "Hybrid (or plug-in)"), ("ev", "كهربا", "Electric")]
@@ -41,6 +59,8 @@ class NewCarDialog(QDialog):
                        (pick("نوع المحرك", "Engine type"), self.powertrain)):
             f.addRow(lab, w)
         bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        bb.button(QDialogButtonBox.Ok).setText(pick("احفظ", "Save"))
+        bb.button(QDialogButtonBox.Cancel).setText(pick("إلغاء", "Cancel"))
         bb.accepted.connect(self.accept)
         bb.rejected.connect(self.reject)
         f.addRow(bb)
@@ -53,8 +73,17 @@ class CarsDialog(QDialog):
         self.repo = state.repo
         self.setWindowTitle(pick("عربياتي — اتعلّم عربيتك", "My cars — learn your car"))
         self.resize(1100, 780)
-        lay = QVBoxLayout(self)
-        lay.setContentsMargins(20, 16, 20, 16)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 16)
+        # The cards scroll instead of squeezing when the text is larger than the window (T17, check 8).
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QScrollArea.NoFrame)
+        body = QWidget()
+        scroll.setWidget(body)
+        outer.addWidget(scroll, 1)
+        lay = QVBoxLayout(body)
+        lay.setContentsMargins(20, 16, 20, 0)
         lay.setSpacing(12)
 
         top = Card()
@@ -68,10 +97,12 @@ class CarsDialog(QDialog):
         self.cars = QComboBox()
         self.cars.currentIndexChanged.connect(self.refresh)
         row.addWidget(self.cars, 1)
-        row.addWidget(button("+  " + pick("عربية جديدة", "New car"), "", self.new_car))
+        self.b_new = button(pick("عربية جديدة", "New car"), "", self.new_car)
+        row.addWidget(self.b_new)
         self.b_active = button(pick("خليها عربيتي الحالية", "Make it my current car"), "", self.make_active)
         row.addWidget(self.b_active)
-        row.addWidget(button(pick("امسح العربية", "Delete car"), "danger", self.delete_car))
+        self.b_delete = button(pick("امسح العربية", "Delete car"), "danger", self.delete_car)
+        row.addWidget(self.b_delete)
         top.lay.addLayout(row)
         prow = QHBoxLayout()
         prow.addWidget(muted(pick("نوع المحرك:", "Engine type:")))
@@ -104,7 +135,7 @@ class CarsDialog(QDialog):
         learn.lay.addWidget(self.model_lbl)
         lay.addWidget(learn)
 
-        trips = Card()
+        trips = self.trips_card = Card()
         trips.lay.addWidget(h2(pick("الرحلات", "Trips")))
         trips.lay.addWidget(muted(pick(
             "علّم على الرحلات اللي تبع العربية دي، وبعدين على اللي إنت متأكد إنها كانت عادية وسليمة. "
@@ -113,12 +144,16 @@ class CarsDialog(QDialog):
             "confirmed warning cannot be a reference, so the app never learns a problem as 'normal'.")))
         self.table = QTableWidget()
         self.table.verticalHeader().setVisible(False)
+        self.table.setMinimumHeight(180)                  # header and about four trips, never one squeezed row
         trips.lay.addWidget(self.table, 1)
         lay.addWidget(trips, 1)
+        lay.addStretch(0)                     # takes the space while the trips card is hidden
         bb = QHBoxLayout()
+        bb.setContentsMargins(20, 0, 20, 0)
         bb.addStretch()
-        bb.addWidget(button(pick("قفل", "Close"), "", self.accept))
-        lay.addLayout(bb)
+        self.b_close = button(pick("قفل", "Close"), "", self.accept)
+        bb.addWidget(self.b_close)
+        outer.addLayout(bb)                               # Close stays in view outside the scrolling cards
         self._fill_cars()
 
     # ---- cars --------------------------------------------------------------
@@ -128,7 +163,8 @@ class CarsDialog(QDialog):
         active = self.repo.get_setting("active_vehicle_id")
         for v in self.repo.list_vehicles():
             label = " ".join(str(x) for x in (v["name"], v["make"] or "", v["model"] or "", v["year"] or "") if x).strip()
-            self.cars.addItem(("★ " if v["id"] == active else "") + label, v["id"])
+            current = pick(" (الحالية)", " (current)") if v["id"] == active else ""
+            self.cars.addItem(label + current, v["id"])
         idx = self.cars.findData(select if select is not None else active)
         self.cars.setCurrentIndex(max(idx, 0))
         self.cars.blockSignals(False)
@@ -160,10 +196,10 @@ class CarsDialog(QDialog):
         vid = self.vid()
         if vid is None:
             return
-        if QMessageBox.question(self, pick("امسح العربية", "Delete car"),
-                                pick("تمسح العربية والموديل اللي اتعلمه؟ الرحلات نفسها هتفضل.",
-                                     "Delete this car and its learned model? The trips themselves are kept.")) \
-                != QMessageBox.Yes:
+        if not ask(self, pick("امسح العربية", "Delete car"),
+                   pick("تمسح العربية والموديل اللي اتعلمه؟ الرحلات نفسها هتفضل.",
+                        "Delete this car and its learned model? The trips themselves are kept."),
+                   pick("امسح", "Delete")):
             return
         forget_personal_model(self.repo, vid)
         self.repo.delete_vehicle(vid)
@@ -176,18 +212,21 @@ class CarsDialog(QDialog):
     def refresh(self) -> None:
         vid = self.vid()
         has = vid is not None
-        for b in (self.b_active, self.b_learn, self.b_forget, self.powertrain):
+        for b in (self.b_active, self.b_delete, self.b_learn, self.b_forget, self.powertrain):
             b.setEnabled(has)
+        self.progress.setVisible(has)                    # no "0%" for a car that does not exist (T17)
         self.powertrain.blockSignals(True)
         self.powertrain.setCurrentIndex(max(0, self.powertrain.findData(self.repo.vehicle_fuel(vid))))
         self.powertrain.blockSignals(False)
         self.active_lbl.setText(pick("مفيش عربيات لسه — اعمل عربية جديدة.", "No cars yet — add one.") if not has else
-                                pick("الرحلات الجديدة اللي هتفتحها بتتسجل تلقائي على عربيتك الحالية (★).",
-                                     "New trips you open are assigned automatically to your current car (★)."))
+                                pick("الرحلات الجديدة اللي هتفتحها بتتسجل تلقائي على عربيتك الحالية.",
+                                     "New trips you open are assigned automatically to your current car."))
+        self.trips_card.setVisible(has)                  # no empty table before there is a car
         if not has:
             self.table.setRowCount(0)
             self.progress.setValue(0)
-            self.learn_lbl.setText("")
+            self.learn_lbl.setText(pick("ضيف عربية الأول، وبعدها علّم على رحلاتها السليمة عشان يتعلّمها.",
+                                        "Add a car first, then tick its normal trips so the app can learn it."))
             self.model_lbl.setText("")
             return
         r = readiness(self.repo, vid)
@@ -195,7 +234,7 @@ class CarsDialog(QDialog):
         self.progress.setFormat(pick(f"{r['trips']} من {MIN_TRIPS} رحلات · {r['minutes']:.0f} من {MIN_MINUTES:.0f} دقيقة",
                                      f"{r['trips']} of {MIN_TRIPS} trips · {r['minutes']:.0f} of {MIN_MINUTES:.0f} min"))
         if r["ready"]:
-            msg = pick("جاهز تتعلّم ✓", "Ready to learn ✓")
+            msg = pick("جاهز تتعلّم.", "Ready to learn.")
             if r["trips"] < r["recommended_trips"]:
                 msg += pick(f" — والنتيجة بتبقى أدق بكتير مع {r['recommended_trips']} رحلات.",
                             f" — results get much more reliable with {r['recommended_trips']} trips.")
@@ -248,32 +287,46 @@ class CarsDialog(QDialog):
         self.table.setRowCount(len(df))
         for i, r in enumerate(df.itertuples()):
             sid = int(r.id)
+            trip = display_name(r.source_name, lang())
             assigned = not pd.isna(r.vehicle_profile_id)
             mine = assigned and int(r.vehicle_profile_id) == vid
             other = assigned and not mine
-            for j, txt in enumerate((display_name(r.source_name, lang()), str(r.created_at)[:16],
-                                     f"{int(r.duration_s) // 60} min")):
+            for j, txt in enumerate((trip, str(r.created_at)[:16], trip_duration(r))):
                 it = QTableWidgetItem(txt)
                 it.setFlags(it.flags() & ~Qt.ItemIsEditable)
                 self.table.setItem(i, j, it)
+            stale = bool(getattr(r, "needs_reanalysis", False))      # REV-008: analysis predates a correction
+            followup = bool(getattr(r, "scan_followup", False))       # REV-029: a code or a lit MIL in its scan
             if pd.isna(r.last_run_id):
                 status = pick("لسه ماتحللتش", "not analysed")
             elif r.n_rule_warnings:
                 status = pick(f"{int(r.n_rule_warnings)} تحذير", f"{int(r.n_rule_warnings)} warning(s)")
             else:
-                status = pick("✓ مفيش تحذيرات", "✓ no warnings")
+                status = pick("مفيش تحذيرات", "no warnings")      # a fact, not a health badge (check 6)
+            if followup:                                         # the fault evidence is never hidden
+                status = scan_brief(r.meta_json, lang()) + " · " + status
+            if stale:
+                status = pick("محتاجة إعادة تحليل · ", "needs re-analysis · ") + status
             it = QTableWidgetItem(status)
             it.setFlags(it.flags() & ~Qt.ItemIsEditable)
             self.table.setItem(i, 3, it)
             cb_car = QCheckBox(pick("(عربية تانية)", "(other car)") if other else "")
             cb_car.setChecked(bool(mine))
+            cb_car.setAccessibleName(f"{trip}: {heads[4]}")
             cb_car.toggled.connect(lambda on, s=sid: self._assign(s, on))
             self.table.setCellWidget(i, 4, _centered(cb_car))
             cb_ref = QCheckBox()
+            cb_ref.setAccessibleName(f"{trip}: {heads[5]}")
             cb_ref.setChecked(bool(mine and r.is_reference))
-            allowed = bool(mine) and not pd.isna(r.last_run_id) and not r.n_rule_warnings
+            allowed = bool(mine) and not pd.isna(r.last_run_id) and not r.n_rule_warnings and not stale                 and not followup
             cb_ref.setEnabled(allowed or bool(mine and r.is_reference))
-            if mine and r.n_rule_warnings:
+            if mine and stale:
+                cb_ref.setToolTip(pick("التحليل المحفوظ أقدم من تصحيح قراءة الفولت — أعد تحليل الرحلة الأول",
+                                       "The saved analysis predates the voltage correction — re-analyse the trip first"))
+            elif mine and followup:
+                cb_ref.setToolTip(pick("فيها كود عطل أو لمبة الأعطال مضاءة — مينفعش تبقى مرجعية",
+                                       "Has a trouble code or a lit MIL — cannot be a reference"))
+            elif mine and r.n_rule_warnings:
                 cb_ref.setToolTip(pick("فيها تحذير مؤكد — مينفعش تبقى مرجعية", "Has a confirmed warning — cannot be a reference"))
             cb_ref.toggled.connect(lambda on, s=sid: self._reference(s, on))
             self.table.setCellWidget(i, 5, _centered(cb_ref))
@@ -290,10 +343,12 @@ class CarsDialog(QDialog):
         except ValueError as e:
             msg = {"confirmed warning": pick("الرحلة دي فيها تحذير مؤكد، فمينفعش تبقى مرجعية — وإلا البرنامج هيتعلم "
                                              "المشكلة على إنها طبيعي.", str(e)),
+                   "trouble code": pick("الرحلة دي فيها كود عطل أو لمبة الأعطال مضاءة، فمينفعش تبقى مرجعية.",
+                                        str(e)),
                    "Analyse": pick("حلّل الرحلة الأول (افتحها من الرئيسية).", str(e)),
                    "Assign": pick("علّم إن الرحلة تبع العربية دي الأول.", str(e))}
-            QMessageBox.warning(self, pick("مينفعش", "Not allowed"),
-                                next((v for k, v in msg.items() if k in str(e)), str(e)))
+            tell(self, pick("مينفعش", "Not allowed"), next((v for k, v in msg.items() if k in str(e)), str(e)),
+                 warning=True)
         self.refresh()
 
     # ---- learning ------------------------------------------------------------
@@ -309,15 +364,15 @@ class CarsDialog(QDialog):
     def _learned(self, info: dict) -> None:
         self.state.reload_registry()
         self.refresh()
-        QMessageBox.information(self, pick("تم", "Done"), pick(
-            "اتعلّمت عربيتك ✓ — الرحلات الجديدة بتاعتها هتتحكم عليها بالموديل الخاص. لو عايز تطبقه على رحلة قديمة "
+        tell(self, pick("تم", "Done"), pick(
+            "اتعلّمت عربيتك — الرحلات الجديدة بتاعتها هتتحكم عليها بالموديل الخاص. لو عايز تطبقه على رحلة قديمة "
             "افتحها ودوس «حلّل تاني».",
-            "Your car has been learned ✓ — its new trips will be judged with the personal model. To apply it to an "
+            "Your car has been learned — its new trips will be judged with the personal model. To apply it to an "
             "older trip, open it and press “Analyse again”."))
 
     def _learn_failed(self, msg: str) -> None:
         self.refresh()
-        QMessageBox.warning(self, pick("مقدرتش أتعلّم", "Could not learn"), msg)
+        tell(self, pick("مقدرتش أتعلّم", "Could not learn"), msg, warning=True)
 
     def forget(self) -> None:
         forget_personal_model(self.repo, self.vid())

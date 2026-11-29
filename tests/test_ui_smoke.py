@@ -7,15 +7,14 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 
 @pytest.fixture
-def window(tmp_path):
+def window(qapp, tmp_path):
     pytest.importorskip("PySide6")
-    from PySide6.QtWidgets import QApplication
 
     from app.main_window import MainWindow
     from app.state import AppState
     from database.connection import connect
     from database.repositories import Repository
-    app = QApplication.instance() or QApplication([])  # noqa: F841 - must stay referenced while Qt runs
+    app = qapp  # noqa: F841 - must stay referenced while Qt runs
     st = AppState(Repository(connect(tmp_path / "ui.sqlite3")))
     w = MainWindow(st)
     yield app, st, w

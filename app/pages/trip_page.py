@@ -4,8 +4,17 @@ from __future__ import annotations
 import numpy as np
 import pyqtgraph as pg
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QCheckBox, QComboBox, QGridLayout, QHBoxLayout, QLabel, QSlider, QStackedLayout, QVBoxLayout,
-                               QWidget)
+from PySide6.QtWidgets import (
+    QCheckBox,
+    QComboBox,
+    QGridLayout,
+    QHBoxLayout,
+    QLabel,
+    QSlider,
+    QStackedLayout,
+    QVBoxLayout,
+    QWidget,
+)
 
 from ai.explain import display_name, mmss
 from app import icons, theme
@@ -17,7 +26,7 @@ from core.schema import CANONICAL_FIELDS, PRIMARY_SIGNALS, TIME_COL, TimeBasis
 
 MAX_POINTS = 3600
 CARD_SIGNALS = ["speed_kmh", "rpm", "coolant_temp_c", "control_module_voltage"]
-DEFAULT_PLOTS = ["speed_kmh", "rpm", "coolant_temp_c", "control_module_voltage"]
+DEFAULT_PLOTS = CARD_SIGNALS                    # the charted signals start as the four cards (one list)
 
 
 class TripPage(QWidget):
@@ -63,19 +72,20 @@ class TripPage(QWidget):
         self.b_play = button(tr("play"), "primary", self._play)
         self.b_pause = button(tr("pause"), "", state.pause)
         self.b_stop = button(tr("stop"), "", state.stop_replay)
-        self.b_play.setIcon(icons.icon("play", "#FFFFFF", size=16))
+        self.b_play.setIcon(icons.icon("play", theme.ON_PRIMARY, size=16))
         self.b_pause.setIcon(icons.icon("pause", theme.TEXT, size=16))
         self.b_stop.setIcon(icons.icon("stop", theme.TEXT, size=16))
         self.speed = QComboBox()
         for s in ALLOWED_SPEEDS:
             self.speed.addItem(f"{s:g}×", s)
-        self.speed.setCurrentIndex(2)
+        self.speed.setCurrentIndex(ALLOWED_SPEEDS.index(state.replay_speed))   # kept across rebuilds (REV-021)
         self.speed.currentIndexChanged.connect(lambda _: state.set_speed(self.speed.currentData()))
         for w in (self.b_play, self.b_pause, self.b_stop, QLabel(tr("speed")), self.speed):
             row.addWidget(w)
         self.slider = QSlider(Qt.Horizontal)
         self.slider.setRange(0, 1000)
-        self.slider.sliderMoved.connect(self._seek)
+        self.slider.setLayoutDirection(Qt.LeftToRight)   # time runs left to right, like the charts (T17)
+        self.slider.valueChanged.connect(self._seek)     # mouse and keyboard; ticks set it with signals blocked
         row.addWidget(self.slider, 1)
         self.time_lbl = QLabel("00:00 / 00:00")
         self.time_lbl.setStyleSheet("font-size:12pt; font-weight:600; background:transparent")
@@ -91,12 +101,15 @@ class TripPage(QWidget):
         self.checks: dict[str, QCheckBox] = {}
         for s in PRIMARY_SIGNALS:
             cb = QCheckBox(signal_label(s))
-            cb.setChecked(s in DEFAULT_PLOTS)
-            cb.toggled.connect(lambda _=False: self._rebuild_plots())
+            cb.setChecked(s in self._chosen())
+            cb.toggled.connect(lambda _=False: self._choice_changed())
             self.checks[s] = cb
             sel.addWidget(cb)
         sel.addStretch()
         chart.lay.addLayout(sel)
+        self.chart_note = muted("")                      # why the chart is empty, when it is (T17, check 7)
+        self.chart_note.hide()
+        chart.lay.addWidget(self.chart_note)
         self.glw = pg.GraphicsLayoutWidget()
         self.glw.setBackground(theme.CARD)
         chart.lay.addWidget(self.glw, 1)
@@ -104,6 +117,7 @@ class TripPage(QWidget):
 
         self.curves: dict[str, pg.PlotDataItem] = {}
         self.plots: list[pg.PlotItem] = []
+        self.region_labels: list[str] = []
         self._focus: tuple[float, float] | None = None
         state.session_changed.connect(self._on_session)
         state.analysis_changed.connect(self._rebuild_plots)
@@ -129,11 +143,20 @@ class TripPage(QWidget):
         tb = {TimeBasis.RELATIVE_RECORDED: "time_basis_relative", TimeBasis.SYNTHETIC_CLOCK: "time_basis_synthetic",
               TimeBasis.ABSOLUTE: "time_basis_absolute"}[s.meta.time_basis]
         self.note.setText(tr("replay_note") + "  ·  " + pick("محور الوقت: ", "Time axis: ") + tr(tb))
-        for sig, cb in self.checks.items():
+        chosen = self._chosen()
+        for sig, cb in self.checks.items():          # the state's choice, limited to what this trip has
+            cb.blockSignals(True)
             cb.setEnabled(sig in s.signals)
-            if sig not in s.signals:
-                cb.setChecked(False)
+            cb.setChecked(sig in s.signals and sig in chosen)
+            cb.blockSignals(False)
         self.state.set_speed(self.speed.currentData())
+        self._rebuild_plots()
+
+    def _chosen(self) -> list[str]:
+        return self.state.plot_signals if self.state.plot_signals is not None else DEFAULT_PLOTS
+
+    def _choice_changed(self) -> None:
+        self.state.plot_signals = [sig for sig, cb in self.checks.items() if cb.isChecked()]
         self._rebuild_plots()
 
     def _selected(self) -> list[str]:
@@ -144,9 +167,18 @@ class TripPage(QWidget):
         self.glw.clear()
         self.curves.clear()
         self.plots = []
+        self.region_labels = []
         s = self.state.session
         if s is None:
+            self.chart_note.hide()
             return
+        if not self._selected():
+            charted = any(sig in s.signals for sig in self.checks)
+            self.chart_note.setText(pick("اختار إشارة واحدة على الأقل عشان تظهر على الرسم.",
+                                         "Select at least one signal to chart.") if charted else
+                                    pick("الرحلة دي مفيهاش أي إشارة من اللي بتترسم.",
+                                         "This trip has no signal that can be charted."))
+        self.chart_note.setVisible(not self._selected())
         first = None
         for k, sig in enumerate(self._selected()):
             p = self.glw.addPlot(row=k, col=0)
@@ -168,7 +200,12 @@ class TripPage(QWidget):
                                           brush=pg.mkBrush(theme.SEVERITY_COLORS[f.severity] + "33"),
                                           pen=pg.mkPen(None))
                 reg.setZValue(-10)
-                p.addItem(reg)
+                p.addItem(reg, ignoreBounds=True)        # the data, not the shading, sets the zoom
+                if k == 0:                               # the window is named, not only coloured (check 4)
+                    text = tr("sev_" + f.severity)
+                    pg.InfLineLabel(reg.lines[0], text=text, position=0.92, movable=False,
+                                    color=theme.SEVERITY_COLORS[f.severity])
+                    self.region_labels.append(text)
             self.plots.append(p)
         if self.plots:
             self.plots[-1].setLabel("bottom", pick("الوقت (ثانية)", "time (s)"))
@@ -177,18 +214,26 @@ class TripPage(QWidget):
             first.setXRange(*self._focus, padding=0)
 
     # ---- replay -------------------------------------------------------------
-    def _play(self) -> None:
+    def _release_focus(self) -> None:
+        """Leave a 'show on chart' window: the charts follow the playhead again."""
         self._focus = None
+        for p in self.plots:
+            p.enableAutoRange()
+
+    def _play(self) -> None:
+        self._release_focus()
         self.state.play()
 
     def _seek(self, v: int) -> None:
         e = self.state.engine
         if e:
-            self._focus = None
+            self._release_focus()
             self.state.seek(e.duration_s * v / 1000.0)
 
     def _on_state(self, st: str) -> None:
         self.b_play.setText(tr("resume") if st == "paused" else tr("play"))
+        if st in ("playing", "stopped") and self._focus is not None:
+            self._release_focus()
 
     def _on_focus(self, t0: float, t1: float) -> None:
         e = self.state.engine
@@ -217,7 +262,8 @@ class TripPage(QWidget):
         for sig, card in self.cards.items():
             avail = sig in s.signals
             val = None if row is None or not avail else float(row[sig])
-            card.update_value(val, avail, theme.SEVERITY_COLORS.get(active.get(sig)))
+            sev = active.get(sig)
+            card.update_value(val, avail, theme.SEVERITY_COLORS.get(sev), tr("sev_" + sev) if sev else "")
         self.slider.blockSignals(True)
         self.slider.setValue(int(1000 * e.elapsed_s / e.duration_s) if e.duration_s else 0)
         self.slider.blockSignals(False)

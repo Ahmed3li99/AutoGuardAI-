@@ -78,3 +78,44 @@ def export_diagnostic_csv(session: NormalizedSession, path: str | Path, session_
     path = Path(path)
     diagnostic_scan_frame(session, session_db_id).to_csv(path, index=False, encoding="utf-8-sig")
     return path
+
+
+RESULT_COLUMNS = ["row", "session_id", "source", "data_origin", "result_version", "status", "level", "headline",
+                  "scan_state", "checks_ran", "checks_missed", "partial", "data_quality", "valid_share",
+                  "severity", "severity_basis", "cause_confidence", "conflicts", "signal", "detectors",
+                  "detection_confidence", "category", "t_start_s", "t_end_s", "code", "scan_kind",
+                  "code_source", "definition", "module"]
+
+
+def case_result_frame(case, session: NormalizedSession, session_db_id: int | None = None,
+                      lang: str = "en") -> pd.DataFrame:
+    """The case result (ai/case_result.py, T13) as CSV: one summary row with the status, the four axes,
+    the conflicts and the version, then one row per conclusion with its evidence. ``lang`` picks the
+    language of the human text (headline, finding titles); column names and codes stay the same (REV-019)."""
+    text = "ar" if lang == "ar" else "en"
+    base = {"session_id": session_db_id, "source": session.meta.source_name,
+            "data_origin": session.meta.origin.value, "result_version": case.version}
+    c, dq, sev = case.completeness, case.data_quality, case.severity
+    rows = [{**base, "row": "summary", "status": case.status, "level": case.level, "headline": case.headline[text],
+             "scan_state": c["scan"]["state"], "checks_ran": ";".join(c["checks"]["ran"]),
+             "checks_missed": ";".join(c["checks"]["missed"]), "partial": c["partial"],
+             "data_quality": dq["status"], "valid_share": dq["valid_share"], "severity": sev["level"],
+             "severity_basis": ";".join(sev["basis"]), "cause_confidence": case.cause["confidence"],
+             "conflicts": ";".join(x["kind"] for x in case.conflicts)}]
+    for x in case.conclusions:
+        if x["kind"] == "finding":
+            rows.append({**base, "row": "finding", "severity": x["severity"], "signal": x["signal"],
+                         "detectors": ";".join(x["detectors"]), "detection_confidence": x["detection_confidence"],
+                         "category": x["category"], "t_start_s": x["t_start_s"], "t_end_s": x["t_end_s"],
+                         "headline": x[f"title_{text}"]})
+        else:
+            rows.append({**base, "row": "code", "code": x["code"], "scan_kind": x["scan_kind"],
+                         "code_source": x["source"], "definition": x["definition"], "module": x["module"]})
+    return pd.DataFrame(rows, columns=RESULT_COLUMNS)
+
+
+def export_result_csv(case, session: NormalizedSession, path: str | Path, session_db_id: int | None = None,
+                      lang: str = "en") -> Path:
+    path = Path(path)
+    case_result_frame(case, session, session_db_id, lang).to_csv(path, index=False, encoding="utf-8-sig")
+    return path

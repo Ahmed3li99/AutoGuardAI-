@@ -2,9 +2,20 @@
 from __future__ import annotations
 
 from PySide6.QtCore import QSize, Qt
-from PySide6.QtWidgets import (QApplication, QButtonGroup, QDialog, QFrame, QHBoxLayout, QLabel, QMainWindow,
-                               QMessageBox, QStackedWidget, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (
+    QApplication,
+    QButtonGroup,
+    QDialog,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QMainWindow,
+    QStackedWidget,
+    QVBoxLayout,
+    QWidget,
+)
 
+from ai.explain import count_ar
 from app import icons, theme
 from app.i18n import pick, set_lang, tr
 from app.pages.ai_page import AIPage
@@ -16,7 +27,7 @@ from app.pages.results_page import ResultsPage
 from app.pages.settings_page import SettingsPage
 from app.pages.trip_page import TripPage
 from app.state import AppState
-from app.widgets.common import Pill, button
+from app.widgets.common import Pill, button, tell
 
 SCREENS = ["home", "trip", "results", "report"]
 
@@ -28,9 +39,13 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.state = state
         self.resize(1360, 880)
-        state.error.connect(lambda msg: QMessageBox.warning(self, tr("error"), msg))
+        state.error.connect(lambda msg: tell(self, tr("error"), msg, warning=True))
         state.busy_changed.connect(self._busy)
         state.session_changed.connect(self._mode)
+        state.appearance_changed.connect(lambda _choice: self._apply_appearance())
+        self._apply_theme()                       # T16: before the pages read their colours
+        hints = QApplication.instance().styleHints()
+        hints.colorSchemeChanged.connect(self._system_scheme_changed)
         self.build()
 
     # ---- construction (re-run on language change) ---------------------------
@@ -59,9 +74,10 @@ class MainWindow(QMainWindow):
         self.nav_buttons = {}
         for key in SCREENS:
             b = button(tr("nav_" + key), "nav")
-            b.setIcon(icons.icon(NAV_ICONS[key], theme.ON_NAVY_MUTED, "#FFFFFF", 18, pad=5))
+            b.setIcon(icons.icon(NAV_ICONS[key], theme.ON_NAVY_MUTED, theme.ON_CHROME_STRONG, 18, pad=5))
             b.setIconSize(QSize(28, 18))
             b.setCheckable(True)
+            b.setFocusPolicy(Qt.TabFocus)          # keyboard focus only: a click leaves no second "selected" frame
             b.clicked.connect(lambda _=False, k=key: self.navigate(k))
             self.nav_group.addButton(b)
             self.nav_buttons[key] = b
@@ -93,6 +109,9 @@ class MainWindow(QMainWindow):
             old.deleteLater()
         self.navigate("results" if self.state.session is not None else "home")
         self._mode()
+        # Start with focus on the window itself: no control shows a focus ring until Tab is pressed (T17).
+        self.setFocusPolicy(Qt.StrongFocus)
+        self.setFocus(Qt.OtherFocusReason)
 
     def navigate(self, key: str) -> None:
         key = key.lower()
@@ -103,6 +122,36 @@ class MainWindow(QMainWindow):
 
     def current(self) -> str:
         return next(k for k, p in self.pages.items() if p is self.stack.currentWidget())
+
+    # ---- colour mode (T16) ------------------------------------------------------
+    def _apply_theme(self, scheme=None) -> None:
+        mode = theme.resolve_mode(self.state.appearance, scheme)
+        theme.apply(mode)
+        app = QApplication.instance()
+        hints = app.styleHints()
+        if hasattr(hints, "setColorScheme"):           # native title bars and dialogs follow the choice
+            if self.state.appearance == "system":
+                hints.unsetColorScheme()
+            else:
+                hints.setColorScheme(Qt.ColorScheme.Dark if mode == "dark" else Qt.ColorScheme.Light)
+        app.setStyleSheet(theme.QSS)
+        theme.configure_pyqtgraph()
+
+    def _rebuild(self) -> None:
+        cur = self.current()
+        self.build()
+        self.navigate(cur)
+
+    def _apply_appearance(self) -> None:
+        self._apply_theme()
+        self._rebuild()
+
+    def _system_scheme_changed(self, scheme) -> None:
+        """The operating system switched light/dark: follow it only when the choice is 'system'."""
+        if self.state.appearance != "system" or theme.resolve_mode("system", scheme) == theme.MODE:
+            return
+        self._apply_theme(scheme)
+        self._rebuild()
 
     def toggle_lang(self) -> None:
         self.state.lang = "en" if self.state.lang == "ar" else "ar"
@@ -119,7 +168,11 @@ class MainWindow(QMainWindow):
         d.resize(w, h)
         lay = QVBoxLayout(d)
         lay.setContentsMargins(16, 12, 16, 12)
-        lay.addWidget(widget)
+        lay.addWidget(widget, 1)
+        row = QHBoxLayout()                       # T17: every page dialog closes by button and by Escape
+        row.addStretch()
+        row.addWidget(button(tr("close"), "", d.reject))
+        lay.addLayout(row)
         return d
 
     def open_settings(self) -> None:
@@ -148,7 +201,9 @@ class MainWindow(QMainWindow):
         text = tr(msg) if msg in ("loading", "analysing") else msg
         if msg.startswith("done:"):
             n = int(msg[5:])
-            text = pick(f"✓ اتحللت الرحلة — {n} ملاحظة/مشكلة", f"✓ Trip analysed — {n} finding(s)")
+            text = (pick("اتحللت الرحلة: مفيش ملاحظات", "Trip analysed: no findings") if n == 0 else   # not "0 ملاحظات"
+                    pick(f"اتحللت الرحلة: {count_ar(n, 'ملاحظة', 'ملاحظتين', 'ملاحظات', 'ملاحظة')}",
+                         f"Trip analysed: {n} finding{'' if n == 1 else 's'}"))
         self.statusBar().showMessage(text, 0 if on else 6000)
 
     def _mode(self) -> None:
@@ -160,7 +215,5 @@ class MainWindow(QMainWindow):
             return
         self.mode_pill.show()
         o = s.meta.origin.value
-        # tinted pills that read on the navy header
-        fg, bg = {"recorded": ("#FFB58A", "#2A1C14"), "synthetic": ("#C9B8FF", "#231C3A"),
-                  "live_obd": ("#7EE2B8", "#0F2E2A")}[o]
+        fg, bg = theme.ORIGIN_PILLS[o]          # tinted pills that read on the graphite header
         self.mode_pill.set(tr("origin_" + o), fg, bg)

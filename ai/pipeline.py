@@ -6,11 +6,9 @@ import time
 
 import numpy as np
 
-from ai.approvals import (APPROVALS_PATH, GATE_VERSION, MODEL_DETECTORS, approval, check_ran, decision_alerts,
-                          in_decision, load_ledger)
+from ai.approvals import APPROVALS_PATH, GATE_VERSION, MODEL_DETECTORS, approval, load_ledger
 from ai.consistency import ConsistencyConfig, run_consistency
 from ai.events import AnalysisResult, DetectorScores
-from ai.explain import has_scan_codes, scan_incomplete
 from ai.model_registry import ModelRegistry
 from ai.rules_baseline import RuleConfig, run_rules
 from ai.thresholds import scores_to_alerts
@@ -127,27 +125,9 @@ def run_analysis(session: NormalizedSession, registry: ModelRegistry,
 
 
 def overall_status(result: AnalysisResult | None, session: NormalizedSession) -> str:
-    """Normal / Attention / Warning / Insufficient Data / Model Unavailable.
-
-    'Warning' is reserved for interpretable rule criteria; statistical anomalies
-    alone (however high their score) raise at most 'Attention'."""
-    scan = session.meta.diagnostic_scan or {}
-    alerts = decision_alerts(result)       # research-model alerts never set the status
-    if any(a.severity == "warning" and a.detector_kind == "heuristic_rule" for a in alerts):
-        return "Warning"
-    if has_scan_codes(scan):
-        return "Attention"
-    if not session.signals:
-        return "Insufficient Data"
-    if result is None:
-        return "Not Analysed"
-    # Detected warnings take priority over "too little data" (a 30 s overheat is still an overheat).
-    if alerts:
-        return "Attention"
-    if scan_incomplete(scan):
-        return "Diagnostic scan incomplete"
-    if session.duration_s < MIN_SECONDS_FOR_MODELS:
-        return "Insufficient Data"
-    if any(not check_ran(k, s) for k, s in result.detector_status.items() if in_decision(k, s)):
-        return "Normal (partial check)"
-    return "Normal"
+    """The case status. It is the status of the one case result (ai/case_result.py, T13), so it always
+    matches the headline the screen and the report show (R12). 'Warning' still needs a limit rule:
+    statistical alerts alone raise at most 'Attention'."""
+    from ai.case_result import build_case_result
+    from ai.explain import findings
+    return build_case_result(findings(result, session), result, session, None).status

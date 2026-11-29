@@ -23,12 +23,21 @@ from reportlab.lib.styles import ParagraphStyle  # noqa: E402
 from reportlab.lib.units import cm  # noqa: E402
 from reportlab.pdfbase import pdfmetrics  # noqa: E402
 from reportlab.pdfbase.ttfonts import TTFont  # noqa: E402
-from reportlab.platypus import (Image, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate,  # noqa: E402
-                                Spacer, Table, TableStyle)
+from reportlab.platypus import Image, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle  # noqa: E402
 
 from ai.approvals import in_decision  # noqa: E402
+from ai.case_result import axis_lines, build_case_result, conflict_lines  # noqa: E402
 from ai.events import AnalysisResult  # noqa: E402
-from ai.explain import coverage, diagnostic_summary, display_name, findings, mmss, trip_summary, verdict  # noqa: E402
+from ai.explain import (  # noqa: E402
+    coverage,
+    counters_summary,
+    coverage_summary,
+    diagnostic_summary,
+    display_name,
+    findings,
+    mmss,
+    trip_summary,
+)
 from core.paths import resource_root  # noqa: E402
 from core.schema import CANONICAL_FIELDS, TIME_COL, DataOrigin, NormalizedSession  # noqa: E402
 
@@ -241,7 +250,8 @@ def build_pdf_report(path: str | Path, session: NormalizedSession, quality: dict
                          8, False, colors.HexColor("#5E6168")))
     story.append(Spacer(1, 8))
 
-    v = verdict(fs, result, session)
+    case = build_case_result(fs, result, session, quality)       # the one case result (T13, R12)
+    v = {**case.headline, "level": case.level}
     vc = {"ok": "#1F7A4D", "attention": "#A16207", "warning": "#B42318", "none": "#5E6168"}[v["level"]]
     vbox = Table([[[tx.para(tx.pick(v["ar"], v["en"]), 14, True, colors.HexColor(vc), PAGE_W - 1 * cm),
                     tx.para(tx.pick(v["ar_sub"], v["en_sub"]), 9.5, False, colors.black, PAGE_W - 1 * cm),
@@ -252,13 +262,29 @@ def build_pdf_report(path: str | Path, session: NormalizedSession, quality: dict
                               ("LEFTPADDING", (0, 0), (-1, -1), 10), ("RIGHTPADDING", (0, 0), (-1, -1), 10),
                               ("TOPPADDING", (0, 0), (-1, -1), 8), ("BOTTOMPADDING", (0, 0), (-1, -1), 8)]))
     story += [vbox, Spacer(1, 6)]
+    story.append(tx.para(tx.pick("تغطية القراءات", "Reading coverage"), 11, True, space=3))
+    for line in coverage_summary(session, tx.lang).splitlines():    # T8
+        story.append(tx.para(line, 9.5))
+    story.append(Spacer(1, 6))
     story.append(tx.para(tx.pick("أدلة فحص الأكواد", "Diagnostic code evidence"), 11, True, space=3))
     for line in diagnostic_summary(session, tx.lang).splitlines():   # para() collapses newlines
         story.append(tx.para(line, 9.5))
     story.append(Spacer(1, 6))
+    if session.meta.vehicle_counters:                     # T8b
+        story.append(tx.para(tx.pick("عدادات العربية", "Vehicle counters"), 11, True, space=3))
+        for line in counters_summary(session, tx.lang).splitlines():
+            story.append(tx.para(line, 9.5))
+        story.append(Spacer(1, 6))
     story.append(tx.para(tx.pick("النتيجة دي موثوقة لأي درجة؟", "How reliable is this result?"), 11, True, space=3))
     story.append(_kv_table([(("√ " if c["ok"] else "! ") + tx.pick(c["ar"], c["en"]),   # √ exists in the Windows PDF fonts, ✓ does not
                              tx.pick(c["value_ar"], c["value_en"])) for c in coverage(result, session, quality)], tx))
+    story.append(Spacer(1, 6))
+    story.append(tx.para(tx.pick("تفاصيل النتيجة", "Result details"), 11, True, space=3))
+    story.append(_kv_table(axis_lines(case, tx.lang), tx))
+    for line in conflict_lines(case, tx.lang):        # conflicts are kept with their impact
+        story.append(tx.para("! " + line, 9.5, False, colors.HexColor("#A16207")))
+    story.append(tx.para(tx.pick("إصدار النتيجة: ", "Result version: ") + case.version, 8.5, False,
+                         colors.HexColor("#5E6168")))
     story.append(Spacer(1, 10))
 
     story.append(tx.para(tx.t("summary"), 12.5, True, space=4))

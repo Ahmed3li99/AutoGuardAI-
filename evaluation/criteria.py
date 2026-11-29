@@ -47,8 +47,12 @@ MIN_RUNNING_RPM = 300.0
 def eligible_seconds(trip, warmup_s: float = WARMUP_S):
     """Boolean mask of eligible seconds for one 1 Hz trip (columns t_s, rpm, speed_kmh), protocol §4.
     Shared by every candidate and the baseline; it never looks at any candidate's inputs."""
-    rpm, speed, t = trip["rpm"], trip["speed_kmh"], trip["t_s"]
-    return rpm.notna() & speed.notna() & (rpm >= MIN_RUNNING_RPM) & (t - t.iloc[0] >= warmup_s)
+    # One preparation for training, runtime and evaluation (rule 5): eligibility starts from the shared
+    # operating context (T7), so a missing, out-of-range or post-gap second is never eligible.
+    from core.analytics.context import RUNNING, context_per_second
+    ctx = context_per_second(trip)["context"]
+    rpm, t = pd.to_numeric(trip["rpm"], errors="coerce"), trip["t_s"]
+    return ctx.isin(RUNNING) & (rpm >= MIN_RUNNING_RPM) & (t - t.iloc[0] >= warmup_s)
 
 
 def abstention_rate(eligible, answered) -> float:

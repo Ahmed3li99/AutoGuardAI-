@@ -105,9 +105,10 @@ STALE_VOLTAGE_REASON = ("This saved analysis was computed before 2026-11-27, whe
 
 
 def legacy_scan_tool_sources(column_map: dict) -> list[str]:
-    """Source headers of a scan-tool voltage that an older import stored as control_module_voltage."""
+    """Source headers of a scan-tool voltage that an older import stored as control_module_voltage,
+    or as battery_voltage before T6 (raw stored metadata keeps the name of its schema version)."""
     return [src for src, dst in (column_map or {}).items()
-            if dst == "control_module_voltage" and src.strip() in SCAN_TOOL_VOLTAGE_HEADERS]
+            if canonical_name(dst) == "control_module_voltage" and src.strip() in SCAN_TOOL_VOLTAGE_HEADERS]
 
 
 def reattribute_scan_tool_voltage(df, meta) -> bool:
@@ -162,6 +163,11 @@ class SessionMetadata:
     injected_events: list[dict] = field(default_factory=list)
     # Optional for historical sessions. A stored snapshot is evidence from its scan time.
     diagnostic_scan: dict | None = None
+    # Per-reading coverage record (T8, core/coverage.py). None for sessions saved before T8.
+    coverage: dict | None = None
+    # T8b: distance counters and non-standard readings read once at a live connection, each with its status,
+    # value, unit, answering module and time. None for file sessions and sessions saved before T8b.
+    vehicle_counters: dict | None = None
 
     def to_dict(self) -> dict[str, Any]:
         d = asdict(self)

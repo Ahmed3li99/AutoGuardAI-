@@ -1,7 +1,7 @@
 """Drive the real GUI through the demo flow and save a screenshot of every screen
 (used to verify the UI renders real data).
 
-Usage:  python tools/gui_walkthrough.py <out_dir> [ar|en] [sample-file]
+Usage:  python tools/gui_walkthrough.py <out_dir> [ar|en] [sample-file] [system|light|dark]
 """
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tools"))
 
 
 def main() -> int:
@@ -41,6 +42,8 @@ def main() -> int:
     repo = Repository(connect())
     repo.set_setting("language", lang)
     state = AppState(repo)
+    if len(sys.argv) > 4:                       # colour mode for the captures (T16)
+        state.appearance = sys.argv[4]
     win = MainWindow(state)
     win.resize(1400, 900)
     win.show()
@@ -50,9 +53,14 @@ def main() -> int:
         QTimer.singleShot(ms, loop.quit)
         loop.exec()
 
+    from capture_dialogs import save_capture  # same written-and-readable check (REV-020)
+    failed = []
+
     def shot(name: str) -> None:
         pump(400)
-        win.grab().save(str(out / f"{name}.png"))
+        if not save_capture(win, out / f"{name}.png"):
+            print("FAILED (image not saved)", name)
+            failed.append(name)
 
     shot("01_home_empty")
     loop = QEventLoop()
@@ -83,6 +91,9 @@ def main() -> int:
     shot("07_home_history")
     print("lang", lang, "findings", [(f.confidence, f.severity, f.en["title"]) for f in state.findings])
     win.close()
+    if failed:
+        print("NOT SAVED:", ", ".join(failed))
+        return 1
     return 0
 
 

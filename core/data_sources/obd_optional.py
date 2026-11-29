@@ -21,6 +21,7 @@ from typing import Callable
 
 import pandas as pd
 
+from core.coverage import live_coverage
 from core.data_sources.base import DataSourceError, Reading, SourceCapabilities, VehicleDataSource
 from core.schema import TIME_COL, DataOrigin, NormalizedSession, SessionMetadata, TimeBasis
 
@@ -39,6 +40,68 @@ READ_ONLY_PIDS: dict[str, tuple[str, str]] = {
     "BAROMETRIC_PRESSURE": ("baro_pressure_kpa", "kilopascal"),
     "AMBIANT_AIR_TEMP": ("ambient_air_temp_c", "degC"),  # python-OBD spelling
 }
+
+# T8b: distance counters, read once at connection. python-OBD command name -> counter key. Each keeps its
+# own meaning: only the odometer is the car's total distance, the other two are engine-module counters.
+COUNTER_PIDS: dict[str, str] = {
+    "ODOMETER": "odometer_km",                                      # Mode 01 PID A6 (SAE J1979), 0.1 km/bit
+    "DISTANCE_SINCE_DTC_CLEAR": "distance_since_codes_cleared_km",  # Mode 01 PID 31
+    "DISTANCE_W_MIL": "distance_with_mil_on_km",                    # Mode 01 PID 21
+}
+# Not Mode 01 PIDs: they differ by maker and need that maker's reference (like manufacturer codes, T14).
+NOT_STANDARD_READINGS = ("engine_oil_level", "engine_oil_life")
+
+
+# Mode 01 request, data bytes and km per bit of each counter (SAE J1979). Sent as commands WITHOUT a fixed size:
+# python-OBD pads a short reply of a sized command with zeros, so a cut answer read as a real 0 km (REV-031).
+COUNTER_REQUESTS: dict[str, tuple[bytes, int, float]] = {
+    "ODOMETER": (b"01A6", 4, 0.1),
+    "DISTANCE_SINCE_DTC_CLEAR": (b"0131", 2, 1.0),
+    "DISTANCE_W_MIL": (b"0121", 2, 1.0),
+}
+
+
+def distance_decoder(n_bytes: int, km_per_bit: float):
+    """Decoder for a counter of ``n_bytes`` after the mode and PID bytes. A shorter reply decodes to None:
+    unknown, never padded to zero."""
+    def decode(messages):
+        from obd import Unit
+        data = bytes(messages[0].data)
+        if len(data) < 2 + n_bytes:
+            return None
+        return int.from_bytes(data[2:2 + n_bytes], "big") * km_per_bit * Unit.km
+    return decode
+
+
+decode_odometer = distance_decoder(4, 0.1)     # PID A6: python-OBD 0.7.3 has no command for it
+
+
+def _decode_pid_map(messages):
+    """The A1-C0 support map over every module that answered: a PID is supported when any complete map has
+    its bit, so the verdict does not depend on which module answers first (REV-033). None when no map holds
+    its four data bytes (REV-032)."""
+    from obd.decoders import pid
+    maps = [pid([m]) for m in messages if len(m.data) >= 6]
+    if not maps:
+        return None
+    # A cut map from another module could have confirmed a PID: kept so a denial is not taken as proof.
+    return {"bits": [any(bits[i] for bits in maps) for i in range(32)],
+            "cut": any(len(m.data) < 6 for m in messages)}
+
+
+def _per_module(decoder):
+    """Decode each answering module's message on its own: [(ecu, value or None)]."""
+    def decode(messages):
+        return [(m.ecu, decoder([m])) for m in messages]
+    return decode
+
+
+def _reply_state(r) -> str:
+    """'no_reply' when nothing answered, 'incomplete' when an answer was too short to decode, else 'ok'."""
+    if r is None or not (getattr(r, "messages", None) or r.value is not None):
+        return "no_reply"
+    return "incomplete" if r.value is None else "ok"
+
 
 FEATURE_FLAG_ENV = "AUTOGUARD_ENABLE_OBD"
 
@@ -60,7 +123,7 @@ class OBDDataSource(VehicleDataSource):
 
     def __init__(self, port: str | None = None, *, enabled: bool | None = None,
                  obd_module: ModuleType | None = None, clock: Callable[[], float] = time.time,
-                 max_retries: int = 2, simulated: bool = False, active: bool = False):
+                 max_retries: int = 2, simulated: bool = False):
         self.port = port          # None = let python-OBD auto-detect the adapter's serial port
         self.simulated = simulated
         self.enabled = obd_feature_enabled() if enabled is None else enabled
@@ -73,10 +136,10 @@ class OBDDataSource(VehicleDataSource):
         self.unsupported: list[str] = []
         self.recorded: list[Reading] = []
         self.errors: list[str] = []
-        from ai.active_diagnosis import ActiveScheduler
-        self.scheduler = ActiveScheduler() if active else None
-        self.acquisition_summary: dict = {}
         self.diagnostic_scan: dict | None = None
+        self.pid_counts: dict[str, dict[str, int]] = {}   # T8: requested/answered/empty/failed per PID
+        self.vin_status = "not_run"
+        self.vehicle_counters: dict | None = None
 
     # ---- availability -------------------------------------------------
     def availability(self) -> tuple[bool, str]:
@@ -155,15 +218,19 @@ class OBDDataSource(VehicleDataSource):
             except Exception:
                 pass
         vin_cmd = getattr(self._obd.commands, "VIN", None)
+        self.vin_status = "unsupported"
         if vin_cmd is not None:
             try:
                 if self._conn.supports(vin_cmd):
+                    self.vin_status = "not_reported"
                     r = self._conn.query(vin_cmd)
                     if r is not None and not r.is_null():
                         v = r.value
                         info["vin"] = v.decode(errors="ignore") if isinstance(v, (bytes, bytearray)) else str(v)
+                        self.vin_status = "read"
             except Exception as e:
                 self.errors.append(f"VIN: {e}")
+                self.vin_status = "failed"
         return info
 
     def read_dtcs(self) -> list[tuple[str, str]]:
@@ -210,6 +277,95 @@ class OBDDataSource(VehicleDataSource):
                     "module": module} for code, text in codes]
         return "ok", codes, details
 
+    def read_counters(self) -> dict:
+        """Read each distance counter once (T8b). Every entry keeps its status; a counter the car does not
+        report, a failed request and a missing reply all stay unknown (value None), never 0."""
+        read_at = dt.datetime.fromtimestamp(self._clock(), dt.timezone.utc).isoformat()
+        source = "simulated-obd-adapter" if self.simulated else f"obd:{self.port or 'auto'}"
+        out = {}
+        for name, key in COUNTER_PIDS.items():
+            entry = {"status": "not_run", "value": None, "unit": "km", "module": None, "read_at": None,
+                     "source": source}
+            if self.is_connected:
+                entry.update(self._read_counter(name), read_at=read_at)
+            out[key] = entry
+        for key in NOT_STANDARD_READINGS:
+            out[key] = {"status": "not_standard", "value": None, "unit": None, "module": None, "read_at": None,
+                        "source": source}
+        self.vehicle_counters = out
+        return out
+
+    def _read_counter(self, name: str) -> dict:
+        real = hasattr(self._obd, "OBDCommand")         # python-OBD itself, not the simulated adapter
+        cmd = getattr(self._obd.commands, name, None)
+        try:
+            if real:
+                support = self._odometer_support() if name == "ODOMETER" else (
+                    "supported" if cmd is not None and self._conn.supports(cmd) else "unsupported")
+                if support != "supported":
+                    return {"status": support}
+                request, n_bytes, km_per_bit = COUNTER_REQUESTS[name]
+                cmd = self._obd.OBDCommand(name, name, request, 0,
+                                           _per_module(distance_decoder(n_bytes, km_per_bit)), self._obd.ECU.ALL, True)
+                r = self._conn.query(cmd, force=True)   # this exact-size form is not in python-OBD's table
+                if _reply_state(r) != "ok":
+                    return {"status": _reply_state(r)}
+                return self._module_readings(r.value)
+            else:
+                if cmd is None or not self._conn.supports(cmd):
+                    return {"status": "unsupported"}
+                r = self._conn.query(cmd)
+        except Exception as e:  # serial/driver errors are platform specific
+            self.errors.append(f"{name}: {type(e).__name__}: {e}")
+            return {"status": "failed"}
+        state = _reply_state(r)
+        if state != "ok":
+            return {"status": state}
+        v = r.value
+        km = float(v.to("kilometer").magnitude) if hasattr(v, "to") else float(v)
+        return {"status": "ok", "value": km, "module": self._responding_module(r)}
+
+    def _module_readings(self, per_module) -> dict:
+        """One counter from every module that answered (REV-033). Equal values are one reading, named after
+        its module when only one answered; different values are all kept, each with its module, and none is
+        chosen."""
+        complete = [(self._module_name(ecu), float(v.to("kilometer").magnitude)) for ecu, v in per_module
+                    if v is not None]
+        cut = sorted(str(self._module_name(ecu)) for ecu, v in per_module if v is None)
+        if not complete:
+            return {"status": "incomplete"}
+        if cut:                                          # a module whose answer was cut is named, not dropped
+            return {**self._module_readings([(e, v) for e, v in per_module if v is not None]),
+                    "incomplete_modules": cut}
+        if len({round(km, 3) for _, km in complete}) > 1:
+            return {"status": "conflicting", "value": None,
+                    "readings": [{"module": m, "value": km} for m, km in sorted(complete, key=lambda x: str(x[0]))]}
+        if len(complete) == 1:
+            return {"status": "ok", "value": complete[0][1], "module": complete[0][0]}
+        return {"status": "ok", "value": complete[0][1], "module": None,
+                "modules": sorted(str(m) for m, _ in complete)}
+
+    def _module_name(self, ecu) -> str | None:
+        flags = getattr(self._obd, "ECU", None)
+        if flags is not None and ecu == getattr(flags, "ENGINE", object()):
+            return "engine"
+        if flags is not None and ecu == getattr(flags, "TRANSMISSION", object()):
+            return "transmission"
+        return None
+
+    def _odometer_support(self) -> str:
+        """What the car's support map for PIDs A1-C0 (request 01A0) proves about A6, its sixth bit. Silence or
+        a short map proves nothing, so neither becomes 'unsupported' (REV-032). A failed request raises."""
+        bitmap = self._obd.OBDCommand("PIDS_A1_C0", "Supported PIDs [A1-C0]", b"01A0", 0, _decode_pid_map,
+                                      self._obd.ECU.ALL, True)
+        r = self._conn.query(bitmap, force=True)
+        state = _reply_state(r)
+        if state != "ok":
+            return state
+        if r.value["bits"][5]:
+            return "supported"                           # a complete map confirms it
+        return "incomplete" if r.value["cut"] else "unsupported"   # a cut map could have confirmed it
+
     def _responding_module(self, response) -> str | None:
         """Name the answering ECU only when exactly one responded (python-obd header mapping)."""
         ecus = {getattr(m, "ecu", None) for m in (getattr(response, "messages", None) or [])}
@@ -245,36 +401,27 @@ class OBDDataSource(VehicleDataSource):
             except DataSourceError as e:
                 raise DataSourceError(f"Connection lost and reconnect failed: {e}") from e
         values: dict[str, float] = {}
-        commands = list(self._commands.items())
-        if self.scheduler is not None:
-            plan = self.scheduler.plan(self.supported_signals(), time.monotonic())
-            chosen = {p["signal"] for p in plan}
-            order = {p["signal"]: i for i, p in enumerate(plan)}
-            commands = sorted([(n,c) for n,c in commands if READ_ONLY_PIDS[n][0] in chosen],
-                              key=lambda item: order[READ_ONLY_PIDS[item[0]][0]])
+        commands = list(self._commands.items())     # every supported PID, every cycle (T9)
         for name, cmd in commands:
             field, unit = READ_ONLY_PIDS[name]
-            started = time.monotonic()
+            counts = self.pid_counts.setdefault(name, {"requested": 0, "answered": 0, "empty": 0, "failed": 0})
+            counts["requested"] += 1
             try:
                 resp = self._conn.query(cmd)
             except Exception as e:
+                counts["failed"] += 1
                 self.errors.append(f"{name}: {type(e).__name__}: {e}")
-                if self.scheduler is not None:
-                    self.scheduler.observe(field, None, time.monotonic(), time.monotonic()-started)
                 continue
             if resp is None or resp.is_null() or resp.value is None:
-                if self.scheduler is not None:
-                    self.scheduler.observe(field, None, time.monotonic(), time.monotonic()-started)
+                counts["empty"] += 1
                 continue
             v = resp.value
             try:
                 values[field] = float(v.to(unit).magnitude) if hasattr(v, "to") else float(v)
+                counts["answered"] += 1
             except Exception as e:
+                counts["failed"] += 1
                 self.errors.append(f"{name}: unit conversion failed: {e}")
-            if self.scheduler is not None:
-                self.scheduler.observe(field, values.get(field), time.monotonic(), time.monotonic()-started)
-        if self.scheduler is not None:
-            self.acquisition_summary = self.scheduler.summary()
         reading = Reading(self._clock() - (self._start_wall if self._start_wall is not None else self._clock()), values,
                           DataOrigin.LIVE_OBD, unsupported=list(self.unsupported))
         self.recorded.append(reading)
@@ -300,9 +447,10 @@ class OBDDataSource(VehicleDataSource):
         meta = SessionMetadata(
             source_name=name, origin=origin, time_basis=basis, start_timestamp=start, mapping_id="python-obd",
             diagnostic_scan=deepcopy(self.diagnostic_scan),
+            vehicle_counters=deepcopy(self.vehicle_counters),
+            coverage=live_coverage({n: f for n, (f, _) in READ_ONLY_PIDS.items()}, list(self._commands),
+                                   self.pid_counts, self.vin_status),
             notes=notes + ([f"Unsupported PIDs: {', '.join(self.unsupported)}"] if self.unsupported else []))
-        if self.scheduler is not None:
-            meta.notes.append("ACTIVE_SAMPLING: PIDs sampled selectively; absent cells may be unrequested, not sensor failures.")
         return NormalizedSession(df, meta)
 
     def capabilities(self) -> SourceCapabilities:

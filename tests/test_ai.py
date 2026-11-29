@@ -91,8 +91,11 @@ def test_models_report_missing_signals():
 def test_ml_only_alerts_never_raise_warning_status(toyota_sample):
     from ai.events import Alert, AnalysisResult
     s = RecordedFileSource(toyota_sample).read_session()
-    ml = Alert(10, 20, "warning", "model:moment", "ml_anomaly", ["rpm"], "x")
-    approved = {"moment": {"status": "ok", "approval": "approved"}}      # even an approved model ...
+    # T13: the status follows the one case result. An approved expected-vs-actual alert is a medium-confidence
+    # finding, so it raises Attention but never Warning. (A single low-confidence model blip raises nothing,
+    # exactly as the screen's headline already did.)
+    ml = Alert(10, 20, "warning", "model:expected_vs_actual", "ml_anomaly", ["rpm"], "x")
+    approved = {"expected_vs_actual": {"status": "ok", "approval": "approved"}}   # even an approved model ...
     assert overall_status(AnalysisResult([ml], {}, approved, {}, {}), s) == "Attention"   # ... stays at Attention
     rule = Alert(10, 20, "warning", "rule:coolant_high", "heuristic_rule", ["coolant_temp_c"], "x")
     assert overall_status(AnalysisResult([ml, rule], {}, approved, {}, {}), s) == "Warning"
