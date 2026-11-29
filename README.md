@@ -1,158 +1,250 @@
-# AutoGuard AI: Offline Vehicle Telemetry Analysis & Anomaly Detection
+<div align="center">
 
-Educational Windows desktop prototype (Computer Science graduation project). It analyses car trips,
-either **recorded files** or **live from an OBD-II adapter**, and explains in plain **Arabic or
-English** whether anything looks unusual, what is normal for the car, what it may mean and what to
-do. It runs fully offline, and all data stays on the PC.
+<img src="app/assets/logo_256.png" width="112" alt="AutoGuard logo">
 
-> Not a diagnostic or safety system. Findings are evidence-based observations, not fault diagnoses.
-> Real-world fault-detection performance is unknown because no trustworthy fault labels were available.
+# AutoGuard AI
 
-**Explaining the project (Arabic, for the defence):** [docs/PROJECT_EXPLAINED_AR.md](docs/PROJECT_EXPLAINED_AR.md)
+**Offline car-trip analysis that explains what it sees, and says what it does not know.**
 
-## The app (4 screens, Arabic/English, "Black Box" identity)
+تحليل رحلات العربية بدون إنترنت، بيشرح اللي شافه بالعربي، وبيقول بوضوح اللي مايعرفوش.
 
-**Research tools (not in the app since 2026-11-27):** WAV/accelerometer/OBD fusion and the scenario lab
-live in `research/` and are not reachable from the app or packaged
-([decision](docs/decisions/0002-move-research-extras-AR.md)). Sensor-graph analysis, forecasts and
-federated training were deleted with their models ([decision](docs/decisions/0004-delete-old-models-AR.md));
-[ADVANCED_ANALYSIS](docs/ADVANCED_ANALYSIS.md) is kept as a historical record.
+<p>
+<img alt="Python 3.11" src="https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white">
+<img alt="PySide6" src="https://img.shields.io/badge/Qt-PySide6-41CD52?logo=qt&logoColor=white">
+<img alt="Windows" src="https://img.shields.io/badge/Windows-desktop-0078D4?logo=windows&logoColor=white">
+<img alt="Offline" src="https://img.shields.io/badge/runs-100%25%20offline-2E7D32">
+<img alt="Arabic and English" src="https://img.shields.io/badge/UI-%D8%B9%D8%B1%D8%A8%D9%8A%20%7C%20English-6A1B9A">
+<img alt="Tests" src="https://img.shields.io/badge/tests-493%20passing-brightgreen">
+<img alt="OBD-II read only" src="https://img.shields.io/badge/OBD--II-read%20only-B71C1C">
+</p>
 
-| Screen | What it does |
-|---|---|
-| **Home** | Open a file, a real sample trip, the demo with injected faults, or **Connect to the car**. Previous trips. |
-| **Trip** | Replay with large live values and charts. Findings are shaded. "Show on chart" jumps to a finding. |
-| **Results** | Colour-coded verdict, trip summary, and every finding explained: *what happened · what is normal · what it may mean · what to do · how we know* (+ confidence). |
-| **Report** | PDF in Arabic or English, findings CSV, data CSV. |
+<a href="#-what-it-does">What it does</a> ·
+<a href="#%EF%B8%8F-screens">Screens</a> ·
+<a href="#-how-a-trip-is-checked">How it works</a> ·
+<a href="#-status">Status</a> ·
+<a href="#-run-it">Run it</a> ·
+<a href="#-بالعربي">بالعربي</a>
 
-Technical details (detector table, scores, thresholds), advanced column mapping and settings are in
-dialogs, out of the way.
+<br><br>
 
-Brand and UI: the logo, colours, icons and components are documented in
-[docs/DESIGN.md](docs/DESIGN.md), with the matching Figma file. The same logo is used for the EXE icon,
-the window and the PDF header. The voltage card and chart are shown in the
-[Arabic replay capture](docs/design-preview/t6-voltage-ar.png); the displayed
-signal is control-module voltage (PID 0x42), i.e. what the ECU sees, not a
-direct battery-terminal measurement.
+<table>
+<tr>
+<td><img src="docs/ui/t17-results-2026-11-28/en-light_top.png" alt="Results screen, English, light mode"></td>
+<td><img src="docs/ui/t17-trip-2026-11-28/ar-light_playing.png" alt="Trip replay screen, Arabic, light mode"></td>
+</tr>
+<tr>
+<td align="center"><sub>Results: the verdict, then how far to trust it</sub></td>
+<td align="center"><sub>Trip replay with live values and charts (Arabic)</sub></td>
+</tr>
+</table>
 
-## How a trip is checked
-| Method | Role | Trained here? |
+</div>
+
+---
+
+A Windows desktop app and Computer Science graduation project. It reads a car trip, either a **recorded
+file** or **live from an ELM327 OBD-II adapter**, and explains in plain **Arabic or English** what
+looks unusual, what is normal for the car, what it may mean and what to do. Everything runs on the
+PC; no data leaves it.
+
+> [!IMPORTANT]
+> **Not a diagnostic or safety system.** A finding is evidence to check, not a confirmed fault, and the
+> app never clears codes or writes to the car. Real-world fault-detection accuracy is **unknown**: no
+> trustworthy fault labels exist yet, and the live connection has not been tested on a real car.
+
+## ✨ What it does
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**🔌 Reads the car, read-only**<br>
+ELM327 adapter, auto-detected. Live values, stored and pending trouble codes, the MIL, VIN when
+reported, and three distance counters (odometer, since codes cleared, with the MIL on), each with its
+module and time.
+
+</td>
+<td width="50%" valign="top">
+
+**🧭 Explains every finding**<br>
+What happened · what is normal · what it may mean · what to do · how we know. Severity is written in
+words next to its colour, never colour alone.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+**🛡️ Honest about its limits**<br>
+A missing reading stays *unknown*, never 0. A failed scan is not "no codes". Conflicting evidence is
+shown, not hidden. Models that are not approved never shape the verdict.
+
+</td>
+<td valign="top">
+
+**🚗 Learns your car**<br>
+Mark normal trips of a car as references and the app learns that car's normal. A trip with a code,
+a lit MIL or a confirmed warning can never become a reference.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+**📄 Reports you can hand over**<br>
+PDF in Arabic or English, plus CSV for the data, the findings, the codes and the one case result.
+
+</td>
+<td valign="top">
+
+**🌗 Built for real use**<br>
+Arabic right-to-left and English, light and dark, keyboard navigation, large text. Every screen was
+checked against ten written criteria ([T17](tasks/T17-redesign-plan-AR.md)).
+
+</td>
+</tr>
+</table>
+
+## 🖥️ Screens
+
+<table>
+<tr>
+<td><img src="docs/ui/t17-home-2026-11-28/en-dark_history.png" alt="Home screen, dark mode"></td>
+<td><img src="docs/ui/t17-results-2026-11-28/ar-dark_top.png" alt="Results screen, Arabic, dark mode"></td>
+</tr>
+<tr>
+<td align="center"><sub><b>Home</b>: connect, open a file or a sample, past trips</sub></td>
+<td align="center"><sub><b>Results</b> in Arabic, dark mode</sub></td>
+</tr>
+<tr>
+<td><img src="docs/ui/t17-live-2026-11-29/en-light_connected.png" alt="Live connection dialog"></td>
+<td><img src="docs/ui/t8b-counters-2026-11-29/en-dark_counters.png" alt="Live connection with distance counters"></td>
+</tr>
+<tr>
+<td align="center"><sub><b>Live connection</b> (simulated adapter)</sub></td>
+<td align="center"><sub>Each distance counter by name; unknown stays unknown</sub></td>
+</tr>
+<tr>
+<td><img src="docs/ui/t17-cars-2026-11-29/ar-dark_with-trips.png" alt="My cars dialog, Arabic, dark mode"></td>
+<td><img src="docs/ui/t17-tech-2026-11-29/en-dark_evidence.png" alt="Technical details with alert evidence"></td>
+</tr>
+<tr>
+<td align="center"><sub><b>My cars</b>: reference trips and learning</sub></td>
+<td align="center"><sub><b>Technical details</b> for specialists</sub></td>
+</tr>
+</table>
+
+<details>
+<summary><b>More screenshots</b> (every screen, both languages, light and dark)</summary>
+
+All captures live in [`docs/ui/`](docs/ui/), one folder per screen. The screen inventory and the
+problems each redesign fixed are in [`docs/ui/SCREENS_INVENTORY_AR.md`](docs/ui/SCREENS_INVENTORY_AR.md)
+and [`tasks/T17-redesign-plan-AR.md`](tasks/T17-redesign-plan-AR.md).
+
+<p align="center"><img src="docs/ui/t17-report-2026-11-28/ar-light_session.png" width="70%" alt="Report screen, Arabic"></p>
+
+</details>
+
+## 🔍 How a trip is checked
+
+```mermaid
+flowchart LR
+    A["🔌 OBD-II adapter<br/>(read only)"] --> N
+    B["📁 CSV · XLSX · JSON"] --> N
+    N["Normalize<br/>units · time · mapping"] --> Q["Quality report<br/>gaps · missing · impossible values"]
+    Q --> R["Limit rules"]
+    Q --> C["Sensor consistency"]
+    Q --> M["Expected vs actual<br/><i>research only</i>"]
+    A --> S["Code scan · MIL<br/>distance counters"]
+    R --> V["One case result<br/>completeness · quality · severity · cause"]
+    C --> V
+    S --> V
+    M -. technical details only .-> T["Specialist view"]
+    V --> O["Screen · PDF · CSV"]
+```
+
+| Check | Role | In the verdict? |
 |---|---|---|
-| Limit rules (coolant, charging voltage, RPM, frozen reading) | clear, configurable | no |
-| **Expected vs actual** (primary model) | learns from normal trips what each reading *should* be, then compares | yes, under 1 min |
+| **Limit rules**: coolant, charging voltage, RPM, frozen reading | Clear, configurable thresholds | ✅ Yes |
+| **Sensor consistency**: jumps, spikes, dropouts, a stuck reading | Doubts the sensor before blaming the car | ✅ Yes |
+| **Code scan**: stored and pending codes, the MIL | Kept with its time and source | ✅ Yes |
+| **Expected vs actual** model | Learns what each reading should be on normal trips | 🔬 Research only, until it passes the frozen evaluation protocol (> 90 %) |
 
-Since 2026-11-27 only models approved in `models/approvals.json` can shape the verdict; none is approved yet,
-so the verdict uses the limit rules, sensor consistency and the trouble-code scan, and the expected-vs-actual
-model is shown as experimental in the technical details. Isolation Forest and MOMENT were removed from the app
-(`docs/decisions/0001-remove-iforest-moment-AR.md`) and their files deleted on 2026-11-27
-(`docs/decisions/0004-delete-old-models-AR.md`); the results below are historical.
+## 📊 Status
 
-## Key results (executed; see [docs/EVALUATION.md](docs/EVALUATION.md))
-26 held-out trips (8.8 h) of a Toyota Etios, never used for training or threshold setting:
-
-| | rules | sensor consistency | **expected vs actual** | Isolation Forest | MOMENT |
-|---|---|---|---|---|---|
-| false alerts / hour on normal trips | 0 | 0 | **0.57** | 0.80 | 1.37 |
-| injected overheat (synthetic test) | 25/25 | 0/25 | **25/25** | 2/25 | 0/25 |
-| injected voltage drop | 26/26 | 0/26 | **26/26** | 6/26 | 26/26 |
-| injected frozen RPM | 15/26 | 0/26 | **7/26** | 0/26 | 0/26 |
-| injected speed noise | 0/26 | 17/26 | **12/26** | 3/26 | 1/26 |
-| sensor fault: +25 °C step | 22/26 | **26/26** | **26/26** | 3/26 | 0/26 |
-| sensor fault: sensor silent | 0/26 | **26/26** | 0/26 | 0/26 | 0/26 |
-
-Injected faults are a software stress test, **not** real-fault accuracy. MOMENT used zero-shot
-reconstructs no better than the mean. Adapting it (fine-tuning 12 epochs) cut that error from 1.37 to
-0.49 but *reduced* detection, so the adapted version is a documented experiment only
-([MODEL_CARD](docs/MODEL_CARD.md)).
-
-## Latest results (2026-11-02, held-out data; see [EVALUATION §H](docs/EVALUATION.md))
-- **Toyota test trips:** the app catches 100 % of injected overheat, voltage drop, frozen RPM (was 58 %),
-  sensor step and silent sensor. Noisy speed: 65 %. False alerts on normal trips: 0 from rules and
-  checks, 0.57/h from the model.
-- **132 unseen VED cars:** false alerts 25.3 → 0.73/h before learning the car and 1.1 → 0.2/h after.
-  Frozen RPM caught 99.6 %.
-- **How:** 320 h of clean data from 132 other cars, split by car with leakage checks, and a frozen-sensor
-  check with limits from training data. No overfitting gap: the error is 143 rpm on training cars and
-  142 rpm on unseen cars.
-- **Still weak:** an RPM sensor that is offset but still moving (6 %). No real labelled faults exist.
-
-## Tested on other real cars (EVALUATION §G)
-- The models were trained on one Toyota. On real logs of **107 other cars** (VED, 507 h), a Ford Focus
-  and a Chrysler Pacifica, the base model raised **12–58 false alerts/h**. It does not transfer as is.
-- **With "learn your car"** it drops to **1.1/h** (VED, 90 of 107 cars below 1/h) and **0.26/h**
-  (Ford). The price: RPM sensor faults are rarely caught on those cars.
-- So on a car that has not been learned, the model's findings are now shown as low confidence and kept
-  out of the verdict.
-- The app picks a full or an RPM + speed model from the sensors in the file.
-- Hybrids get an engine-type setting, because their engine stopping while driving is normal.
-- New **impossible-reading check** for RPM, MAF and baro. Its limits come from Toyota + VED dev data.
-  It raised 0 alerts on 3,195 h of held-out real driving, and caught 10 of 11 RPM/MAF/baro glitches in
-  a real Ford log.
-
-## New in v0.3
-- **Is the car sick, or is the sensor lying?** Physical consistency checks with thresholds derived
-  from all 129 real trips (0 alerts on all of them). Findings are split into "the car" vs "reading
-  reliability".
-- **Learn your car:** approve normal reference trips. The base model is adapted to that car (evidence
-  gate, learned offsets and the car's own noise margin). Simulated different car: 5.2 → 0.71/h; real
-  other cars: see above. [EVALUATION §F, §G](docs/EVALUATION.md).
-- **Scenario lab + what if?** (moved to `research/` on 2026-11-27): inject a fault into a copy of a trip and see which method finds it
-  and when (e.g. a gradual voltage decline was found by the model ~100 s before the fixed rule), or
-  ask "what if this sensor had stayed normal?".
-- Fixes from a user review: results tied to their own trip, partial-check verdicts, warnings never
-  hidden by short trips, monotonic OBD time after reconnect, NaN-safe time ordering.
-
-## Status
-| Feature | Status |
+| Area | State |
 |---|---|
-| CSV / XLSX / JSON import, mapping editor, unit conversion, quality report | ✅ tested |
-| Replay, findings, explanations (AR/EN), history, PDF (AR/EN) / CSV | ✅ tested |
-| Live OBD-II: auto-detect adapter, VIN, supported signals, stored DTCs (read-only), record & analyse | ✅ simulated adapter + mocks. ⚠️ **not yet tested on a real car** ([plan](docs/FUTURE_OBD_INTEGRATION.md)) |
-| Named fault classification | ❌ disabled. No dataset supports it defensibly ([why](docs/DATASET_AUDIT.md#3-dieselobd)) |
-| Vehicle Health % | ❌ intentionally not computed (no ground truth) |
-| Windows EXE (PyInstaller onedir) | see [docs/OFFLINE_TEST.md](docs/OFFLINE_TEST.md) |
+| File import, mapping editor, unit conversion, quality report | ✅ Done and tested |
+| Replay, findings, explanations (AR/EN), history, PDF and CSV | ✅ Done and tested |
+| One case result with conflicting evidence shown | ✅ Done and tested |
+| All ten screens redesigned (RTL/LTR, light/dark, keyboard, large text) | ✅ Done and tested |
+| Distance counters, oil readings left unknown without a maker reference | ✅ Simulated adapter |
+| Live OBD-II on a real car | ⏳ Needs a field test ([T19](tasks/todo.md)) |
+| Manufacturer-specific code meanings | ⏳ Needs a licensed reference ([T14](tasks/todo.md)) |
+| Expected-range model approval | 🔬 Protocol drafted, [awaiting freeze](docs/evaluation/protocol-expected-range-v1.md) |
+| Vehicle health %, named fault classification | ❌ Intentionally not computed: no ground truth |
 
-## Run
+**Tests:** 493 passing on Windows with exit code 0
+(`$env:QT_QPA_PLATFORM="offscreen"; .venv\Scripts\python -m pytest -q`). The packaged EXE passes its
+own offline self-test.
+
+## 🚀 Run it
+
 ```powershell
-powershell -ExecutionPolicy Bypass -File setup.ps1     # venv, deps, tests (internet once)
-.venv\Scripts\python run.py                            # or dist\AutoGuardAI\AutoGuardAI.exe
-```
-Tests: `.venv\Scripts\python -m pytest -q` ([log](docs/test_log.txt)). Build:
-`.venv\Scripts\pyinstaller packaging\autoguard.spec --noconfirm`. Headless check:
-`AutoGuardAI.exe --selftest <dir>`.
-
-## Data
-carOBD Toyota Etios 2014 (129 trips, 41.7 h): **accepted**. Used for training, calibration, held-out
-test and demo samples. VED (384 cars, 4,855 h, Apache 2.0) and APMonitor Ford/Chrysler logs (no
-license stated, not bundled): **cross-car validation only**. DieselOBD and Scania APS: **restricted**
-(reasons in the audit). KIT: needs manual download (terms). Evidence: [docs/DATASET_AUDIT.md](docs/DATASET_AUDIT.md). Licenses:
-[ATTRIBUTION.md](ATTRIBUTION.md).
-
-### Voltage CSV compatibility
-
-The old app-exported CSV header is `battery_voltage`; for the documented
-Toyota/PID 0x42 export it is accepted as the canonical field
-`control_module_voltage` (`V`). That field means the voltage seen by the ECU,
-not a direct battery measurement. New exports use `control_module_voltage`,
-while imports continue to accept the legacy header. Other datasets need their
-source-specific mapping and evidence (for example, scan-tool input voltage is
-not automatically a battery or ECU-terminal measurement). See [the T6
-decision](docs/decisions/0003-control-module-voltage-AR.md) and the [data
-catalog](docs/DATA_CATALOG_AR.md).
-
-## Layout
-```
-app/        PySide6 UI: pages (home, trip, results, report, live, settings, tech details), i18n, theme, icons, assets (logo)
-ai/         rules, expected-vs-actual, approval gate, thresholds, pipeline, explain
-research/   audio/motion fusion and the scenario lab (outside the app); old models deleted (docs/decisions/0004-delete-old-models-AR.md)
-core/       schema, mapping, sources (files, synthetic demo, OBD, simulated adapter), validation, replay
-database/   SQLite migrations + repositories        reporting/  PDF (AR/EN) + CSV
-experiments/ audit, training, calibration, adaptation, evaluation, sanity check
-models/     normal_behavior*/ (current, experimental), approvals.json (approval ledger)
+powershell -ExecutionPolicy Bypass -File setup.ps1   # creates .venv and installs dependencies (internet once)
+.venv\Scripts\python run.py                          # start the app
 ```
 
-## Known limitations
-Models are trained on one car; on other cars they need "learn your car", and then RPM faults are
-hard to see. No real fault labels anywhere. Catalyst-temperature glitches are not checked; an RPM
-glitch smaller than the largest real 1-s change (4,568 rpm) is not seen. Live connection not yet tested on a real car. carOBD redistribution
-terms are informal. The EXE is large (CUDA PyTorch).
+<details>
+<summary>Build the Windows app and check it offline</summary>
+
+```powershell
+.venv\Scripts\python -m PyInstaller packaging\autoguard.spec --noconfirm --clean
+dist\AutoGuardAI\AutoGuardAI.exe --selftest <empty-folder>   # writes selftest.json, two PDFs and a CSV
+```
+
+</details>
+
+## 🗂️ Project layout
+
+```text
+app/         PySide6 interface: pages, dialogs, i18n (AR/EN), light/dark theme, icons, fonts
+ai/          rules, sensor consistency, expected vs actual, approval gate, case result, explanations
+core/        schema, mapping, data sources (files, OBD-II, simulated adapter), quality, coverage
+database/    SQLite migrations and repositories
+reporting/   PDF (Arabic and English) and CSV export
+evaluation/  frozen-protocol tools: split independence, locks, metrics
+experiments/ data audit, training, calibration, comparisons
+research/    work kept outside the app (not packaged)
+tests/       pytest + pytest-qt
+docs/ · tasks/   decisions, data catalog, evaluation protocol, screen captures, task list and review log
+```
+
+## 📚 Data
+
+carOBD Toyota Etios 2014 (129 trips, 41.7 h) is used for training, calibration and the demo samples.
+VED (Apache 2.0) and APMonitor Ford and Chrysler logs are used only to check other cars. Licenses and
+attribution: [ATTRIBUTION.md](ATTRIBUTION.md). Evidence for each dataset:
+[DATASET_AUDIT](docs/DATASET_AUDIT.md) and [DATA_CATALOG](docs/DATA_CATALOG_AR.md).
+
+## 🇪🇬 بالعربي
+
+**AutoGuard AI** مشروع تخرج: برنامج ويندوز بيقرا رحلة العربية من ملف أو من محوّل OBD-II، ويشرح
+بالعربي اللي شافه:
+- إيه اللي حصل.
+- إيه الطبيعي للعربية.
+- ممكن يكون معناه إيه.
+- تعمل إيه.
+
+كل حاجة بتشتغل على الجهاز من غير إنترنت.
+
+- **مش جهاز تشخيص:** الملاحظة دليل تتأكد منه، مش عطل مؤكد. والبرنامج عمره ما بيمسح أكواد أو بيكتب في العربية.
+- **صريح في حدوده:** القراءة الناقصة «غير معروف»، مش صفر. والفحص اللي فشل مش «مفيش أكواد».
+- **الحالة:** البرنامج شغال ومتجرب، ونجح فيه 493 اختبار. فاضل تجربة على عربية حقيقية، واعتماد الموديل بعد تجميد بروتوكول التقييم.
+
+شرح المشروع للمناقشة: [docs/PROJECT_EXPLAINED_AR.md](docs/PROJECT_EXPLAINED_AR.md) ·
+خطة المشروع: [docs/foundation/01-PROJECT-PLAN-AR.md](docs/foundation/01-PROJECT-PLAN-AR.md)
+
+---
+
+<div align="center"><sub>Computer Science graduation project · Arabic and English · offline by design</sub></div>
