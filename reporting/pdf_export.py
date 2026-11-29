@@ -32,6 +32,8 @@ from ai.explain import (  # noqa: E402
     coverage,
     counters_summary,
     coverage_summary,
+    check_note,
+    check_status_word,
     diagnostic_summary,
     display_name,
     findings,
@@ -349,15 +351,15 @@ def build_pdf_report(path: str | Path, session: NormalizedSession, quality: dict
         trows = []
         for det, st in result.detector_status.items():
             thr = result.scores[det].threshold if det in result.scores else None
-            txt = f"{st.get('status')} · {st.get('version', '') or ''}"
+            txt = f"{check_status_word(st.get('status'), tx.lang)} · {st.get('version', '') or ''}"
             if not in_decision(det, st):
                 txt += " · " + tx.pick("تجريبي، خارج الحكم", "experimental, not in the verdict")
             if st.get("device"):
                 txt += f" · {st['device']}"
             if thr:
-                txt += f" · threshold q={thr['attention_quantile']} ({thr['calibration_source']})"
+                txt += f" · {tx.pick('حد الإنذار', 'threshold')} q={thr['attention_quantile']} ({thr['calibration_source']})"
             if st.get("reason") or st.get("note"):
-                txt += " · " + (st.get("reason") or st.get("note"))
+                txt += " · " + check_note({k: st.get(k) for k in ("reason", "note")}, tx.lang)
             if det in result.timing_s:
                 txt += f" · {result.timing_s[det]:.2f} s"
             trows.append((det, txt))
