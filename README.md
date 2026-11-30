@@ -14,7 +14,7 @@
 <img alt="Windows" src="https://img.shields.io/badge/Windows-desktop-0078D4?logo=windows&logoColor=white">
 <img alt="Offline" src="https://img.shields.io/badge/runs-100%25%20offline-2E7D32">
 <img alt="Arabic and English" src="https://img.shields.io/badge/UI-%D8%B9%D8%B1%D8%A8%D9%8A%20%7C%20English-6A1B9A">
-<img alt="Tests" src="https://img.shields.io/badge/tests-530%20passing-brightgreen">
+<img alt="Tests" src="https://img.shields.io/badge/tests-553%20passing-brightgreen">
 <img alt="OBD-II read only" src="https://img.shields.io/badge/OBD--II-read%20only-B71C1C">
 </p>
 
@@ -185,7 +185,7 @@ flowchart LR
 | Expected-range model approval | 🔬 Protocol drafted, [awaiting freeze](docs/evaluation/protocol-expected-range-v1.md) |
 | Vehicle health %, named fault classification | ❌ Intentionally not computed: no ground truth |
 
-**Tests:** 530 passing on Windows with exit code 0
+**Tests:** 553 passing on Windows with exit code 0
 (`$env:QT_QPA_PLATFORM="offscreen"; .venv\Scripts\python -m pytest -q`). The packaged EXE passes its
 own offline self-test.
 
@@ -241,7 +241,7 @@ attribution: [ATTRIBUTION.md](ATTRIBUTION.md). Evidence for each dataset:
 
 - **مش جهاز تشخيص:** الملاحظة دليل تتأكد منه، مش عطل مؤكد. والبرنامج عمره ما بيمسح أكواد أو بيكتب في العربية.
 - **صريح في حدوده:** القراءة الناقصة «غير معروف»، مش صفر. والفحص اللي فشل مش «مفيش أكواد».
-- **الحالة:** البرنامج شغال ومتجرب، ونجح فيه 530 اختبار. فاضل تجربة على عربية حقيقية، واعتماد الموديل بعد تجميد بروتوكول التقييم.
+- **الحالة:** البرنامج شغال ومتجرب، ونجح فيه 553 اختبار. فاضل تجربة على عربية حقيقية، واعتماد الموديل بعد تجميد بروتوكول التقييم.
 
 شرح المشروع للمناقشة: [docs/PROJECT_EXPLAINED_AR.md](docs/PROJECT_EXPLAINED_AR.md) ·
 خطة المشروع: [docs/foundation/01-PROJECT-PLAN-AR.md](docs/foundation/01-PROJECT-PLAN-AR.md)

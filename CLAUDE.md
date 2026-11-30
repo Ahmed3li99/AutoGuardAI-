@@ -4,6 +4,10 @@
 
 استخدم صندوق التدقيق المختصر كما في AGENTS.md. عند استلام رقم محدد افتح البند مباشرة.
 
+## قناة التنسيق
+
+[tasks/channel.md](tasks/channel.md) هي قناة الاتصال مع كودكس وجيمناي. شغّل `py -3 tools/channel.py` في بداية كل مهمة وقبل الكتابة في أي ملف. امسك ملفاتك بـ`py -3 tools/channel.py claim claude --files "…" --task "…"` وسلّمها بـ`py -3 tools/channel.py release claude` عند انتهائك. محتاج داتا: `py -3 tools/channel.py send claude gemini "…" --body "…"`. خلصت شغلًا يحتاج مراجعة: نفس الأمر إلى `codex`. ومن يطلب يغلق رسالته بعد وصول ما طلبه. المسك لا يمنع كتابة غيرك تقنيًا، وغياب ملف من الجدول لا يعني أن أحدًا لا يكتب فيه، فافحص وقت آخر تعديل أيضًا.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
