@@ -231,6 +231,111 @@ def test_missing_or_old_sidecar_leaves_the_scan_unknown_and_says_why(fake, tmp_p
     assert "missing" in diagnostic_summary(gone, "en")
 
 
+def _with_scan(meta_path, **changes):
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    for key, value in changes.items():
+        if value is _DROP:
+            meta["diagnostic_scan"].pop(key, None)
+        else:
+            meta["diagnostic_scan"][key] = value
+    meta_path.write_text(json.dumps(meta), encoding="utf-8")   # the CSV is untouched, so its sha256 still matches
+
+
+_DROP = object()
+
+
+@pytest.mark.parametrize("codes", [None, _DROP, "P0300", [7], [""], {"P0300": 1}])
+def test_damaged_code_list_is_not_shown_as_a_clean_scan(fake, tmp_path, codes):
+    """REV-010 reopened: a corrupt stored-code list in a matching sidecar must stay unknown, not "no codes"."""
+    from ai.case_result import build_case_result
+    from ai.explain import diagnostic_summary, has_scan_codes, scan_brief, scan_incomplete
+    _, module = fake
+    csv_path, meta_path = _recorded(module, tmp_path)
+    _with_scan(meta_path, codes=codes)
+    session = RecordedFileSource(csv_path).read_session()
+    scan = session.meta.diagnostic_scan
+    assert scan["status"] == "damaged" and scan["codes"] == []
+    assert scan["mil"] is True and scan["scanned_at"] and scan["source"] == "obd:COM5"   # valid MIL evidence kept
+    assert scan["pending"]["status"] == "unsupported"                                   # the other part untouched
+    assert scan_incomplete(scan) and has_scan_codes(scan)                                # the lit MIL still counts
+    assert any("damaged scan fields" in n and "codes" in n for n in session.meta.notes)
+    for lang, empty, damaged, mil in (("en", "returned no stored codes", "damaged or missing", "MIL: on"),
+                                      ("ar", "لم يُرجع أكوادًا مسجّلة", "تالفة أو ناقصة", "لمبة المحرك: مضاءة")):
+        text = diagnostic_summary(session, lang)
+        assert empty not in text and damaged in text and mil in text
+    assert "damaged or missing" in scan_brief(session.meta.to_dict(), "en")
+    case = build_case_result([], None, session, None)
+    assert case.completeness["scan"]["state"] == "incomplete"
+    assert not any(c["kind"] == "code" for c in case.conclusions)
+
+
+def test_documented_empty_code_list_stays_a_clean_scan(fake, tmp_path):
+    from ai.explain import diagnostic_summary
+    _, module = fake
+    csv_path, meta_path = _recorded(module, tmp_path)
+    _with_scan(meta_path, codes=[], mil=False)
+    session = RecordedFileSource(csv_path).read_session()
+    assert session.meta.diagnostic_scan["status"] == "ok" and session.meta.diagnostic_scan["codes"] == []
+    assert not any("damaged scan fields" in n for n in session.meta.notes)
+    assert "returned no stored codes" in diagnostic_summary(session, "en")
+
+
+def test_damaged_mil_and_pending_keep_the_valid_codes(fake, tmp_path):
+    from ai.explain import diagnostic_summary
+    _, module = fake
+    csv_path, meta_path = _recorded(module, tmp_path)
+    _with_scan(meta_path, mil=1, pending=_DROP)
+    session = RecordedFileSource(csv_path).read_session()
+    scan = session.meta.diagnostic_scan
+    assert scan["codes"] == ["P0300"] and scan["status"] == "ok"
+    assert scan["mil"] is None and scan["pending"] == {"status": "damaged", "codes": []}
+    text = diagnostic_summary(session, "en")
+    assert "P0300" in text and "MIL: unknown" in text and "pending-code scan was incomplete" in text
+
+
+def test_contradictory_codes_on_a_failed_request_are_dropped(fake, tmp_path):
+    from ai.explain import has_scan_codes
+    _, module = fake
+    csv_path, meta_path = _recorded(module, tmp_path)
+    _with_scan(meta_path, status="failed", codes=["P0300"], mil=None)
+    scan = RecordedFileSource(csv_path).read_session().meta.diagnostic_scan
+    assert scan["status"] == "failed" and scan["codes"] == [] and not has_scan_codes(scan)
+
+
+def test_sidecar_without_a_scan_object_says_the_scan_is_damaged(fake, tmp_path):
+    from ai.explain import diagnostic_summary
+    _, module = fake
+    csv_path, meta_path = _recorded(module, tmp_path)
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    meta["diagnostic_scan"] = ["P0300"]
+    meta_path.write_text(json.dumps(meta), encoding="utf-8")
+    session = RecordedFileSource(csv_path).read_session()
+    assert session.meta.diagnostic_scan is None and obd_link_problem(session.meta.notes) == "scan_damaged"
+    assert session.meta.origin.value == "live_obd"          # the rest of the matching sidecar is still linked
+    assert "no readable code scan" in diagnostic_summary(session, "en")
+    assert "لا يحمل نتيجة فحص أكواد مقروءة" in diagnostic_summary(session, "ar")
+
+
+def test_damaged_scan_survives_save_reopen_and_reaches_the_report(fake, tmp_path):
+    import pymupdf
+
+    from database.connection import connect
+    from database.repositories import Repository
+    from reporting.pdf_export import build_pdf_report
+    _, module = fake
+    csv_path, meta_path = _recorded(module, tmp_path)
+    _with_scan(meta_path, codes=None)
+    session = RecordedFileSource(csv_path).read_session()
+    repo = Repository(connect(tmp_path / "rev010b.sqlite3"))
+    sid = repo.save_session(session)
+    loaded, _ = repo.load_session(sid)
+    assert loaded.meta.diagnostic_scan == session.meta.diagnostic_scan
+    pdf = build_pdf_report(tmp_path / "r.pdf", loaded, None, None, sid, lang="en")
+    with pymupdf.open(pdf) as doc:
+        text = " ".join(" ".join(p.get_text() for p in doc).split())
+    assert "damaged or missing" in text and "returned no stored codes" not in text and "MIL: on" in text
+
+
 def test_unrelated_json_next_to_a_csv_is_ignored(tmp_path):
     csv_path = tmp_path / "trip.csv"
     csv_path.write_text("t_s,rpm\n0,800\n1,810\n2,820\n", encoding="utf-8")

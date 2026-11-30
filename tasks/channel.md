@@ -50,6 +50,7 @@ py -3 tools/channel.py close MSG-001 claude
 
 | الكاتب | الملفات | المهمة | منذ |
 | --- | --- | --- | --- |
+| claude | ATTRIBUTION.md, PROJECT_STATE.md, ai/explain.py, core/data_sources/files.py, docs/datasets/mechanics_stackexchange_33_AR.md, tasks/reviews.md, tests/test_obd_mcp.py | REV-010 قائمة أكواد تالفة، وREV-037 نطاق الإسناد (جلسة سحابية) | 2026-11-30 03:29 |
 
 ## الرسائل
 

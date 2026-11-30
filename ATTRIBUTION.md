@@ -47,7 +47,23 @@ Research data collected locally on 2026-11-29:
 - Jinwoo Jang (2023), *In-vehicle Sensing Datasets (e.g., GPS, IMU, and OBD data) In Florida*, v1, CC BY 4.0. [Zenodo](https://doi.org/10.5281/zenodo.10044775)
 - Yu-Jun Zheng (2026), *Chinese Vehicle Fleet Fault Association Dataset*, v1. Source page and package README give different licenses; held for inspection. [Mendeley Data](https://doi.org/10.17632/r98g7g6k5t.1)
 
-Mechanics Stack Exchange research cases reviewed 2026-11-30, summarized from the [Stack Exchange Data Dump](https://archive.org/details/stackexchange). The cited 2014–2015 contributions are attributed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+Mechanics Stack Exchange research cases reviewed 2026-11-30: 33 questions with their accepted answers,
+selected comments and revisions, summarized from the [Stack Exchange Data Dump](https://archive.org/details/stackexchange)
+of [Motor Vehicle Maintenance & Repair](https://mechanics.stackexchange.com). Files:
+`datasets/mechanics_stackexchange_candidates_33.json`, `docs/datasets/mechanics_stackexchange_33_AR.md` and
+`datasets/fingerprints/mechanics_stackexchange.json`. Used for research only (`develop_check`); not bundled in the app.
 
-- [Bob](https://mechanics.stackexchange.com/users/4499) — [Prius question](https://mechanics.stackexchange.com/questions/14525) and [owner's answer](https://mechanics.stackexchange.com/a/14653).
-- [StephenH](https://mechanics.stackexchange.com/users/7859) — [Silverado question](https://mechanics.stackexchange.com/questions/14703), [inspection comment](https://mechanics.stackexchange.com/questions/14703/#comment17835_14704) and [outcome comment](https://mechanics.stackexchange.com/questions/14703/#comment32304_14703).
+- **Authors.** Every question, answer, comment and revision is the work of its Stack Exchange contributor, not of
+  the project team. Each of the 33 cases names its question and answer authors with profile IDs, the question link
+  and the license of each contribution: section 5 of `docs/datasets/mechanics_stackexchange_33_AR.md` and the
+  `question_author`, `accepted_answer`, `later_edits` and `confirmed_by` fields of the JSON file. Profile link:
+  `https://mechanics.stackexchange.com/users/<user_id>`.
+- **License version varies per contribution** (`ContentLicense` in the dump). Of the 33 questions, 18 are
+  [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) and 15 are
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); of the 33 accepted answers, 17 and 16. A later
+  revision can carry a newer version than the post it edits (for example question 48760).
+- **ShareAlike.** Anyone who redistributes or adapts this material must credit the authors as above and release
+  the adaptation under the same license version as the contribution it comes from.
+- The evidence fields of `datasets/fingerprints/mechanics_stackexchange.json` cite two contributions, both under CC BY-SA 3.0:
+  - [Bob](https://mechanics.stackexchange.com/users/4499) — [Prius question](https://mechanics.stackexchange.com/questions/14525) and [owner's answer](https://mechanics.stackexchange.com/a/14653).
+  - [StephenH](https://mechanics.stackexchange.com/users/7859) — [Silverado question](https://mechanics.stackexchange.com/questions/14703), [inspection comment](https://mechanics.stackexchange.com/questions/14703/#comment17835_14704) and [outcome comment](https://mechanics.stackexchange.com/questions/14703/#comment32304_14703).
