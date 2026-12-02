@@ -29,7 +29,7 @@ class Connection:
     def __init__(self, codes, mil, pending=(), responders=((0, ENGINE),), supported=None):
         self.codes, self.mil, self.responders = codes, mil, responders
         self.pending = None if pending is None else list(pending)   # None: the request fails
-        self.supported = supported or {"RPM", "GET_DTC", "GET_CURRENT_DTC", "STATUS"}
+        self.supported = supported or {"RPM", "GET_DTC", "GET_CURRENT_DTC", "GET_PERMANENT_DTC", "STATUS"}
         self.connected = True
 
     def is_connected(self):
@@ -43,6 +43,8 @@ class Connection:
             return Response(self.codes, self.responders)
         if command.name == "GET_CURRENT_DTC":
             return Response(self.pending, self.responders)
+        if command.name == "GET_PERMANENT_DTC":
+            return Response([], self.responders)
         if command.name == "STATUS":
             return Response(SimpleNamespace(MIL=self.mil))
         return Response(900)
@@ -54,7 +56,8 @@ class Connection:
 def acquire(codes, mil, read=True, drop_during_scan=False, **kw):
     conn = Connection(codes, mil, **kw)
     commands = SimpleNamespace(**{name: SimpleNamespace(name=name)
-                                  for name in [*READ_ONLY_PIDS, "GET_DTC", "GET_CURRENT_DTC", "STATUS"]})
+                                  for name in [*READ_ONLY_PIDS, "GET_DTC", "GET_CURRENT_DTC",
+                                               "GET_PERMANENT_DTC", "STATUS"]})
     obd = SimpleNamespace(commands=commands, OBD=lambda *a, **kw: conn,
                           ECU=SimpleNamespace(ENGINE=ENGINE, TRANSMISSION=TRANSMISSION))
     source = OBDDataSource("COM3", enabled=True, obd_module=obd, clock=lambda: 1000.0)
@@ -189,13 +192,15 @@ def test_diagnostic_csv_and_history_brief(tmp_path):
 
     session = acquire([("P0118", "ECT circuit high")], True, pending=[("P0300", "Misfire")])
     frame = diagnostic_scan_frame(session, 7)
-    assert list(frame["code"]) == ["P0118", "P0300"]
-    assert list(frame["kind"]) == ["stored", "pending"]
+    assert frame["code"].dropna().tolist() == ["P0118", "P0300"]
+    assert frame["kind"].tolist() == ["stored", "pending", "permanent"]
+    assert frame.loc[2, "kind_status"] == "ok" and pd.isna(frame.loc[2, "code"])
     assert set(frame["mil"]) == {True} and set(frame["session_id"]) == {7}
     csv = pd.read_csv(export_diagnostic_csv(session, tmp_path / "codes.csv", 7))
     assert csv.loc[0, "scan_status"] == "ok" and csv.loc[0, "definition"] == "generic"
     empty = diagnostic_scan_frame(acquire([], False), 1)
-    assert len(empty) == 1 and empty.loc[0, "scan_status"] == "ok" and pd.isna(empty.loc[0, "code"])
+    assert empty["kind"].tolist() == ["stored", "pending", "permanent"]
+    assert empty["kind_status"].eq("ok").all() and empty["code"].isna().all()
     assert len(diagnostic_scan_frame(acquire([], None, read=False))) == 0
 
     repo = Repository(connect(tmp_path / "history.sqlite3"))
@@ -275,7 +280,7 @@ def test_partial_scan_survives_reopen_in_history_summary_verdict_and_pdf(tmp_pat
         assert shown in text
 
 
-def test_both_scans_empty_stays_a_distinct_clean_result():
+def test_all_scans_empty_stays_a_distinct_clean_result():
     from ai.explain import scan_brief
     session = acquire([], False, pending=[])
     assert scan_brief({"diagnostic_scan": session.meta.diagnostic_scan}, "en") == "No codes"

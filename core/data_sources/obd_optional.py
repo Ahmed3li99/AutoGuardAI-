@@ -1,12 +1,13 @@
 """OPTIONAL, READ-ONLY OBD-II source (python-OBD + ELM327-type adapter).
 
-STATUS: NOT TESTED ON A REAL VEHICLE. Only mocked unit tests exist
-(tests/test_obd_optional.py). Disabled unless the feature flag is on
+STATUS: field-tested on ONE car only: Kia Sportage 2021, ISO 15765-4 CAN 11/500, ELM327 USB (CH340),
+2026-12-01, local session 20 (idle, engine warm, car stationary). Other cars, protocols and adapters are
+covered by mocked tests only (tests/test_obd_optional.py). Disabled unless the feature flag is on
 (env AUTOGUARD_ENABLE_OBD=1 or Settings > Hardware). Requires the optional
 dependency in requirements-obd-optional.txt.
 
 Safety scope: telemetry polling uses only the Mode 01 PIDs in ``READ_ONLY_PIDS``.
-Explicit reads also use Mode 01 STATUS, Mode 03 GET_DTC, Mode 07 GET_CURRENT_DTC and Mode 09 VIN.
+Explicit reads also use Mode 01 STATUS, Mode 03, Mode 07, Mode 0A and Mode 09 VIN.
 The class has no code path for clearing DTCs, actuator tests, ECU programming
 or raw CAN transmission.
 """
@@ -14,15 +15,19 @@ from __future__ import annotations
 
 import datetime as dt
 import os
+import threading
 import time
+from contextlib import nullcontext
 from copy import deepcopy
 from types import ModuleType
 from typing import Callable
 
 import pandas as pd
 
+from core.analytics.context import RUNNING_RPM
 from core.coverage import live_coverage
 from core.data_sources.base import DataSourceError, Reading, SourceCapabilities, VehicleDataSource
+from core.data_sources.serial_connection import SerialConnectionError, discover_serial_ports, serial_port_lease
 from core.schema import TIME_COL, DataOrigin, NormalizedSession, SessionMetadata, TimeBasis
 
 # python-OBD command name -> (canonical field, pint unit string for .to())
@@ -96,6 +101,27 @@ def _per_module(decoder):
     return decode
 
 
+MAX_DISTINCT_SAMPLES = 5
+
+
+def _first_reply_hex(response) -> str | None:
+    """The data bytes of the first message of a reply as hex, or None when the reply holds none."""
+    messages = getattr(response, "messages", None)
+    if not isinstance(messages, (list, tuple)) or not messages:
+        return None
+    data = getattr(messages[0], "data", None)
+    return bytes(data).hex().upper() if isinstance(data, (bytes, bytearray)) else None
+
+
+def _stuck_at_zero(df: pd.DataFrame, field: str) -> bool:
+    """True when every value of ``field`` is exactly 0 over at least a minute of rows while the engine ran.
+    Only used for the fuel level, where 0 % is the sender's empty end: the reading is kept, and flagged."""
+    if field not in df or "rpm" not in df:
+        return False
+    both = df[[field, "rpm"]].dropna()
+    return len(both) >= 60 and bool((both[field] == 0).all()) and bool((both["rpm"] >= RUNNING_RPM).all())
+
+
 def _reply_state(r) -> str:
     """'no_reply' when nothing answered, 'incomplete' when an answer was too short to decode, else 'ok'."""
     if r is None or not (getattr(r, "messages", None) or r.value is not None):
@@ -104,6 +130,11 @@ def _reply_state(r) -> str:
 
 
 FEATURE_FLAG_ENV = "AUTOGUARD_ENABLE_OBD"
+CONNECTION_TIMEOUT_S = 30.0
+ADAPTER_TIMEOUT_S = 0.4
+DTC_MODES = {"GET_DTC": 0x03, "GET_CURRENT_DTC": 0x07, "GET_PERMANENT_DTC": 0x0A}
+DTC_KINDS = {"stored": "GET_DTC", "pending": "GET_CURRENT_DTC", "permanent": "GET_PERMANENT_DTC"}
+CAN_PROTOCOL_IDS = {"6", "7", "8", "9"}
 
 
 def obd_feature_enabled(settings_flag: bool = False) -> bool:
@@ -123,14 +154,21 @@ class OBDDataSource(VehicleDataSource):
 
     def __init__(self, port: str | None = None, *, enabled: bool | None = None,
                  obd_module: ModuleType | None = None, clock: Callable[[], float] = time.time,
-                 max_retries: int = 2, simulated: bool = False):
-        self.port = port          # None = let python-OBD auto-detect the adapter's serial port
+                 max_retries: int = 2, simulated: bool = False, connection_timeout_s: float = CONNECTION_TIMEOUT_S):
+        self.port = port
+        self.connected_port: str | None = None
         self.simulated = simulated
         self.enabled = obd_feature_enabled() if enabled is None else enabled
         self._obd = obd_module if obd_module is not None else load_obd_module()
         self._clock = clock
-        self._max_retries = max_retries
+        self._max_retries = max(0, max_retries)
+        if connection_timeout_s <= 0:
+            raise ValueError("Connection timeout must be positive")
+        self._connection_timeout = connection_timeout_s
+        self._native_obd = getattr(self._obd, "__name__", None) == "obd"
+        self._cancel = threading.Event()
         self._conn = None
+        self._lease = None
         self._start_wall: float | None = None
         self._commands: dict[str, object] = {}
         self.unsupported: list[str] = []
@@ -138,6 +176,10 @@ class OBDDataSource(VehicleDataSource):
         self.errors: list[str] = []
         self.diagnostic_scan: dict | None = None
         self.pid_counts: dict[str, dict[str, int]] = {}   # T8: requested/answered/empty/failed per PID
+        # First, last and up to MAX_DISTINCT_SAMPLES distinct raw replies per PID, so a value that looks wrong
+        # (session 20: fuel 0.0 % in every reply) can be checked against what the car actually sent.
+        self.pid_samples: dict[str, dict] = {}
+        self._record_lock = threading.Lock()              # the poll thread appends while the GUI starts a recording
         self.vin_status = "not_run"
         self.vehicle_counters: dict | None = None
 
@@ -147,13 +189,19 @@ class OBDDataSource(VehicleDataSource):
             return False, "Disabled (feature flag off). Live OBD-II is a future, adapter-required feature."
         if self._obd is None:
             return False, "python-OBD not installed (pip install -r requirements-obd-optional.txt)."
-        return True, "Available (NOT TESTED ON A REAL VEHICLE)."
+        return True, "Available (field-tested on one car only)."
 
     def list_ports(self) -> list[str]:
         ok, msg = self.availability()
         if not ok:
             raise DataSourceError(msg)
-        return list(self._obd.scan_serial())
+        try:
+            if self._native_obd:
+                return list(discover_serial_ports())
+            scan = getattr(self._obd, "scan_serial", None)
+            return list(scan()) if scan is not None else []
+        except (SerialConnectionError, OSError) as exc:
+            raise DataSourceError(str(exc)) from exc
 
     # ---- connection ---------------------------------------------------
     @property
@@ -164,22 +212,44 @@ class OBDDataSource(VehicleDataSource):
         ok, msg = self.availability()
         if not ok:
             raise DataSourceError(msg)
-        last = "unknown error"
-        for _ in range(self._max_retries + 1):
-            try:
-                conn = self._obd.OBD(self.port, fast=False)
-            except Exception as e:  # serial errors vary by platform
-                last = f"{type(e).__name__}: {e}"
-                continue
-            if conn.is_connected():
-                self._conn = conn
+        if self.is_connected:
+            return
+        self.close()
+        preferred = self.connected_port or self.port
+        candidates = [preferred] if preferred else self.list_ports()
+        if not candidates and not self._native_obd:
+            candidates = [None]  # third-party mocks may model an adapter without a serial port
+        if not candidates:
+            self.errors.append("No serial ports detected")
+            raise DataSourceError("No serial ports detected. Connect or pair the adapter and try again.")
+
+        deadline = time.monotonic() + self._connection_timeout
+        failures = []
+        for attempt in range(self._max_retries + 1):
+            for position, candidate in enumerate(candidates):
+                remaining = deadline - time.monotonic()
+                if self._cancel.is_set() or remaining <= 0:
+                    break
+                # Leave each candidate in this pass time to make its own handshake.
+                budget = remaining / (len(candidates) - position)
+                try:
+                    conn, lease, port = self._connect_candidate(candidate, budget)
+                    self._conn, self._lease = conn, lease
+                    self._discover()
+                    self.connected_port = port
+                    break
+                except Exception as exc:  # driver and adapter errors vary across platforms
+                    self.close()
+                    failure = f"{candidate or 'adapter'} (attempt {attempt + 1}): {type(exc).__name__}: {exc}"
+                    failures.append(failure)
+                    self.errors.append(failure)
+            if self._conn is not None or self._cancel.is_set() or time.monotonic() >= deadline:
                 break
-            last = f"adapter status: {conn.status()}"
-            conn.close()
+        if self._cancel.is_set():
+            self.close()
+            raise DataSourceError("OBD-II connection cancelled")
         if self._conn is None:
-            self.errors.append(last)
-            raise DataSourceError(f"Could not connect to OBD-II adapter on {self.port or 'auto'}: {last}")
-        self._discover()
+            raise DataSourceError(f"Could not connect to OBD-II adapter: {'; '.join(failures) or 'connection timed out'}")
         if self._start_wall is None:
             # Start the session clock ONCE. A reconnect keeps it, so time never runs
             # backwards; the outage simply shows up as a gap in the recording.
@@ -187,12 +257,84 @@ class OBDDataSource(VehicleDataSource):
         else:
             self.errors.append(f"Reconnected at t={self._clock() - self._start_wall:.1f} s (gap in recording).")
 
-    def close(self) -> None:
-        if self._conn is not None:
+    def request_stop(self) -> None:
+        self._cancel.set()
+
+    def _connect_candidate(self, candidate: str | None, timeout: float):
+        """Keep ownership with an outstanding initializer until its connection can be closed."""
+        ready = threading.Event()
+        handoff = threading.Lock()
+        abandoned = False
+        result = None
+        error = None
+
+        def connect() -> None:
+            nonlocal result, error
+            lease = serial_port_lease(candidate) if candidate and not self.simulated else nullcontext(candidate)
+            conn = None
+            port = None
+            leased = False
             try:
-                self._conn.close()
+                port = lease.__enter__()
+                leased = True
+                if self._native_obd:
+                    # Retain the partially initialized instance if command discovery raises.
+                    conn = self._obd.OBD.__new__(self._obd.OBD)
+                    conn.__init__(port, fast=False, timeout=ADAPTER_TIMEOUT_S)
+                else:
+                    conn = self._obd.OBD(port, fast=False)
+                if not conn.is_connected():
+                    raise DataSourceError(f"adapter status: {conn.status()}")
+                if self._native_obd:
+                    verification = self._obd.OBDCommand("VERIFY_PIDS", "Verify vehicle response", b"0100", 0,
+                                                        list, self._obd.ECU.ALL, True)
+                    reply = conn.query(verification, force=True)
+                    if not any(len(m.data) >= 6 and m.data[:2] == b"\x41\x00" for m in reply.messages):
+                        raise DataSourceError("Adapter responded but no valid vehicle PID map was received")
+                with handoff:
+                    if not abandoned:
+                        result = conn, lease, port
+                        conn = None
+                        leased = False
+                        return
+            except Exception as exc:
+                error = exc
             finally:
-                self._conn = None
+                if leased:
+                    self._release_connection(conn, lease)
+                ready.set()
+
+        threading.Thread(target=connect, daemon=True, name="obd-serial-connect").start()
+        deadline = time.monotonic() + timeout
+        while not ready.is_set() and not self._cancel.is_set():
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
+            ready.wait(min(0.05, remaining))
+        with handoff:
+            abandoned = True
+            if result is not None:
+                return result
+            if ready.is_set() and error is not None:
+                raise error
+        if self._cancel.is_set():
+            raise DataSourceError("OBD-II connection cancelled")
+        raise DataSourceError("adapter handshake timed out")
+
+    def _release_connection(self, conn, lease) -> None:
+        try:
+            if conn is not None:
+                conn.close()
+        except Exception as exc:
+            self.errors.append(f"Serial close failed: {type(exc).__name__}: {exc}")
+        finally:
+            if lease is not None:
+                lease.__exit__(None, None, None)
+
+    def close(self) -> None:
+        conn, lease = self._conn, self._lease
+        self._conn, self._lease = None, None
+        self._release_connection(conn, lease)
 
     def _discover(self) -> None:
         self._commands.clear()
@@ -209,12 +351,12 @@ class OBDDataSource(VehicleDataSource):
 
     def identify(self) -> dict:
         """Read-only identification: port, protocol and VIN (Mode 09, if the car reports it)."""
-        info = {"port": None, "protocol": None, "vin": None}
+        info = {"port": self.connected_port, "protocol": None, "vin": None}
         if not self.is_connected:
             return info
         for key, fn in (("port", "port_name"), ("protocol", "protocol_name")):
             try:
-                info[key] = getattr(self._conn, fn)()
+                info[key] = getattr(self._conn, fn)() or info[key]
             except Exception:
                 pass
         vin_cmd = getattr(self._obd.commands, "VIN", None)
@@ -234,59 +376,142 @@ class OBDDataSource(VehicleDataSource):
         return info
 
     def read_dtcs(self) -> list[tuple[str, str]]:
-        """Read stored (Mode 03) and pending (Mode 07) DTCs plus the MIL into a session snapshot.
+        """Read stored, pending and permanent DTCs plus the MIL into a session snapshot.
 
         Never clears codes. Descriptions come from python-obd's generic table; a code it does not
         define keeps an empty description. A module is named only when one ECU answered.
         """
         scanned_at = dt.datetime.fromtimestamp(self._clock(), dt.timezone.utc).isoformat()
-        if not self.is_connected:
-            stored, pending, mil = ("not_run", [], []), ("not_run", [], []), None
-        else:
-            stored, pending = self._query_dtcs("GET_DTC"), self._query_dtcs("GET_CURRENT_DTC")
-            mil = self._read_mil()
-        details = [{**d, "kind": kind} for kind, (_, _, ds) in (("stored", stored), ("pending", pending))
-                   for d in ds]
+        # Every kind is asked or named: an adapter library without a permanent-code command records that kind as
+        # "unsupported", so the export and the report never drop it silently.
+        kinds = dict(DTC_KINDS)
+        requests = {kind: {"status": "not_run", "replies": [], "request": f"{DTC_MODES[name]:02X}"}
+                    for kind, name in kinds.items()}
+        requests["mil"] = {"status": "not_run", "replies": [], "request": "0101"}
+        results = {kind: [] for kind in kinds}
+        details = []
+        mil = None
+        if self.is_connected:
+            for kind, name in kinds.items():
+                if self._cancel.is_set():
+                    break
+                results[kind], observations = self._query_dtcs(name, requests[kind])
+                details.extend({**observation, "kind": kind} for observation in observations)
+            if not self._cancel.is_set():
+                mil = self._read_mil(requests["mil"])
         self.diagnostic_scan = {
-            "status": stored[0],
-            "codes": [code for code, _ in stored[1]],
-            "pending": {"status": pending[0], "codes": [code for code, _ in pending[1]]},
+            "status": requests["stored"]["status"],
+            "codes": [code for code, _ in results["stored"]],
+            "pending": {"status": requests["pending"]["status"], "codes": [code for code, _ in results["pending"]]},
             "details": details,
             "mil": mil,
+            "requests": requests,
             "scanned_at": scanned_at,
-            "source": "simulated-obd-adapter" if self.simulated else f"obd:{self.port or 'auto'}",
+            "source": self._source_name(),
             "definitions": "generic python-obd table; manufacturer codes need a matching reference",
         }
-        return stored[1]
+        if self._native_obd or hasattr(self._obd.commands, "STATUS"):
+            self.diagnostic_scan["mil_status"] = requests["mil"]["status"]
+        if "permanent" in requests:
+            self.diagnostic_scan["permanent"] = {"status": requests["permanent"]["status"],
+                                                "codes": [code for code, _ in results["permanent"]]}
+        return results["stored"]
 
-    def _query_dtcs(self, name: str) -> tuple[str, list[tuple[str, str]], list[dict]]:
-        """(status, [(code, description)], details) for one DTC request."""
-        cmd = getattr(self._obd.commands, name, None)
+    def _source_name(self) -> str:
+        return "simulated-obd-adapter" if self.simulated else f"obd:{self.connected_port or self.port or 'auto'}"
+
+    @staticmethod
+    def _record_replies(request: dict, response) -> None:
+        for message in getattr(response, "messages", None) or []:
+            data = getattr(message, "data", None)
+            request["replies"].append({"tx_id": getattr(message, "tx_id", None),
+                                       "data_hex": bytes(data).hex().upper() if data is not None else None,
+                                       "frames": [frame.raw for frame in getattr(message, "frames", [])]})
+
+    def _query_dtcs(self, name: str, request: dict) -> tuple[list[tuple[str, str]], list[dict]]:
         try:
-            if cmd is None or not self._conn.supports(cmd):
-                return "unsupported", [], []
-            response = self._conn.query(cmd)
-        except Exception as e:
-            self.errors.append(f"{name}: {e}")
-            return "failed", [], []
-        if response is None or response.is_null() or response.value is None:
-            return "failed", [], []
-        codes = [(str(code), str(description or "")) for code, description in response.value]
-        module = self._responding_module(response)
-        details = [{"code": code, "description": text, "definition": "generic" if text else "none",
-                    "module": module} for code, text in codes]
-        return "ok", codes, details
+            if self._native_obd:
+                mode = DTC_MODES[name]
+                command = self._obd.OBDCommand(name, name, f"{mode:02X}".encode(), 0,
+                                                list, self._obd.ECU.ALL, False)
+                response = self._conn.query(command, force=True)
+                self._record_replies(request, response)
+                return self._decode_dtc_replies(response, mode, request)
+            command = getattr(self._obd.commands, name, None)
+            if command is None or not self._conn.supports(command):
+                request["status"] = "unsupported"
+                return [], []
+            response = self._conn.query(command)
+            self._record_replies(request, response)
+            if response is None or response.is_null() or response.value is None:
+                request.update(status="failed", error="No decodable reply")
+                return [], []
+            codes = [(str(code), str(description or "")) for code, description in response.value]
+            request["status"] = "ok"
+            return codes, self._dtc_details(codes, self._responding_module(response))
+        except Exception as exc:
+            self.errors.append(f"{name}: {exc}")
+            request.update(status="failed", error=f"{type(exc).__name__}: {exc}")
+            return [], []
+
+    @staticmethod
+    def _dtc_details(codes, module, tx_id=None) -> list[dict]:
+        return [{"code": code, "description": text, "definition": "generic" if text else "none",
+                 "module": module, "tx_id": tx_id} for code, text in codes]
+
+    def _decode_dtc_replies(self, response, mode: int, request: dict):
+        from obd.decoders import parse_dtc
+
+        messages = getattr(response, "messages", None) or []
+        if not messages:
+            request.update(status="failed", error="No parsed reply")
+            return [], []
+        can = self._conn.protocol_id() in CAN_PROTOCOL_IDS
+        codes, details, failures = [], [], []
+        valid = 0
+        for message in messages:
+            data = bytes(message.data)
+            if data[:2] == bytes((0x7F, mode)):
+                status = "unsupported" if len(data) >= 3 and data[2] in (0x11, 0x12) else "failed"
+                failures.append((status, f"Negative reply: {data.hex().upper()}"))
+                continue
+            # The legacy parser inserts a synthetic count byte for stored codes only.
+            offset = 2 if can or mode == 0x03 else 1
+            if len(data) < offset or data[0] != mode + 0x40:
+                failures.append(("corrupt", "Unexpected response service or incomplete reply"))
+                continue
+            payload = data[offset:]
+            if can:
+                expected = data[1] * 2
+                if len(payload) < expected or any(payload[expected:]):
+                    failures.append(("corrupt", "DTC count does not match reply length"))
+                    continue
+                payload = payload[:expected]
+            if len(payload) % 2:
+                failures.append(("corrupt", "Incomplete DTC pair"))
+                continue
+            parsed = [item for i in range(0, len(payload), 2) if (item := parse_dtc(payload[i:i + 2])) is not None]
+            valid += 1
+            codes.extend(parsed)
+            details.extend(self._dtc_details(parsed, self._module_name(message.ecu), message.tx_id))
+        if failures:
+            statuses = {status for status, _ in failures}
+            status = "partial" if valid else next(s for s in ("corrupt", "failed", "unsupported") if s in statuses)
+            request.update(status=status, error="; ".join(error for _, error in failures))
+        else:
+            request["status"] = "ok"
+        return codes, details
 
     def read_counters(self) -> dict:
         """Read each distance counter once (T8b). Every entry keeps its status; a counter the car does not
         report, a failed request and a missing reply all stay unknown (value None), never 0."""
         read_at = dt.datetime.fromtimestamp(self._clock(), dt.timezone.utc).isoformat()
-        source = "simulated-obd-adapter" if self.simulated else f"obd:{self.port or 'auto'}"
+        source = self._source_name()
         out = {}
         for name, key in COUNTER_PIDS.items():
             entry = {"status": "not_run", "value": None, "unit": "km", "module": None, "read_at": None,
                      "source": source}
-            if self.is_connected:
+            if self.is_connected and not self._cancel.is_set():
                 entry.update(self._read_counter(name), read_at=read_at)
             out[key] = entry
         for key in NOT_STANDARD_READINGS:
@@ -371,25 +596,40 @@ class OBDDataSource(VehicleDataSource):
         ecus = {getattr(m, "ecu", None) for m in (getattr(response, "messages", None) or [])}
         if len(ecus) != 1:
             return None
-        flags = getattr(self._obd, "ECU", None)
-        ecu = ecus.pop()
-        if flags is not None and ecu == getattr(flags, "ENGINE", object()):
-            return "engine"
-        if flags is not None and ecu == getattr(flags, "TRANSMISSION", object()):
-            return "transmission"
-        return None
+        return self._module_name(ecus.pop())
 
-    def _read_mil(self) -> bool | None:
+    def _read_mil(self, request: dict) -> bool | None:
         cmd = getattr(self._obd.commands, "STATUS", None)
         try:
-            if cmd is not None and self._conn.supports(cmd):
-                response = self._conn.query(cmd)
-                if response is not None and not response.is_null():
-                    mil = getattr(response.value, "MIL", None)
-                    if isinstance(mil, bool):
-                        return mil
+            if cmd is None or not self._conn.supports(cmd):
+                request["status"] = "unsupported"
+                return None
+            if self._native_obd:
+                # The registered command pads short replies, which can manufacture an unlit MIL.
+                command = self._obd.OBDCommand("STATUS_RAW", "MIL and readiness", b"0101", 0,
+                                                list, self._obd.ECU.ALL, True)
+                response = self._conn.query(command, force=True)
+                self._record_replies(request, response)
+                replies = getattr(response, "messages", None) or []
+                states = {bool(m.data[2] & 0x80) for m in replies
+                          if len(m.data) >= 6 and m.data[:2] == b"\x41\x01"}
+                if len(states) == 1 and all(len(m.data) >= 6 and m.data[:2] == b"\x41\x01" for m in replies):
+                    request["status"] = "ok"
+                    return states.pop()
+                request.update(status="corrupt" if replies else "failed",
+                               error="No consistent complete MIL reply" if replies else "No parsed reply")
+                return None
+            response = self._conn.query(cmd)
+            self._record_replies(request, response)
+            if response is not None and not response.is_null():
+                mil = getattr(response.value, "MIL", None)
+                if isinstance(mil, bool):
+                    request["status"] = "ok"
+                    return mil
+            request.update(status="failed", error="No decodable MIL reply")
         except Exception as e:
             self.errors.append(f"STATUS: {e}")
+            request.update(status="failed", error=f"{type(e).__name__}: {e}")
         return None
 
     # ---- polling ------------------------------------------------------
@@ -401,31 +641,55 @@ class OBDDataSource(VehicleDataSource):
             except DataSourceError as e:
                 raise DataSourceError(f"Connection lost and reconnect failed: {e}") from e
         values: dict[str, float] = {}
+        outcomes: dict[str, str] = {}               # PID -> answered / empty / failed for this cycle
+        raws: dict[str, str] = {}
         commands = list(self._commands.items())     # every supported PID, every cycle (T9)
         for name, cmd in commands:
+            if self._cancel.is_set():
+                break
             field, unit = READ_ONLY_PIDS[name]
-            counts = self.pid_counts.setdefault(name, {"requested": 0, "answered": 0, "empty": 0, "failed": 0})
-            counts["requested"] += 1
             try:
                 resp = self._conn.query(cmd)
             except Exception as e:
-                counts["failed"] += 1
+                outcomes[name] = "failed"
                 self.errors.append(f"{name}: {type(e).__name__}: {e}")
                 continue
+            raw = _first_reply_hex(resp)
+            if raw is not None:
+                raws[name] = raw
             if resp is None or resp.is_null() or resp.value is None:
-                counts["empty"] += 1
+                outcomes[name] = "empty"
                 continue
             v = resp.value
             try:
                 values[field] = float(v.to(unit).magnitude) if hasattr(v, "to") else float(v)
-                counts["answered"] += 1
+                outcomes[name] = "answered"
             except Exception as e:
-                counts["failed"] += 1
+                outcomes[name] = "failed"
                 self.errors.append(f"{name}: unit conversion failed: {e}")
         reading = Reading(self._clock() - (self._start_wall if self._start_wall is not None else self._clock()), values,
                           DataOrigin.LIVE_OBD, unsupported=list(self.unsupported))
-        self.recorded.append(reading)
+        with self._record_lock:      # counts, samples and rows change together, so a recording holds all three
+            for name, outcome in outcomes.items():
+                counts = self.pid_counts.setdefault(name, {"requested": 0, "answered": 0, "empty": 0, "failed": 0})
+                counts["requested"] += 1
+                counts[outcome] += 1
+            for name, raw in raws.items():
+                sample = self.pid_samples.setdefault(name, {"first": raw, "last": raw, "distinct": []})
+                sample["last"] = raw
+                if raw not in sample["distinct"] and len(sample["distinct"]) < MAX_DISTINCT_SAMPLES:
+                    sample["distinct"].append(raw)
+            self.recorded.append(reading)
         return reading
+
+    def begin_recording(self) -> None:
+        """Start the saved part of a session. Rows, request counts and raw samples restart together, so the
+        coverage saved with a recording never counts the minutes the car was only being watched (session 20:
+        667 requests counted for 451 saved rows)."""
+        with self._record_lock:
+            self.recorded.clear()
+            self.pid_counts = {}
+            self.pid_samples = {}
 
     # ---- VehicleDataSource ------------------------------------------
     def read_session(self) -> NormalizedSession:
@@ -442,14 +706,23 @@ class OBDDataSource(VehicleDataSource):
                      "No real car or adapter was involved."]
             start = None
         else:
-            origin, basis, name = DataOrigin.LIVE_OBD, TimeBasis.ABSOLUTE, f"obd:{self.port or 'auto'}"
-            notes = ["Live OBD-II recording - connector NOT TESTED ON A REAL VEHICLE."]
+            origin, basis, name = DataOrigin.LIVE_OBD, TimeBasis.ABSOLUTE, self._source_name()
+            # The session itself came from a real car: say so, and keep the reader's limits in the coverage record.
+            notes = ["Live OBD-II recording from a real vehicle (ELM327-type adapter, generic OBD-II reads only)."]
+        with self._record_lock:
+            coverage = live_coverage({n: f for n, (f, _) in READ_ONLY_PIDS.items()}, list(self._commands),
+                                     self.pid_counts, self.vin_status)
+            coverage["raw_samples"] = {READ_ONLY_PIDS[n][0]: deepcopy(s) for n, s in self.pid_samples.items()}
+        if _stuck_at_zero(df, "fuel_level_pct"):
+            # Kept as read, never replaced: the flag tells the reader this 0 % may be the car's way of not reporting.
+            coverage["signals"]["fuel_level_pct"]["flag"] = "stuck_at_zero_while_running"
+            notes.append("Fuel level read 0 % in every reply while the engine ran. Unless the tank was empty, this car "
+                         "does not report fuel level correctly over generic OBD-II; see raw_samples in the coverage.")
         meta = SessionMetadata(
             source_name=name, origin=origin, time_basis=basis, start_timestamp=start, mapping_id="python-obd",
             diagnostic_scan=deepcopy(self.diagnostic_scan),
             vehicle_counters=deepcopy(self.vehicle_counters),
-            coverage=live_coverage({n: f for n, (f, _) in READ_ONLY_PIDS.items()}, list(self._commands),
-                                   self.pid_counts, self.vin_status),
+            coverage=coverage,
             notes=notes + ([f"Unsupported PIDs: {', '.join(self.unsupported)}"] if self.unsupported else []))
         return NormalizedSession(df, meta)
 

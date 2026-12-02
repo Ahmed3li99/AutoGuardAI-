@@ -17,9 +17,9 @@ import pandas as pd
 
 from ai.approvals import check_ran, decision_alerts, in_decision
 from ai.events import Alert, AnalysisResult
-from core.analytics.motion import motion_label
+from core.analytics.motion import COLD_COOLANT_C, WARM_COOLANT_C, motion_label, observed_context
 from core.data_sources.files import obd_link_problem
-from core.schema import TIME_COL, NormalizedSession, TimeBasis
+from core.schema import CANONICAL_FIELDS, TIME_COL, DataOrigin, NormalizedSession, TimeBasis
 
 MERGE_GAP_S = 20
 
@@ -310,8 +310,9 @@ def explain(group: list[Alert], session: NormalizedSession, synthetic: bool, cal
     normal_ar, normal_en = [], []
     if exp:
         who_ar = "لعربيتك" if any((a.model_version or "").startswith("personal-") for a in group) else "للعربية"
-        normal_ar.append(f"المتوقع {who_ar} في نفس ظروف القيادة: حوالي {np.mean(exp):.1f} {unit_ar}")
-        normal_en.append(f"expected for these driving conditions: about {np.mean(exp):.1f} {unit}")
+        # The model only saw the conditions recorded here: a stationary idle is not "driving conditions".
+        normal_ar.append(f"المتوقع {who_ar} في نفس الظروف المسجلة: حوالي {np.mean(exp):.1f} {unit_ar}")
+        normal_en.append(f"expected for the recorded conditions: about {np.mean(exp):.1f} {unit}")
     personal = any((a.model_version or "").startswith("personal-") for a in group)
     if typical and personal:
         normal_ar.append(f"المعتاد لعربيتك (من رحلاتها المرجعية) والمحرك سخن: {typical[0]:g}–{typical[1]:g} {unit_ar}")
@@ -448,6 +449,8 @@ _SCAN_STATUS = {
     "failed": ("فشل الطلب", "the request failed"),
     "unsupported": ("غير مدعوم من المحوّل أو العربية", "not supported by the adapter or car"),
     "not_run": ("لم يُجرَ لعدم وجود اتصال", "not run: no connection"),
+    "corrupt": ("قائمة الأكواد مفقودة أو تالفة", "the code list is missing or corrupted"),
+    "partial": ("نجحت بعض الردود وتعذّر تفسير ردود أخرى", "some replies succeeded and others could not be decoded"),
 }
 _MODULES = {"engine": ("المحرك", "engine"), "transmission": ("الفتيس", "transmission")}
 
@@ -460,31 +463,68 @@ def _code_line(detail: dict, ar: bool) -> str:
         meaning = "لا يوجد تعريف عام؛ يحتاج مرجع الشركة" if ar else "no generic definition; needs a manufacturer reference"
     module = _MODULES.get(detail.get("module"))
     where = (module[0] if ar else module[1]) if module else ("الوحدة غير معروفة" if ar else "module unknown")
+    if isinstance(detail.get("tx_id"), int):
+        where += f" ({detail['tx_id']:X})"
     return f"{code}: {meaning} · {where}"
 
 
-_KIND_AR = {"stored": "الأكواد المسجّلة", "pending": "الأكواد المعلّقة"}
+SCAN_LABELS = {
+    "stored": ("الأكواد المسجّلة", "Stored codes"),
+    "pending": ("الأكواد المعلّقة", "Pending codes"),
+    "permanent": ("الأكواد الدائمة", "Permanent codes"),
+}
+
+
+def _scan_part_state(part: object) -> tuple[str | None, list[str]]:
+    """Return status and verified codes for one diagnostic request."""
+    if not isinstance(part, dict):
+        return "corrupt", []
+    status = part.get("status")
+    raw_codes = part.get("codes")
+    if status is not None and not isinstance(status, str):
+        return "corrupt", []
+    valid = isinstance(raw_codes, list) and all(isinstance(c, str) and c.strip() for c in raw_codes)
+    if not valid:
+        return ("corrupt" if status in ("ok", "partial", None) else status), []
+    if status is None:
+        return "corrupt", []
+    return status, list(dict.fromkeys(raw_codes)) if status in ("ok", "partial") else []
+
+
+def verified_code_details(scan: dict, kind: str, codes: list[str]) -> list[dict]:
+    details = scan.get("details")
+    details = details if isinstance(details, list) else []
+    found = []
+    for code in codes:
+        matches = [d for d in details if isinstance(d, dict) and d.get("kind") == kind and d.get("code") == code]
+        found.extend(matches or [{"code": code}])
+    return found
 
 
 def scan_parts(scan: dict | None) -> list[tuple[str, str | None, list[str]]]:
-    """(kind, status, codes) for the stored scan and, when it was recorded, the pending scan."""
+    """Separate the saved requests and preserve the format of older snapshots."""
     scan = scan or {}
-    parts = [("stored", scan.get("status"), list(scan.get("codes", [])))]
-    pending = scan.get("pending")
-    if pending is not None:          # snapshots saved before pending codes were read have no entry
-        parts.append(("pending", pending.get("status"), list(pending.get("codes", []))))
+    stored_status, stored_codes = _scan_part_state(scan)
+    parts = [("stored", stored_status, stored_codes)]
+    for kind in ("pending", "permanent"):
+        if kind in scan:
+            status, codes = _scan_part_state(scan[kind])
+            parts.append((kind, status, codes))
     return parts
 
 
 def scan_incomplete(scan: dict | None) -> bool:
-    """A saved scan in which at least one request did not complete."""
-    return bool(scan) and any(status != "ok" for _, status, _ in scan_parts(scan))
+    """A saved scan in which at least one request did not complete. A pending or permanent request the car or
+    adapter does not support is not a failure: it is named as unsupported, and the scan of what the car offers
+    is complete. Stored codes (Mode 03) are required of every OBD-II car, so 'unsupported' there stays a gap."""
+    return bool(scan) and any(status != "ok" and not (kind != "stored" and status == "unsupported")
+                              for kind, status, _ in scan_parts(scan))
 
 
 def has_scan_codes(scan: dict | None) -> bool:
-    """Stored or pending codes, or a lit MIL, in a saved scan snapshot."""
+    """Any verified trouble code or a lit MIL in a saved snapshot."""
     scan = scan or {}
-    return bool(scan.get("codes") or (scan.get("pending") or {}).get("codes") or scan.get("mil") is True)
+    return any(codes for _, _, codes in scan_parts(scan)) or scan.get("mil") is True
 
 
 def _field_ar(name: str) -> str:
@@ -704,32 +744,33 @@ _OBD_LINK_REASONS = {
 
 
 def diagnostic_summary(session: NormalizedSession, language: str) -> str:
-    """Plain text of the saved code scan: stored and pending codes, MIL, source and time."""
+    """Plain text of the saved code requests, MIL, source and time."""
     ar = language == "ar"
     scan = session.meta.diagnostic_scan
     if not scan:
         base = "لا يوجد فحص أكواد محفوظ مع الجلسة." if ar else "No diagnostic scan was saved with this session."
         why = _OBD_LINK_REASONS.get(obd_link_problem(session.meta.notes) or "")
         return f"{base} {why[0] if ar else why[1]}" if why else base
-    details = scan.get("details") or []
     lines = []
-    for kind, label_ar, label_en, part in (("stored", "الأكواد المسجّلة", "Stored codes", scan),
-                                           ("pending", "الأكواد المعلّقة", "Pending codes", scan.get("pending"))):
-        if part is None:      # snapshots saved before pending codes were read
-            continue
-        status, codes = part.get("status"), part.get("codes", [])
-        if status == "ok" and codes:
+    for kind, status, codes in scan_parts(scan):
+        label_ar, label_en = SCAN_LABELS[kind]
+        if codes:
             lines.append(f"{label_ar if ar else label_en}: {', '.join(codes)}")
-            lines += ["  " + _code_line(d, ar) for d in details if d.get("kind") == kind]
+            lines += ["  " + _code_line(d, ar) for d in verified_code_details(scan, kind, codes)]
         elif status == "ok":
-            lines.append(("الفحص المتاح لم يُرجع أكوادًا مسجّلة." if ar else "The available scan returned no stored codes.")
-                         if kind == "stored" else ("لا توجد أكواد معلّقة." if ar else "No pending codes."))
-        else:
+            lines.append(f"الفحص المتاح لم يُرجع أكوادًا {label_ar.split()[-1].removeprefix('ال')}." if ar else
+                         f"The available scan returned no {label_en.lower()}.")
+        if status != "ok":
             reason = _SCAN_STATUS.get(status, ("حالة غير معروفة", "unknown status"))
             lines.append(f"فحص {label_ar} غير مكتمل: {reason[0]}." if ar else
                          f"The {kind}-code scan was incomplete: {reason[1]}.")
     mil = scan.get("mil")
-    mil_text = {True: ("مضاءة", "on"), False: ("مطفأة", "off")}.get(mil, ("غير معروفة", "unknown"))
+    mil_text = ("غير معروفة", "unknown")
+    if isinstance(mil, bool):
+        mil_text = ("مضاءة", "on") if mil else ("مطفأة", "off")
+    elif scan.get("mil_status") in _SCAN_STATUS:
+        reason = _SCAN_STATUS[scan["mil_status"]]
+        mil_text = (f"غير معروفة ({reason[0]})", f"unknown ({reason[1]})")
     tail = [("لمبة المحرك: " if ar else "MIL: ") + (mil_text[0] if ar else mil_text[1]),
             scan.get("source"), scan.get("scanned_at")]
     return "\n".join(lines + [" · ".join(filter(None, tail))])
@@ -776,18 +817,29 @@ def scan_brief(meta: dict | str | None, language: str) -> str:
         return "لا يوجد فحص محفوظ" if ar else "No scan saved"
     parts = scan_parts(scan)
     segments = []
-    if any(status == "ok" for _, status, _ in parts):
-        codes = [code for _, status, part_codes in parts if status == "ok" for code in part_codes]
-        segments.append(", ".join(codes) if codes else ("بدون أكواد" if ar else "No codes"))
+    codes = list(dict.fromkeys(code for _, _, found in parts for code in found))
+    if codes:
+        segments.append(", ".join(codes))
+    elif not scan_incomplete(scan):
+        segments.append("بدون أكواد في الفحص" if ar else "No codes")
     for kind, status, _ in parts:
         if status != "ok":
             reason = _SCAN_STATUS.get(status, ("حالة غير معروفة", "unknown status"))
-            segments.append(f"فحص {_KIND_AR[kind]} لم يكتمل: {reason[0]}" if ar else
+            segments.append(f"فحص {SCAN_LABELS[kind][0]} لم يكتمل: {reason[0]}" if ar else
                             f"{kind.capitalize()} scan incomplete: {reason[1]}")
+        elif not codes and scan_incomplete(scan):
+            segments.append(f"لم يُرجع فحص {SCAN_LABELS[kind][0]} أكوادًا" if ar else
+                            f"No codes returned by the {kind} scan")
     out = " · ".join(segments)
     if scan.get("mil") is True:
         out += " · " + ("اللمبة مضاءة" if ar else "MIL on")
     return out
+
+
+SCAN_SCOPE_AR = (" فحص الأكواد العام بيوصل لوحدات المحرك والفتيس بس؛ الفرامل والإيرباج وباقي وحدات العربية "
+                 "ما اتفحصتش.")
+SCAN_SCOPE_EN = (" The generic code scan reaches only the engine and transmission modules; brakes, airbags and "
+                 "the car's other modules were not scanned.")
 
 
 def verdict(fs: list[Finding], result: AnalysisResult | None, session: NormalizedSession) -> dict:
@@ -801,8 +853,8 @@ def verdict(fs: list[Finding], result: AnalysisResult | None, session: Normalize
                              "re-analyse the trip to update it."}
     incomplete = scan_incomplete(scan)
     summary = {**summary, "scan_incomplete": incomplete, "partial": summary.get("partial", False) or incomplete}
-    gap_ar = " أحد فحصَي الأكواد لم يكتمل؛ التفاصيل في أدلة الفحص." if incomplete else ""
-    gap_en = " One of the code scans did not complete; see the scan evidence." if incomplete else ""
+    gap_ar = " فحص الأكواد لم يكتمل؛ التفاصيل في أدلة الفحص." if incomplete else ""
+    gap_en = " The diagnostic scan did not complete; see the scan evidence." if incomplete else ""
     if summary["level"] == "warning":          # a warning keeps priority; the gap is still stated
         return {**summary, "ar_sub": summary["ar_sub"] + gap_ar, "en_sub": summary["en_sub"] + gap_en}
     if has_scan_codes(scan):
@@ -812,9 +864,27 @@ def verdict(fs: list[Finding], result: AnalysisResult | None, session: Normalize
                 "en_sub": "Review the scan evidence and sensor results below." + gap_en}
     if incomplete and summary["level"] in ("ok", "none"):
         return {**summary, "level": "none", "ar": "فحص الأكواد غير مكتمل",
-                "en": "Diagnostic scan incomplete", "ar_sub": summary["ar"], "en_sub": summary["en"]}
+                "en": "Diagnostic scan incomplete",
+                "ar_sub": summary["ar"] + " لا تكفي الفحوصات المتاحة لتقييم حالة العربية بالكامل.",
+                "en_sub": summary["en"] + ". The available checks cannot assess the whole vehicle."}
     if incomplete:
         return {**summary, "ar_sub": summary["ar_sub"] + gap_ar, "en_sub": summary["en_sub"] + gap_en}
+    if scan:
+        # A complete generic scan with no codes speaks only for the modules that answer OBD-II code requests
+        # (SAE J1979: emission-related, on most cars engine and transmission). It is not a whole-car check.
+        summary = {**summary, "scan_scope": "emission_modules",
+                   "ar_sub": summary["ar_sub"] + SCAN_SCOPE_AR, "en_sub": summary["en_sub"] + SCAN_SCOPE_EN}
+    if session.meta.origin == DataOrigin.LIVE_OBD and summary["level"] == "ok":
+        context = observed_context(session)
+        if context is None or context["driving_s"] == 0:
+            stationary = context is not None and context["stationary_s"] > 0 and context["motion_unknown_s"] == 0
+            return {**summary, "level": "none", "partial": True, "limited_context": True,
+                    "ar": "فحص أثناء الوقوف" if stationary else "سياق القيادة غير مؤكد",
+                    "en": "Stationary check" if stationary else "Driving context unverified",
+                    "ar_sub": summary["ar"] + ". ظروف القيادة لم تُقيَّم في هذه الجلسة."
+                              + (SCAN_SCOPE_AR if scan else ""),
+                    "en_sub": summary["en"] + ". Driving conditions were outside this session’s verified coverage."
+                              + (SCAN_SCOPE_EN if scan else "")}
     return summary
 
 
@@ -882,21 +952,50 @@ def trip_summary(session: NormalizedSession, language: str = "en") -> list[tuple
     d = session.data
     if session.meta.time_basis == TimeBasis.SYNTHETIC_CLOCK:     # REV-022: playback time is not a trip length
         length = "غير معروفة (الملف بلا توقيت)" if language == "ar" else "unknown (no time in the file)"
-    else:
+    elif TIME_COL in d and not d.empty and np.isfinite(session.duration_s) and session.duration_s >= 0:
         length = mmss(session.duration_s)
+    else:
+        length = "غير معروفة" if language == "ar" else "Unknown"
     out = [("مدة الجلسة", "Session duration", length),
            ("حركة العربية", "Vehicle motion", motion_label(session, language))]
-    if "speed_kmh" in d and d["speed_kmh"].notna().any():
-        moving = d["speed_kmh"] > 2
-        out.append(("أقصى سرعة", "Top speed", f"{d['speed_kmh'].max():.0f} km/h"))
-        if moving.any():
-            out.append(("متوسط السرعة (وهي ماشية)", "Avg speed (moving)", f"{d.loc[moving, 'speed_kmh'].mean():.0f} km/h"))
+    context = observed_context(session)
+    if context is not None and session.duration_s < MIN_MODEL_SECONDS:
+        out.append(("مدة التقييم", "Assessment window", "جلسة قصيرة" if language == "ar" else "Short session"))
+    if context is not None:
+        for key, ar, en in (
+            ("driving_s", "قيادة مرصودة", "Observed driving"),
+            ("stationary_s", "وقوف مرصود", "Observed standstill"),
+            ("stationary_running_s", "المحرك يعمل أثناء الوقوف", "Engine running while stopped"),
+            ("idle_s", "خمول المحرك", "Idling"),
+            ("stationary_raised_rpm_s", "لفات مرتفعة أثناء الوقوف", "Raised RPM while stopped"),
+            ("stationary_engine_off_s", "المحرك متوقف أثناء الوقوف", "Engine off while stopped"),
+            ("motion_unknown_s", "حركة غير معروفة", "Motion unclassified"),
+            ("cold_s", f"المحرك يعمل والحرارة أقل من {COLD_COOLANT_C:g} °C",
+             f"Running · coolant below {COLD_COOLANT_C:g} °C"),
+            ("warming_s", f"المحرك يعمل والحرارة من {COLD_COOLANT_C:g} إلى أقل من {WARM_COOLANT_C:g} °C",
+             f"Running · coolant {COLD_COOLANT_C:g} to below {WARM_COOLANT_C:g} °C"),
+            ("warm_s", f"المحرك يعمل والحرارة {WARM_COOLANT_C:g} °C فأعلى",
+             f"Running · coolant {WARM_COOLANT_C:g} °C or higher"),
+            ("running_thermal_unknown_s", "المحرك يعمل والحرارة غير مصنفة", "Running · coolant unclassified"),
+        ):
+            if context[key] > 0:
+                out.append((ar, en, mmss(context[key])))
+        if context["driving_s"] > 0:
+            speed = context["moving_distance_km"] * 3600 / context["driving_s"]
+            out.append(("متوسط السرعة أثناء الحركة المرصودة", "Avg speed while observed moving", f"{speed:.1f} km/h"))
+    if "speed_kmh" in d:
+        spec = CANONICAL_FIELDS["speed_kmh"]
+        speeds = pd.to_numeric(d["speed_kmh"], errors="coerce")
+        valid = speeds[speeds.between(spec.valid_min, spec.valid_max)]
+        if not valid.empty:
+            out.append(("أقصى سرعة", "Top speed", f"{valid.max():g} km/h"))
     if "coolant_temp_c" in d and d["coolant_temp_c"].notna().any():
         out.append(("حرارة المحرك", "Engine temp", f"{d['coolant_temp_c'].min():.0f}–{d['coolant_temp_c'].max():.0f} °C"))
     if "control_module_voltage" in d and d["control_module_voltage"].notna().any():
-        out.append(("فولت الشحن (متوسط)", "Charging voltage (median)", f"{d['control_module_voltage'].median():.1f} V"))
+        out.append(("فولت وحدة التحكم (الوسيط)", "Control-module voltage (median)",
+                    f"{d['control_module_voltage'].median():.1f} V"))
     if "rpm" in d and d["rpm"].notna().any():
-        out.append(("أقصى لفات", "Max RPM", f"{d['rpm'].max():.0f}"))
+        out.append(("أقصى لفات", "Max RPM", f"{d['rpm'].max():.0f} rpm"))
     return out
 
 
@@ -906,6 +1005,8 @@ def findings_frame(fs: list[Finding], lang: str = "en") -> pd.DataFrame:
 
 
 FRIENDLY_NAMES = {
+    "synthetic:generated_normal_drive": ("محاكاة قيادة عادية", "Simulated normal drive"),
+    "synthetic:generated_overheat_and_low_voltage": ("محاكاة سخونة وهبوط فولت", "Simulated overheating and low voltage"),
     "synthetic:real_trip_faults": ("عرض تجريبي: رحلة حقيقية + أعطال مصطنعة", "Demo: real trip + injected faults"),
     "synthetic:real_trip_normal": ("عرض تجريبي: رحلة حقيقية بدون أعطال", "Demo: real trip, no faults"),
     "simulated-obd-adapter": ("تسجيل من محوّل وهمي (محاكاة)", "Recording from a simulated adapter"),

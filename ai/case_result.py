@@ -15,10 +15,12 @@ from ai.events import AnalysisResult
 from ai.explain import (
     CHECK_NAMES,
     MIN_MODEL_SECONDS,
+    SCAN_LABELS,
     Finding,
     checks_ran,
     scan_incomplete,
     scan_parts,
+    verified_code_details,
     verdict,
 )
 from core.schema import NormalizedSession
@@ -63,12 +65,16 @@ def _status(v: dict, result: AnalysisResult | None, session: NormalizedSession) 
         return "Warning"
     if level == "attention":
         return "Attention"
+    if v.get("scan_incomplete"):
+        return "Diagnostic scan incomplete"
+    if v.get("limited_context"):
+        return "Limited operating context"
     if not session.signals:
         return "Insufficient Data"
     if result is None:
         return "Not Analysed"
     if level == "none":
-        return "Diagnostic scan incomplete" if v.get("scan_incomplete") else "Insufficient Data"
+        return "Insufficient Data"
     return "Normal (partial check)" if v.get("partial") else "Normal"
 
 
@@ -76,9 +82,20 @@ def _completeness(v: dict, result: AnalysisResult | None, session: NormalizedSes
     scan = session.meta.diagnostic_scan
     parts = [{"kind": k, "status": s, "codes": c} for k, s, c in scan_parts(scan)] if scan else []
     state = "not_run" if not scan else "incomplete" if scan_incomplete(scan) else "complete"
+    requests = (scan or {}).get("requests") or {}
+    responders = {reply["tx_id"] for request in requests.values() if isinstance(request, dict)
+                  for reply in request.get("replies") or []
+                  if isinstance(reply, dict) and isinstance(reply.get("tx_id"), int)}
+    cov = session.meta.coverage or {}
+    signals = (cov.get("signals") or {}).values()
+    live = cov.get("source_kind") == "live_obd"
+    failed = sum(s.get("failed") or 0 for s in signals)
+    attempted = sum(s.get("requested") or 0 for s in signals)
     ran, missed = checks_ran(result) if result is not None else ([], [])
-    return {"scan": {"state": state, "parts": parts, "mil": (scan or {}).get("mil")},
+    return {"scan": {"state": state, "parts": parts, "mil": (scan or {}).get("mil"),
+                     "mil_status": (scan or {}).get("mil_status"), "responders": sorted(responders)},
             "checks": {"ran": ran, "missed": missed}, "analysed": result is not None,
+            "link": {"failed_requests": failed if live else None, "attempted_requests": attempted if live else None},
             "short_trip": session.duration_s < MIN_MODEL_SECONDS, "reanalysis_needed": bool(v.get("reanalysis_needed")),
             "partial": bool(v.get("partial")), "coverage_recorded": session.meta.coverage is not None}
 
@@ -107,7 +124,7 @@ def _severity(v: dict, fs: list[Finding], session: NormalizedSession) -> dict:
         # REV-016: a lit lamp and codes actually read are separate evidence; the lamp alone is not a code
         if scan.get("mil") is True:
             basis.add("mil_on")
-        if scan and any(status == "ok" and codes for _, status, codes in scan_parts(scan)):
+        if scan and any(codes for _, _, codes in scan_parts(scan)):
             basis.add("scan_codes")
     else:
         basis = set()
@@ -123,15 +140,11 @@ def _conclusions(fs: list[Finding], session: NormalizedSession) -> list[dict]:
             "t_start_s": f.t_start_s, "t_end_s": f.t_end_s} for f in fs]
     scan = session.meta.diagnostic_scan
     if scan:
-        details = {(d.get("kind"), d.get("code")): d for d in scan.get("details") or []}
-        for kind, status, codes in scan_parts(scan):
-            if status != "ok":
-                continue
-            for code in codes:
-                d = details.get((kind, code), {})
-                out.append({"kind": "code", "code": code, "scan_kind": kind, "source": scan.get("source"),
+        for kind, _, codes in scan_parts(scan):
+            for d in verified_code_details(scan, kind, codes):
+                out.append({"kind": "code", "code": d["code"], "scan_kind": kind, "source": scan.get("source"),
                             "scanned_at": scan.get("scanned_at"), "definition": d.get("definition"),
-                            "description": d.get("description"), "module": d.get("module")})
+                            "description": d.get("description"), "module": d.get("module"), "tx_id": d.get("tx_id")})
     return out
 
 
@@ -192,13 +205,18 @@ _LEVEL = {"warning": ("تحذير", "warning"), "attention": ("يحتاج انت
 
 
 def axis_lines(case: CaseResult, language: str) -> list[tuple[str, str]]:
-    """(label, value) for the four axes, kept on separate lines (R22)."""
+    """Render the evidence dimensions shared by the results and report."""
     ar = language == "ar"
     c, dq, sev = case.completeness, case.data_quality, case.severity
     scan = _SCAN_STATE[c["scan"]["state"]][0 if ar else 1]
-    failed = [p["kind"] for p in c["scan"]["parts"] if p["status"] != "ok"]
+    failed = [SCAN_LABELS[p["kind"]][0] if ar else p["kind"]
+              for p in c["scan"]["parts"] if p["status"] != "ok"]
     if failed:
         scan += f" ({', '.join(failed)})"
+    if c["scan"]["parts"]:
+        completed = sum(p["status"] == "ok" for p in c["scan"]["parts"])
+        requested = len(c["scan"]["parts"])
+        scan += f" · {completed} من {requested}" if ar else f" · {completed} of {requested} recorded code checks completed"
     ran, missed = c["checks"]["ran"], c["checks"]["missed"]
     total = len(ran) + len(missed)
     checks = (f"{len(ran)} من {total} فحوصات اشتغلت" if ar else f"{len(ran)} of {total} checks ran") if total else \
@@ -215,14 +233,29 @@ def axis_lines(case: CaseResult, language: str) -> list[tuple[str, str]]:
     else:
         share = f"{100 * dq['valid_share']:.0f}%" if dq["valid_share"] is not None else "?"
         status = _QUALITY_STATUS.get(dq["status"], (dq["status"], dq["status"]))[0 if ar else 1]
-        quality = (f"{status}: {share} صالحة، {dq['n_gaps'] or 0} انقطاع" if ar else
-                   f"{status}: {share} valid, {dq['n_gaps'] or 0} gap(s)")
+        quality = f"{status} · {share} صالحة في الإشارات المسجّلة" if ar else f"{status} · {share} valid within recorded signals"
         if dq["poor_signals"]:
             quality += (" · ناقصة: " if ar else " · poor: ") + ", ".join(dq["poor_signals"])
     basis = ", ".join(_BASIS_TEXT[b][0 if ar else 1] for b in sev["basis"])
     severity = _LEVEL[sev["level"]][0 if ar else 1] + (f" ({basis})" if basis else "")
+    responders = c["scan"].get("responders", [])
+    response_ids = ", ".join(f"{tx_id:X}" for tx_id in responders)
+    modules = ("تغطية كل الوحدات غير معروفة" if ar else "Vehicle-wide coverage unknown")
+    if response_ids:
+        ids = f"عناوين الردود المرصودة {response_ids}" if ar else f"Observed reply IDs {response_ids}"
+        modules = f"{ids} · {modules}"
+    attempted = c.get("link", {}).get("attempted_requests")
+    failed = c.get("link", {}).get("failed_requests")
+    link = "لا توجد قياسات محفوظة للاتصال" if ar else "No saved link measurements"
+    if attempted:
+        link = f"{failed} طلب قراءة فاشل من {attempted}" if ar else f"{failed} of {attempted} sensor requests failed"
+    if dq["n_gaps"] is not None:
+        gaps = f"{dq['n_gaps']} انقطاع في التسجيل" if ar else f"{dq['n_gaps']} recording gap(s)"
+        link = f"{link} · {gaps}"
     return [(("اكتمال الفحص" if ar else "Check completeness"), completeness),
             (("جودة البيانات" if ar else "Data quality"), quality),
+            (("الاتصال والتسجيل" if ar else "Connection and recording"), link),
+            (("تغطية وحدات التحكم" if ar else "Control-module coverage"), modules),
             (("شدة العاقبة" if ar else "Severity"), severity),
             (("السبب والخطوة التالية" if ar else "Cause and next step"), case.cause["ar" if ar else "en"])]
 

@@ -90,3 +90,41 @@ def test_pdf_worker_success_shows_only_the_completed_file(page, qtbot, tmp_path)
     qtbot.waitUntil(page.b_pdf.isEnabled, timeout=30000)
     assert target.read_bytes().startswith(b"%PDF")
     assert page.open_saved.isVisible() and str(target) in page.last.text()
+
+
+def test_long_save_path_wraps_without_horizontal_scroll(page, qapp):
+    load_trip(page)
+    page.resize(720, 520)
+    qapp.processEvents()
+    long_path = "C:/" + ("verylongfoldernamewithoutspaces/" * 5) + "export_report_without_any_spaces.pdf"
+    page._done(long_path)
+    qapp.processEvents()
+    assert page.last.isVisible()
+    assert long_path in page.last.text()
+    assert page.scroll.horizontalScrollBar().maximum() == 0
+    assert page.scroll.widget().width() <= page.scroll.viewport().width()
+    assert page.last.height() > page.last.fontMetrics().lineSpacing()
+
+
+def test_disabled_codes_and_findings_reasons_appear_as_visible_text(page):
+    from types import SimpleNamespace
+
+    load_trip(page)
+    hint_before = page.hint.text()
+    if lang() == "ar":
+        assert "حلّل الرحلة" in hint_before and "لا يوجد فحص أكواد" in hint_before
+    else:
+        assert "Analyse the trip" in hint_before and "No diagnostic scan" in hint_before
+
+    page.state.result = SimpleNamespace()
+    page.refresh()
+    assert page.b_find.isEnabled() and not page.b_codes.isEnabled()
+    hint_after = page.hint.text()
+    if lang() == "ar":
+        assert "لا يوجد فحص أكواد" in hint_after and "حلّل الرحلة" not in hint_after
+    else:
+        assert "No diagnostic scan" in hint_after and "Analyse the trip" not in hint_after
+
+    page.state.session.meta.diagnostic_scan = {"status": "ok", "codes": [], "mil": False}
+    page.refresh()
+    assert page.b_codes.isEnabled() and page.hint.text() == ""

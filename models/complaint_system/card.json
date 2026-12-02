@@ -1,0 +1,100 @@
+{
+  "model": "complaint-system-tfidf-v1",
+  "task": "complaint text -> one of 12 car systems (English); research, outside the verdict",
+  "created": "2026-12-02T03:12:05+00:00",
+  "data": {
+    "source": "Mechanics Stack Exchange data dump",
+    "posts_xml_sha256": "fa81823bbc012356c4ce1a3552533cb86107de3600a371b58ba4c66706a6ad06",
+    "license": [
+      "CC BY-SA 2.5",
+      "CC BY-SA 3.0",
+      "CC BY-SA 4.0"
+    ],
+    "labelled_questions": 14555,
+    "label_rule": "community tags mapped by ai.complaint.TAG_TO_SYSTEM; exactly one system; non-car tags out"
+  },
+  "split": {
+    "rule": "created < 2021-01-01 train, else test (fixed before training)",
+    "train": 12299,
+    "test": 2256
+  },
+  "settings": {
+    "tfidf": "1-2 grams, min_df 2, sublinear",
+    "classifier": "logistic regression C=4 balanced",
+    "body_chars": 1500
+  },
+  "results_test": {
+    "top1_accuracy": 0.8684,
+    "top3_accuracy": 0.9849,
+    "majority_baseline_top1": 0.2123,
+    "per_class": {
+      "ac_heating": {
+        "n": 108,
+        "recall_top1": 0.8888888888888888
+      },
+      "brakes": {
+        "n": 200,
+        "recall_top1": 0.945
+      },
+      "cooling": {
+        "n": 154,
+        "recall_top1": 0.8961038961038961
+      },
+      "electrical": {
+        "n": 479,
+        "recall_top1": 0.8872651356993737
+      },
+      "engine": {
+        "n": 370,
+        "recall_top1": 0.8054054054054054
+      },
+      "exhaust": {
+        "n": 94,
+        "recall_top1": 0.851063829787234
+      },
+      "fuel": {
+        "n": 125,
+        "recall_top1": 0.784
+      },
+      "ignition_starting": {
+        "n": 206,
+        "recall_top1": 0.8203883495145631
+      },
+      "steering": {
+        "n": 43,
+        "recall_top1": 0.8372093023255814
+      },
+      "suspension": {
+        "n": 76,
+        "recall_top1": 0.8421052631578947
+      },
+      "tires": {
+        "n": 142,
+        "recall_top1": 0.9225352112676056
+      },
+      "transmission": {
+        "n": 259,
+        "recall_top1": 0.9073359073359073
+      }
+    }
+  },
+  "limits": [
+    "English questions only; Arabic complaints need the multilingual model",
+    "Stack Exchange askers describe problems more technically than most drivers",
+    "Not evaluated against the acceptance protocol; not approved for the verdict"
+  ],
+  "systems": {
+    "brakes": "Brakes",
+    "cooling": "Cooling",
+    "electrical": "Electrical and charging",
+    "ignition_starting": "Ignition and starting",
+    "engine": "Engine",
+    "transmission": "Transmission and drivetrain",
+    "fuel": "Fuel and air",
+    "exhaust": "Exhaust and emissions",
+    "ac_heating": "A/C and heating",
+    "suspension": "Suspension",
+    "steering": "Steering",
+    "tires": "Tires and wheels"
+  }
+}

@@ -97,3 +97,46 @@ def test_bundled_sample_needs_a_source_that_allows_bundling(tmp_path):
     sample.write_text("t,rpm\n0,999\n", encoding="utf-8")
     report = validate(catalog, verify_files=False, samples=index)
     assert not report["ok"] and any("demo_trip.csv" in p and "sha256" in p for p in report["problems"])
+
+
+def test_mechanics_se_33_separates_initial_complaint_codes_and_matches_attribution():
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    payload = json.loads((root / "datasets" / "mechanics_stackexchange_candidates_33.json").read_text(encoding="utf-8"))
+    cands = payload["candidates"]
+    assert len(cands) == 33
+
+    def dtcs_as_of(case: dict, cutoff: str) -> set[str]:
+        codes = set(case["pre_solution"]["initial_dtcs"])
+        for entry in case["later_edits"]["later_dtcs"]:
+            if entry["date"] <= cutoff:
+                codes.add(entry["code"])
+        return codes
+
+    q_licenses = {"CC BY-SA 3.0": 0, "CC BY-SA 4.0": 0}
+    a_licenses = {"CC BY-SA 3.0": 0, "CC BY-SA 4.0": 0}
+    doc_text = (root / "docs" / "datasets" / "mechanics_stackexchange_33_AR.md").read_text(encoding="utf-8")
+    attr_text = (root / "ATTRIBUTION.md").read_text(encoding="utf-8")
+
+    for c in cands:
+        pre = c["pre_solution"]
+        assert pre["input_cutoff_at"] == pre["initial_date"]
+        assert isinstance(pre["initial_dtcs"], list)
+        assert isinstance(c["later_edits"]["later_dtcs"], list)
+        for entry in c["later_edits"]["later_dtcs"]:
+            assert entry["post_history_id"] and entry["date"] > pre["initial_date"]
+            assert entry["code"] not in pre["initial_dtcs"]
+        q_licenses[c["question_license"]] += 1
+        a_licenses[c["accepted_answer"]["license"]] += 1
+        assert f"https://mechanics.stackexchange.com/questions/{c['question_id']}" in doc_text
+
+    assert q_licenses == {"CC BY-SA 3.0": 18, "CC BY-SA 4.0": 15}
+    assert a_licenses == {"CC BY-SA 3.0": 17, "CC BY-SA 4.0": 16}
+    assert "mechanics_stackexchange_33_AR.md" in attr_text
+    assert "CC BY-SA 3.0" in attr_text and "CC BY-SA 4.0" in attr_text
+
+    c41539 = next(c for c in cands if c["question_id"] == 41539)
+    assert "P2647" in c41539["dtcs"]
+    assert "P2647" not in dtcs_as_of(c41539, c41539["pre_solution"]["input_cutoff_at"])
+    arrival = next(e["date"] for e in c41539["later_edits"]["later_dtcs"] if e["code"] == "P2647")
+    assert "P2647" in dtcs_as_of(c41539, arrival)

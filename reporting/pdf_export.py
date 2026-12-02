@@ -277,12 +277,12 @@ def build_pdf_report(path: str | Path, session: NormalizedSession, quality: dict
         for line in counters_summary(session, tx.lang).splitlines():
             story.append(tx.para(line, 9.5))
         story.append(Spacer(1, 6))
-    story.append(tx.para(tx.pick("النتيجة دي موثوقة لأي درجة؟", "How reliable is this result?"), 11, True, space=3))
-    story.append(_kv_table([(("√ " if c["ok"] else "! ") + tx.pick(c["ar"], c["en"]),   # √ exists in the Windows PDF fonts, ✓ does not
-                             tx.pick(c["value_ar"], c["value_en"])) for c in coverage(result, session, quality)], tx))
-    story.append(Spacer(1, 6))
-    story.append(tx.para(tx.pick("تفاصيل النتيجة", "Result details"), 11, True, space=3))
+    story.append(tx.para(tx.pick("نطاق الفحص والنتيجة", "Check scope and result"), 11, True, space=3))
     story.append(_kv_table(axis_lines(case, tx.lang), tx))
+    rows = [(tx.pick(c["ar"], c["en"]), tx.pick(c["value_ar"], c["value_en"]))
+            for c in coverage(result, session, quality) if c["key"] not in ("checks", "valid_data", "duration")]
+    story.append(Spacer(1, 6))
+    story.append(_kv_table(rows, tx))
     for line in conflict_lines(case, tx.lang):        # conflicts are kept with their impact
         story.append(tx.para("! " + line, 9.5, False, colors.HexColor("#A16207")))
     story.append(tx.para(tx.pick("إصدار النتيجة: ", "Result version: ") + case.version, 8.5, False,
@@ -334,10 +334,13 @@ def build_pdf_report(path: str | Path, session: NormalizedSession, quality: dict
     if m.unit_conversions:
         rows.append((tx.pick("تحويل وحدات", "Unit conversions"), "; ".join(f"{k}: {v}" for k, v in m.unit_conversions.items())))
     if quality:
-        rows.append((tx.pick("جودة الداتا", "Data quality"),
-                     f"{quality.get('status')} · {quality['rows']} rows · gaps {quality['n_gaps']} · "
-                     f"duplicates {quality['duplicate_rows']}"))
-        miss = [s for s in quality["signals"] if s["missing_rate"] > 0.2 or s["invalid_out_of_range"]]
+        # A report saved by an older version may lack a field: name only what the report holds.
+        parts = [str(quality.get("status") or "?")]
+        parts += [f"{label} {quality[key]}" for key, label in
+                  (("rows", "rows"), ("n_gaps", "gaps"), ("duplicate_rows", "duplicates")) if key in quality]
+        rows.append((tx.pick("جودة الداتا", "Data quality"), " · ".join(parts)))
+        miss = [s for s in quality.get("signals", [])
+                if (s.get("missing_rate") or 0) > 0.2 or s.get("invalid_out_of_range")]
         if miss:
             rows.append((tx.pick("إشارات فيها نقص", "Signals with gaps"),
                          ", ".join(f"{s['name']} ({100 * s['missing_rate']:.0f}% missing)" for s in miss)))

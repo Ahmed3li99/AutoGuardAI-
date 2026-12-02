@@ -8,6 +8,8 @@ import pandas as pd
 
 from ai.approvals import decision_alerts
 from ai.events import AnalysisResult
+from ai.explain import scan_parts, verified_code_details
+from core.analytics.motion import observed_context
 from core.schema import NormalizedSession
 
 
@@ -47,30 +49,24 @@ def export_alerts_csv(session: NormalizedSession, result: AnalysisResult, path: 
 
 
 DIAGNOSTIC_COLUMNS = ["session_id", "source", "scan_status", "scanned_at", "kind", "kind_status", "code",
-                      "description", "definition", "module", "mil"]
+                      "description", "definition", "module", "mil", "mil_status", "tx_id"]
 
 
 def diagnostic_scan_frame(session: NormalizedSession, session_db_id: int | None = None) -> pd.DataFrame:
-    """One row per stored or pending code. A scan without codes keeps one row with its status,
-    so "scanned, nothing found" stays distinct from "not scanned" (no rows)."""
+    """One row per verified code and a status row for each request that returned no code."""
     scan = session.meta.diagnostic_scan
     if not scan:
         return pd.DataFrame(columns=DIAGNOSTIC_COLUMNS)
     base = {"session_id": session_db_id, "source": scan.get("source"), "scan_status": scan.get("status"),
-            "scanned_at": scan.get("scanned_at"), "mil": scan.get("mil")}
-    details = {(d.get("kind"), d.get("code")): d for d in scan.get("details") or []}
+            "scanned_at": scan.get("scanned_at"), "mil": scan.get("mil"), "mil_status": scan.get("mil_status")}
     rows = []
-    for kind, part in (("stored", scan), ("pending", scan.get("pending"))):
-        if part is None:      # snapshots saved before pending codes were read
-            continue
-        for code in part.get("codes", []):
-            d = details.get((kind, code), {})
-            rows.append({**base, "kind": kind, "kind_status": part.get("status"), "code": code,
+    for kind, status, codes in scan_parts(scan):
+        if status != "ok" or not codes:
+            rows.append({**base, "kind": kind, "kind_status": status, "code": None})
+        for d in verified_code_details(scan, kind, codes):
+            rows.append({**base, "kind": kind, "kind_status": status, "code": d["code"],
                          "description": d.get("description"), "definition": d.get("definition"),
-                         "module": d.get("module")})
-    if not rows:
-        rows.append({**base, "kind": None, "kind_status": None, "code": None, "description": None,
-                     "definition": None, "module": None})
+                         "module": d.get("module"), "tx_id": d.get("tx_id")})
     return pd.DataFrame(rows, columns=DIAGNOSTIC_COLUMNS)
 
 
@@ -84,7 +80,10 @@ RESULT_COLUMNS = ["row", "session_id", "source", "data_origin", "result_version"
                   "scan_state", "checks_ran", "checks_missed", "partial", "data_quality", "valid_share",
                   "severity", "severity_basis", "cause_confidence", "conflicts", "signal", "detectors",
                   "detection_confidence", "category", "t_start_s", "t_end_s", "code", "scan_kind",
-                  "code_source", "definition", "module"]
+                  "code_source", "definition", "module", "scan_part_status", "mil_status", "tx_id",
+                  "stationary_s", "driving_s", "motion_unknown_s", "stationary_running_s", "idle_s",
+                  "stationary_raised_rpm_s", "stationary_engine_off_s", "cold_s", "warming_s", "warm_s",
+                  "running_thermal_unknown_s"]
 
 
 def case_result_frame(case, session: NormalizedSession, session_db_id: int | None = None,
@@ -98,10 +97,12 @@ def case_result_frame(case, session: NormalizedSession, session_db_id: int | Non
     c, dq, sev = case.completeness, case.data_quality, case.severity
     rows = [{**base, "row": "summary", "status": case.status, "level": case.level, "headline": case.headline[text],
              "scan_state": c["scan"]["state"], "checks_ran": ";".join(c["checks"]["ran"]),
+             "mil_status": c["scan"].get("mil_status"),
+             "scan_part_status": ";".join(f"{p['kind']}={p['status']}" for p in c["scan"]["parts"]),
              "checks_missed": ";".join(c["checks"]["missed"]), "partial": c["partial"],
              "data_quality": dq["status"], "valid_share": dq["valid_share"], "severity": sev["level"],
              "severity_basis": ";".join(sev["basis"]), "cause_confidence": case.cause["confidence"],
-             "conflicts": ";".join(x["kind"] for x in case.conflicts)}]
+             "conflicts": ";".join(x["kind"] for x in case.conflicts), **(observed_context(session) or {})}]
     for x in case.conclusions:
         if x["kind"] == "finding":
             rows.append({**base, "row": "finding", "severity": x["severity"], "signal": x["signal"],
@@ -110,7 +111,8 @@ def case_result_frame(case, session: NormalizedSession, session_db_id: int | Non
                          "headline": x[f"title_{text}"]})
         else:
             rows.append({**base, "row": "code", "code": x["code"], "scan_kind": x["scan_kind"],
-                         "code_source": x["source"], "definition": x["definition"], "module": x["module"]})
+                         "code_source": x["source"], "definition": x["definition"], "module": x["module"],
+                         "tx_id": x.get("tx_id")})
     return pd.DataFrame(rows, columns=RESULT_COLUMNS)
 
 
