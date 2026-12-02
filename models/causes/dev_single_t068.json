@@ -1,0 +1,15 @@
+{
+ "split": "dev",
+ "variant": "single",
+ "match_threshold": 0.68,
+ "n": 24,
+ "rescored_from": "models/causes/dev_single.json",
+ "rescored_from_sha256": "2a61adf9379e480df40dfba9a12aedfdc424d0c1017f54e5b29f7d4bb7a6bcae",
+ "original_threshold": 0.72,
+ "new_model_calls": 0,
+ "top1_any": 0.5,
+ "top1_first": 0.4167,
+ "top3_first": 0.5833,
+ "wrong_first": 0.2083,
+ "empty": 0.0
+}

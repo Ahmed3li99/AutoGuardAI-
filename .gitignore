@@ -22,3 +22,16 @@ data/processed/*.pkl
 graphify-out/
 # Earlier packaged builds kept for traceability (REV-012)
 dist-archive/
+
+# Downloaded models (multi-GB, fetched by experiments/fetch_models.py; never committed)
+models/embeddings/
+models/llm/
+
+# Mechanic model-2 index: rebuilt by experiments/train_complaint_embed.py, useless without the local BGE-M3 copy,
+# and holds the text of ~9k Stack Exchange answers (CC BY-SA, linked per case)
+models/complaint_system_m3/case_vectors.npy
+models/complaint_system_m3/cases.jsonl
+# Outputs of `--selftest .` written to the project root
+/selftest.json
+/selftest_alerts.csv
+/selftest_report_*.pdf

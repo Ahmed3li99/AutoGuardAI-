@@ -1,0 +1,1043 @@
+{
+  "model": "complaint-system-bge-m3-v1",
+  "task": "complaint text (Arabic or English) -> one of 12 car systems; plus similar solved cases. Research, outside the verdict.",
+  "created": "2026-12-02T03:41:09+00:00",
+  "encoder": {
+    "repo": "BAAI/bge-m3",
+    "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+    "license": "mit",
+    "max_seq_length": 512
+  },
+  "data": {
+    "source": "Mechanics Stack Exchange data dump",
+    "labelled": 14555,
+    "indexed_cases_with_accepted_answer": 9028,
+    "licenses": [
+      "CC BY-SA 2.5",
+      "CC BY-SA 3.0",
+      "CC BY-SA 4.0"
+    ],
+    "attribution": "each case keeps its link; authors and license are on the linked post"
+  },
+  "split": {
+    "rule": "created < 2021-01-01 train, else test (fixed before training)",
+    "train": 12299,
+    "test": 2256
+  },
+  "results_test_english": {
+    "top1_accuracy": 0.8462,
+    "top3_accuracy": 0.973
+  },
+  "results_arabic": {
+    "frozen_sha256": "cf463c0e7077191f077db591b97f31f0869a77fe39253d6a990826cd799f7abe",
+    "bge_m3": {
+      "n": 150,
+      "top1_accuracy": 0.3133,
+      "top3_accuracy": 0.5333,
+      "per_class_top1": {
+        "ac_heating": "9/12",
+        "brakes": "1/13",
+        "cooling": "3/13",
+        "electrical": "10/13",
+        "engine": "4/13",
+        "exhaust": "3/12",
+        "fuel": "4/12",
+        "ignition_starting": "2/13",
+        "steering": "0/12",
+        "suspension": "3/12",
+        "tires": "0/12",
+        "transmission": "8/13"
+      },
+      "misses": [
+        {
+          "id": "ar_001",
+          "truth": "brakes",
+          "top3": [
+            "transmission",
+            "fuel",
+            "engine"
+          ]
+        },
+        {
+          "id": "ar_002",
+          "truth": "brakes",
+          "top3": [
+            "transmission",
+            "suspension",
+            "brakes"
+          ]
+        },
+        {
+          "id": "ar_003",
+          "truth": "brakes",
+          "top3": [
+            "suspension",
+            "transmission",
+            "brakes"
+          ]
+        },
+        {
+          "id": "ar_005",
+          "truth": "brakes",
+          "top3": [
+            "transmission",
+            "tires",
+            "engine"
+          ]
+        },
+        {
+          "id": "ar_006",
+          "truth": "brakes",
+          "top3": [
+            "electrical",
+            "fuel",
+            "engine"
+          ]
+        },
+        {
+          "id": "ar_007",
+          "truth": "brakes",
+          "top3": [
+            "engine",
+            "transmission",
+            "suspension"
+          ]
+        },
+        {
+          "id": "ar_008",
+          "truth": "brakes",
+          "top3": [
+            "tires",
+            "transmission",
+            "cooling"
+          ]
+        },
+        {
+          "id": "ar_009",
+          "truth": "brakes",
+          "top3": [
+            "transmission",
+            "engine",
+            "electrical"
+          ]
+        },
+        {
+          "id": "ar_010",
+          "truth": "brakes",
+          "top3": [
+            "electrical",
+            "suspension",
+            "ac_heating"
+          ]
+        },
+        {
+          "id": "ar_011",
+          "truth": "brakes",
+          "top3": [
+            "transmission",
+            "electrical",
+            "engine"
+          ]
+        },
+        {
+          "id": "ar_012",
+          "truth": "brakes",
+          "top3": [
+            "transmission",
+            "fuel",
+            "engine"
+          ]
+        },
+        {
+          "id": "ar_013",
+          "truth": "brakes",
+          "top3": [
+            "transmission",
+            "tires",
+            "electrical"
+          ]
+        },
+        {
+          "id": "ar_015",
+          "truth": "cooling",
+          "top3": [
+            "fuel",
+            "engine",
+            "transmission"
+          ]
+        },
+        {
+          "id": "ar_016",
+          "truth": "cooling",
+          "top3": [
+            "electrical",
+            "engine",
+            "fuel"
+          ]
+        },
+        {
+          "id": "ar_018",
+          "truth": "cooling",
+          "top3": [
+            "engine",
+            "ignition_starting",
+            "fuel"
+          ]
+        },
+        {
+          "id": "ar_019",
+          "truth": "cooling",
+          "top3": [
+            "tires",
+            "engine",
+            "fuel"
+          ]
+        },
+        {
+          "id": "ar_020",
+          "truth": "cooling",
+          "top3": [
+            "electrical",
+            "suspension",
+            "ac_heating"
+          ]
+        },
+        {
+          "id": "ar_022",
+          "truth": "cooling",
+          "top3": [
+            "ac_heating",
+            "cooling",
+            "engine"
+          ]
+        },
+        {
+          "id": "ar_023",
+          "truth": "cooling",
+          "top3": [
+            "ignition_starting",
+            "engine",
+            "ac_heating"
+          ]
+        },
+        {
+          "id": "ar_024",
+          "truth": "cooling",
+          "top3": [
+            "fuel",
+            "electrical",
+            "engine"
+          ]
+        },
+        {
+          "id": "ar_025",
+          "truth": "cooling",
+          "top3": [
+            "ac_heating",
+            "cooling",
+            "electrical"
+          ]
+        },
+        {
+          "id": "ar_026",
+          "truth": "cooling",
+          "top3": [
+            "ac_heating",
+            "cooling",
+            "engine"
+          ]
+        },
+        {
+          "id": "ar_030",
+          "truth": "electrical",
+          "top3": [
+            "ignition_starting",
+            "electrical",
+            "steering"
+          ]
+        },
+        {
+          "id": "ar_032",
+          "truth": "electrical",
+          "top3": [
+            "fuel",
+            "electrical",
+            "engine"
+          ]
+        },
+        {
+          "id": "ar_038",
+          "truth": "electrical",
+          "top3": [
+            "transmission",
+            "suspension",
+            "engine"
+          ]
+        },
+        {
+          "id": "ar_041",
+          "truth": "ignition_starting",
+          "top3": [
+            "transmission",
+            "engine",
+            "brakes"
+          ]
+        },
+        {
+          "id": "ar_042",
+          "truth": "ignition_starting",
+          "top3": [
+            "electrical",
+            "brakes",
+            "tires"
+          ]
+        },
+        {
+          "id": "ar_043",
+          "truth": "ignition_starting",
+          "top3": [
+            "ac_heating",
+            "engine",
+            "cooling"
+          ]
+        },
+        {
+          "id": "ar_044",
+          "truth": "ignition_starting",
+          "top3": [
+            "engine",
+            "fuel",
+            "transmission"
+          ]
+        },
+        {
+          "id": "ar_045",
+          "truth": "ignition_starting",
+          "top3": [
+            "engine",
+            "transmission",
+            "ignition_starting"
+          ]
+        },
+        {
+          "id": "ar_046",
+          "truth": "ignition_starting",
+          "top3": [
+            "engine",
+            "ac_heating",
+            "brakes"
+          ]
+        },
+        {
+          "id": "ar_047",
+          "truth": "ignition_starting",
+          "top3": [
+            "transmission",
+            "ignition_starting",
+            "electrical"
+          ]
+        },
+        {
+          "id": "ar_048",
+          "truth": "ignition_starting",
+          "top3": [
+            "transmission",
+            "ac_heating",
+            "engine"
+          ]
+        },
+        {
+          "id": "ar_050",
+          "truth": "ignition_starting",
+          "top3": [
+            "ac_heating",
+            "cooling",
+            "suspension"
+          ]
+        },
+        {
+          "id": "ar_051",
+          "truth": "ignition_starting",
+          "top3": [
+            "transmission",
+            "engine",
+            "electrical"
+          ]
+        },
+        {
+          "id": "ar_052",
+          "truth": "ignition_starting",
+          "top3": [
+            "transmission",
+            "engine",
+            "steering"
+          ]
+        },
+        {
+          "id": "ar_055",
+          "truth": "engine",
+          "top3": [
+            "fuel",
+            "engine",
+            "transmission"
+          ]
+        },
+        {
+          "id": "ar_056",
+          "truth": "engine",
+          "top3": [
+            "electrical",
+            "fuel",
+            "ac_heating"
+          ]
+        },
+        {
+          "id": "ar_057",
+          "truth": "engine",
+          "top3": [
+            "fuel",
+            "engine",
+            "transmission"
+          ]
+        },
+        {
+          "id": "ar_060",
+          "truth": "engine",
+          "top3": [
+            "fuel",
+            "exhaust",
+            "engine"
+          ]
+        },
+        {
+          "id": "ar_061",
+          "truth": "engine",
+          "top3": [
+            "electrical",
+            "brakes",
+            "suspension"
+          ]
+        },
+        {
+          "id": "ar_062",
+          "truth": "engine",
+          "top3": [
+            "fuel",
+            "engine",
+            "electrical"
+          ]
+        },
+        {
+          "id": "ar_063",
+          "truth": "engine",
+          "top3": [
+            "exhaust",
+            "ac_heating",
+            "electrical"
+          ]
+        },
+        {
+          "id": "ar_064",
+          "truth": "engine",
+          "top3": [
+            "fuel",
+            "engine",
+            "ac_heating"
+          ]
+        },
+        {
+          "id": "ar_065",
+          "truth": "engine",
+          "top3": [
+            "fuel",
+            "electrical",
+            "ac_heating"
+          ]
+        },
+        {
+          "id": "ar_069",
+          "truth": "transmission",
+          "top3": [
+            "electrical",
+            "brakes",
+            "transmission"
+          ]
+        },
+        {
+          "id": "ar_071",
+          "truth": "transmission",
+          "top3": [
+            "ignition_starting",
+            "transmission",
+            "electrical"
+          ]
+        },
+        {
+          "id": "ar_074",
+          "truth": "transmission",
+          "top3": [
+            "engine",
+            "fuel",
+            "electrical"
+          ]
+        },
+        {
+          "id": "ar_075",
+          "truth": "transmission",
+          "top3": [
+            "fuel",
+            "transmission",
+            "engine"
+          ]
+        },
+        {
+          "id": "ar_076",
+          "truth": "transmission",
+          "top3": [
+            "fuel",
+            "engine",
+            "tires"
+          ]
+        },
+        {
+          "id": "ar_080",
+          "truth": "fuel",
+          "top3": [
+            "transmission",
+            "cooling",
+            "engine"
+          ]
+        },
+        {
+          "id": "ar_081",
+          "truth": "fuel",
+          "top3": [
+            "ignition_starting",
+            "transmission",
+            "electrical"
+          ]
+        },
+        {
+          "id": "ar_082",
+          "truth": "fuel",
+          "top3": [
+            "electrical",
+            "ignition_starting",
+            "transmission"
+          ]
+        },
+        {
+          "id": "ar_083",
+          "truth": "fuel",
+          "top3": [
+            "engine",
+            "fuel",
+            "electrical"
+          ]
+        },
+        {
+          "id": "ar_084",
+          "truth": "fuel",
+          "top3": [
+            "engine",
+            "fuel",
+            "transmission"
+          ]
+        },
+        {
+          "id": "ar_085",
+          "truth": "fuel",
+          "top3": [
+            "electrical",
+            "fuel",
+            "engine"
+          ]
+        },
+        {
+          "id": "ar_087",
+          "truth": "fuel",
+          "top3": [
+            "ignition_starting",
+            "fuel",
+            "electrical"
+          ]
+        },
+        {
+          "id": "ar_090",
+          "truth": "fuel",
+          "top3": [
+            "ac_heating",
+            "ignition_starting",
+            "fuel"
+          ]
+        },
+        {
+          "id": "ar_092",
+          "truth": "exhaust",
+          "top3": [
+            "ignition_starting",
+            "fuel",
+            "engine"
+          ]
+        },
+        {
+          "id": "ar_093",
+          "truth": "exhaust",
+          "top3": [
+            "fuel",
+            "engine",
+            "transmission"
+          ]
+        },
+        {
+          "id": "ar_094",
+          "truth": "exhaust",
+          "top3": [
+            "suspension",
+            "ac_heating",
+            "engine"
+          ]
+        },
+        {
+          "id": "ar_095",
+          "truth": "exhaust",
+          "top3": [
+            "ac_heating",
+            "electrical",
+            "transmission"
+          ]
+        },
+        {
+          "id": "ar_096",
+          "truth": "exhaust",
+          "top3": [
+            "electrical",
+            "transmission",
+            "exhaust"
+          ]
+        },
+        {
+          "id": "ar_097",
+          "truth": "exhaust",
+          "top3": [
+            "engine",
+            "fuel",
+            "tires"
+          ]
+        },
+        {
+          "id": "ar_098",
+          "truth": "exhaust",
+          "top3": [
+            "fuel",
+            "engine",
+            "transmission"
+          ]
+        },
+        {
+          "id": "ar_100",
+          "truth": "exhaust",
+          "top3": [
+            "suspension",
+            "tires",
+            "fuel"
+          ]
+        },
+        {
+          "id": "ar_102",
+          "truth": "exhaust",
+          "top3": [
+            "ignition_starting",
+            "engine",
+            "transmission"
+          ]
+        },
+        {
+          "id": "ar_103",
+          "truth": "ac_heating",
+          "top3": [
+            "transmission",
+            "fuel",
+            "exhaust"
+          ]
+        },
+        {
+          "id": "ar_110",
+          "truth": "ac_heating",
+          "top3": [
+            "ignition_starting",
+            "ac_heating",
+            "cooling"
+          ]
+        },
+        {
+          "id": "ar_114",
+          "truth": "ac_heating",
+          "top3": [
+            "electrical",
+            "suspension",
+            "cooling"
+          ]
+        },
+        {
+          "id": "ar_115",
+          "truth": "suspension",
+          "top3": [
+            "transmission",
+            "engine",
+            "steering"
+          ]
+        },
+        {
+          "id": "ar_116",
+          "truth": "suspension",
+          "top3": [
+            "ac_heating",
+            "engine",
+            "cooling"
+          ]
+        },
+        {
+          "id": "ar_119",
+          "truth": "suspension",
+          "top3": [
+            "engine",
+            "fuel",
+            "tires"
+          ]
+        },
+        {
+          "id": "ar_120",
+          "truth": "suspension",
+          "top3": [
+            "engine",
+            "suspension",
+            "transmission"
+          ]
+        },
+        {
+          "id": "ar_121",
+          "truth": "suspension",
+          "top3": [
+            "engine",
+            "transmission",
+            "steering"
+          ]
+        },
+        {
+          "id": "ar_122",
+          "truth": "suspension",
+          "top3": [
+            "transmission",
+            "fuel",
+            "suspension"
+          ]
+        },
+        {
+          "id": "ar_123",
+          "truth": "suspension",
+          "top3": [
+            "ac_heating",
+            "engine",
+            "transmission"
+          ]
+        },
+        {
+          "id": "ar_124",
+          "truth": "suspension",
+          "top3": [
+            "transmission",
+            "brakes",
+            "tires"
+          ]
+        },
+        {
+          "id": "ar_125",
+          "truth": "suspension",
+          "top3": [
+            "engine",
+            "suspension",
+            "fuel"
+          ]
+        },
+        {
+          "id": "ar_127",
+          "truth": "steering",
+          "top3": [
+            "transmission",
+            "electrical",
+            "ac_heating"
+          ]
+        },
+        {
+          "id": "ar_128",
+          "truth": "steering",
+          "top3": [
+            "transmission",
+            "suspension",
+            "electrical"
+          ]
+        },
+        {
+          "id": "ar_129",
+          "truth": "steering",
+          "top3": [
+            "transmission",
+            "brakes",
+            "suspension"
+          ]
+        },
+        {
+          "id": "ar_130",
+          "truth": "steering",
+          "top3": [
+            "transmission",
+            "tires",
+            "steering"
+          ]
+        },
+        {
+          "id": "ar_131",
+          "truth": "steering",
+          "top3": [
+            "electrical",
+            "transmission",
+            "exhaust"
+          ]
+        },
+        {
+          "id": "ar_132",
+          "truth": "steering",
+          "top3": [
+            "engine",
+            "fuel",
+            "transmission"
+          ]
+        },
+        {
+          "id": "ar_133",
+          "truth": "steering",
+          "top3": [
+            "electrical",
+            "steering",
+            "transmission"
+          ]
+        },
+        {
+          "id": "ar_134",
+          "truth": "steering",
+          "top3": [
+            "electrical",
+            "transmission",
+            "engine"
+          ]
+        },
+        {
+          "id": "ar_135",
+          "truth": "steering",
+          "top3": [
+            "transmission",
+            "electrical",
+            "engine"
+          ]
+        },
+        {
+          "id": "ar_136",
+          "truth": "steering",
+          "top3": [
+            "transmission",
+            "electrical",
+            "suspension"
+          ]
+        },
+        {
+          "id": "ar_137",
+          "truth": "steering",
+          "top3": [
+            "electrical",
+            "tires",
+            "transmission"
+          ]
+        },
+        {
+          "id": "ar_138",
+          "truth": "steering",
+          "top3": [
+            "ac_heating",
+            "fuel",
+            "electrical"
+          ]
+        },
+        {
+          "id": "ar_139",
+          "truth": "tires",
+          "top3": [
+            "transmission",
+            "electrical",
+            "fuel"
+          ]
+        },
+        {
+          "id": "ar_140",
+          "truth": "tires",
+          "top3": [
+            "transmission",
+            "suspension",
+            "fuel"
+          ]
+        },
+        {
+          "id": "ar_141",
+          "truth": "tires",
+          "top3": [
+            "engine",
+            "tires",
+            "electrical"
+          ]
+        },
+        {
+          "id": "ar_142",
+          "truth": "tires",
+          "top3": [
+            "suspension",
+            "transmission",
+            "engine"
+          ]
+        },
+        {
+          "id": "ar_143",
+          "truth": "tires",
+          "top3": [
+            "transmission",
+            "fuel",
+            "tires"
+          ]
+        },
+        {
+          "id": "ar_144",
+          "truth": "tires",
+          "top3": [
+            "fuel",
+            "transmission",
+            "tires"
+          ]
+        },
+        {
+          "id": "ar_145",
+          "truth": "tires",
+          "top3": [
+            "steering",
+            "transmission",
+            "brakes"
+          ]
+        },
+        {
+          "id": "ar_146",
+          "truth": "tires",
+          "top3": [
+            "transmission",
+            "tires",
+            "fuel"
+          ]
+        },
+        {
+          "id": "ar_147",
+          "truth": "tires",
+          "top3": [
+            "transmission",
+            "engine",
+            "suspension"
+          ]
+        },
+        {
+          "id": "ar_148",
+          "truth": "tires",
+          "top3": [
+            "suspension",
+            "brakes",
+            "fuel"
+          ]
+        },
+        {
+          "id": "ar_149",
+          "truth": "tires",
+          "top3": [
+            "transmission",
+            "engine",
+            "suspension"
+          ]
+        },
+        {
+          "id": "ar_150",
+          "truth": "tires",
+          "top3": [
+            "transmission",
+            "engine",
+            "cooling"
+          ]
+        }
+      ]
+    },
+    "tfidf_english_baseline": {
+      "n": 150,
+      "top1_accuracy": 0.12,
+      "top3_accuracy": 0.2733,
+      "per_class_top1": {
+        "ac_heating": "1/12",
+        "brakes": "1/13",
+        "cooling": "0/13",
+        "electrical": "13/13",
+        "engine": "1/13",
+        "exhaust": "0/12",
+        "fuel": "0/12",
+        "ignition_starting": "0/13",
+        "steering": "0/12",
+        "suspension": "0/12",
+        "tires": "1/12",
+        "transmission": "1/13"
+      }
+    }
+  },
+  "limits": [
+    "Stack Exchange cases are mostly North American cars and technical askers",
+    "a similar case is evidence of what fixed someone else's car, not a diagnosis of this one"
+  ],
+  "systems": {
+    "brakes": "Brakes",
+    "cooling": "Cooling",
+    "electrical": "Electrical and charging",
+    "ignition_starting": "Ignition and starting",
+    "engine": "Engine",
+    "transmission": "Transmission and drivetrain",
+    "fuel": "Fuel and air",
+    "exhaust": "Exhaust and emissions",
+    "ac_heating": "A/C and heating",
+    "suspension": "Suspension",
+    "steering": "Steering",
+    "tires": "Tires and wheels"
+  },
+  "results_arabic_v2_final": {
+    "date": "2026-12-02T06:46:03+00:00",
+    "variant": "average_translated",
+    "translation_prompt": "c1b2fee217",
+    "chat_model": "qwen3:8b (Ollama)",
+    "n": 150,
+    "top1": 0.7467,
+    "top3": 0.9,
+    "per_class_top1": {
+      "ac_heating": "12/12",
+      "brakes": "11/13",
+      "cooling": "10/13",
+      "electrical": "11/13",
+      "engine": "11/13",
+      "exhaust": "9/12",
+      "fuel": "9/12",
+      "ignition_starting": "8/13",
+      "steering": "12/12",
+      "suspension": "3/12",
+      "tires": "7/12",
+      "transmission": "9/13"
+    },
+    "frozen_sha256": "921be260767c0a549676e68c88774846562052b47b7acae5cb0808e6fc8cf817"
+  }
+}

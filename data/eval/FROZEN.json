@@ -1,0 +1,90 @@
+{
+  "complaints_ar.csv": {
+    "sha256": "cf463c0e7077191f077db591b97f31f0869a77fe39253d6a990826cd799f7abe",
+    "rows": 150,
+    "author": "Gemini (channel MSG-015, 2026-12-02 05:16), written as Egyptian complaints, not translated from training data",
+    "frozen_at": "2026-12-02",
+    "frozen_by": "Claude Code, before any model was evaluated on it",
+    "use": "final Arabic test of model 1 (complaint -> system). Never used to train, tune or pick settings.",
+    "label_map": {
+      "electrical_charging": "electrical"
+    },
+    "evaluations": [
+      {
+        "date": "2026-12-02",
+        "model": "complaint-system-bge-m3-v1",
+        "top1": 0.3133,
+        "top3": 0.5333,
+        "note": "first and only final run; per-item misses were not used to change anything"
+      }
+    ],
+    "status": "used once as a final test. Any model changed after this run must be judged on a NEW frozen set (v2); this file becomes a development set from here on (acceptance protocol, held-out reuse rule)."
+  },
+  "complaints_ar_v2.csv": {
+    "sha256": "921be260767c0a549676e68c88774846562052b47b7acae5cb0808e6fc8cf817",
+    "rows": 150,
+    "author": "Gemini (channel MSG-016, 2026-12-02 06:16), new Egyptian complaints, told not to open v1 or the training data",
+    "frozen_at": "2026-12-02 08:32",
+    "frozen_by": "Claude Code, from its SHA-256 and row count only; its rows were not read before freezing",
+    "use": "final Arabic test of the translate-then-classify model, run once after every setting is chosen on v1.",
+    "label_map": {
+      "electrical_charging": "electrical"
+    },
+    "evaluations": [
+      {
+        "date": "2026-12-02T06:46:03+00:00",
+        "variant": "average_translated",
+        "translation_prompt": "c1b2fee217",
+        "chat_model": "qwen3:8b (Ollama)",
+        "n": 150,
+        "top1": 0.7467,
+        "top3": 0.9,
+        "per_class_top1": {
+          "ac_heating": "12/12",
+          "brakes": "11/13",
+          "cooling": "10/13",
+          "electrical": "11/13",
+          "engine": "11/13",
+          "exhaust": "9/12",
+          "fuel": "9/12",
+          "ignition_starting": "8/13",
+          "steering": "12/12",
+          "suspension": "3/12",
+          "tires": "7/12",
+          "transmission": "9/13"
+        }
+      }
+    ],
+    "status": "used once as the final test; a new frozen set is needed for any changed model"
+  },
+  "diagnosis_scenarios_v1.json": {
+    "sha256": "b03fc2358051964ab65e7f3136b2ae247e4bfc886363d48f07f12add572924a7",
+    "rows": 60,
+    "author": "Gemini (channel MSG-019, 2026-12-02 09:06), sources: AA1Car, Kia Sportage 2021 Kuwait manual, Tire Rack, Wagner Brake; no forums",
+    "frozen_at": "2026-12-02 09:40",
+    "frozen_by": "Claude Code, split by sorted id per system before reading any complaint or cause",
+    "split_file": "data/eval/diagnosis_split_v1.json (2 per system dev = 24, 3 per system test = 36)",
+    "use": "cause ranking of the mechanic: choose settings on dev only; run test once at the end",
+    "label_map": {
+      "electrical_charging": "electrical"
+    },
+    "evaluations": [
+      {
+        "date": "2026-12-02T10:33:35+00:00",
+        "split": "test",
+        "variant": "vote_kb",
+        "n": 36,
+        "match_threshold": 0.68,
+        "translation_prompt": "c1b2fee217",
+        "top1_any": 0.6111,
+        "top1_first": 0.5,
+        "top3_first": 0.6389,
+        "wrong_first": 0.0278,
+        "empty": 0.0,
+        "reading": "internal research measurement on a synthetic set whose answer key has not been independently reviewed (REV-054); not a final test and not an approval"
+      }
+    ],
+    "split_sha256": "3a26f97654cfa23e230bfa8ddd78b347f0b82fc91205af9b1bad7aee9dc5c2ed",
+    "status": "test split used once (research reading only); a reviewed answer key and a new frozen set are needed for a final test"
+  }
+}

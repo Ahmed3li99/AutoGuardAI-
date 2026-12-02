@@ -1,0 +1,469 @@
+{
+ "result": {
+  "date": "2026-12-02T07:52:30+00:00",
+  "split": "dev",
+  "variant": "single",
+  "n": 24,
+  "match_threshold": 0.72,
+  "translation_prompt": "c1b2fee217",
+  "top1_any": 0.4167,
+  "top1_first": 0.3333,
+  "top3_first": 0.4583,
+  "wrong_first": 0.125,
+  "empty": 0.0
+ },
+ "details": [
+  {
+   "id": "diag_scen_001",
+   "system": "brakes",
+   "ranked": [
+    "bent wheel or unbalanced tires",
+    "loose axle nut",
+    "worn brake discs"
+   ],
+   "expected": [
+    "warped front brake rotor",
+    "rotor disc thickness variation",
+    "dirty or rusted wheel hub flange"
+   ],
+   "wrong": [
+    "unbalanced front tires",
+    "worn shock absorbers"
+   ],
+   "sim_rank1_best_expected": 0.638
+  },
+  {
+   "id": "diag_scen_002",
+   "system": "brakes",
+   "ranked": [
+    "worn right front brake pads",
+    "stuck right front caliper",
+    "foreign object in right wheel"
+   ],
+   "expected": [
+    "seized brake caliper piston or slide pin",
+    "collapsed flexible brake hose",
+    "air or blockage in opposite brake line"
+   ],
+   "wrong": [
+    "wheel alignment toe error",
+    "weak rear parking brake cable"
+   ],
+   "sim_rank1_best_expected": 0.615
+  },
+  {
+   "id": "diag_scen_006",
+   "system": "cooling",
+   "ranked": [
+    "Thermostat stuck closed (fails to open at normal operating temp)",
+    "Clogged radiator restricts coolant flow during idling",
+    "Faulty cooling fan relay (only engages at high temps)"
+   ],
+   "expected": [
+    "cooling fan motor",
+    "cooling fan relay or fuse",
+    "coolant temperature switch or fan control module"
+   ],
+   "wrong": [
+    "thermostat stuck closed",
+    "clogged radiator core"
+   ],
+   "sim_rank1_best_expected": 0.546
+  },
+  {
+   "id": "diag_scen_007",
+   "system": "cooling",
+   "ranked": [
+    "Thermostat not closing properly (fails to direct coolant flow during driving)",
+    "Coolant mixture diluted (water-based coolant not providing adequate heat transfer under load)",
+    "Cooling fan relay failure (fan doesn't engage at higher speeds)"
+   ],
+   "expected": [
+    "partially clogged radiator core",
+    "thermostat stuck partially closed",
+    "collapsed lower radiator hose or eroded water pump impeller"
+   ],
+   "wrong": [
+    "failed electric cooling fan",
+    "faulty cabin heater blower motor"
+   ],
+   "sim_rank1_best_expected": 0.745
+  },
+  {
+   "id": "diag_scen_011",
+   "system": "electrical_charging",
+   "ranked": [
+    "Weak battery (can't hold charge after disconnect)",
+    "Faulty alternator (fails to charge properly after disconnect)"
+   ],
+   "expected": [
+    "failed alternator",
+    "worn alternator voltage regulator or brushes",
+    "broken or slipping alternator drive belt"
+   ],
+   "wrong": [
+    "dead 12V battery only",
+    "faulty starter motor"
+   ],
+   "sim_rank1_best_expected": 0.607
+  },
+  {
+   "id": "diag_scen_012",
+   "system": "electrical_charging",
+   "ranked": [
+    "Parasitic drain (e.g. faulty relay, light left on)",
+    "Battery not holding charge (defective or old despite being new)",
+    "Alternator not charging properly"
+   ],
+   "expected": [
+    "parasitic electrical drain",
+    "stuck interior or trunk light switch or relay",
+    "faulty aftermarket alarm or stereo wiring"
+   ],
+   "wrong": [
+    "alternator failing completely",
+    "broken starter pinion gear"
+   ],
+   "sim_rank1_best_expected": 0.788
+  },
+  {
+   "id": "diag_scen_016",
+   "system": "ignition_starting",
+   "ranked": [
+    "Weak battery/cable connection (low voltage causing solenoid click)",
+    "Faulty starter motor (internal damage causing partial engagement)",
+    "Poor earth connection between battery and engine"
+   ],
+   "expected": [
+    "failed starter solenoid",
+    "worn starter motor brushes or armature",
+    "loose starter motor power wire or neutral safety switch"
+   ],
+   "wrong": [
+    "discharged 12V battery",
+    "fouled spark plugs"
+   ],
+   "sim_rank1_best_expected": 0.646
+  },
+  {
+   "id": "diag_scen_017",
+   "system": "ignition_starting",
+   "ranked": [
+    "Faulty first key transponder/immobilizer miscommunication",
+    "Starter solenoid weak or faulty",
+    "Battery voltage drops under load"
+   ],
+   "expected": [
+    "faulty transponder chip in primary key",
+    "weak smart key battery or antenna ring mismatch",
+    "immobilizer key synchronization issue"
+   ],
+   "wrong": [
+    "dead starter motor",
+    "clogged fuel pump"
+   ],
+   "sim_rank1_best_expected": 0.757
+  },
+  {
+   "id": "diag_scen_021",
+   "system": "engine",
+   "ranked": [
+    "idle air control valve malfunction",
+    "vacuum leak in intake manifold",
+    "throttle body dirt/debris"
+   ],
+   "expected": [
+    "intake vacuum leak",
+    "dirty throttle body or idle air control valve",
+    "cracked PCV hose or gasket"
+   ],
+   "wrong": [
+    "clogged exhaust catalytic converter",
+    "worn piston rings"
+   ],
+   "sim_rank1_best_expected": 0.759
+  },
+  {
+   "id": "diag_scen_022",
+   "system": "engine",
+   "ranked": [
+    "valve stem seals",
+    "PCV valve system",
+    "piston ring wear"
+   ],
+   "expected": [
+    "worn valve stem seals",
+    "clogged oil drainback passages in cylinder head",
+    "PCV system oil draw"
+   ],
+   "wrong": [
+    "severely broken piston rings",
+    "rich fuel mixture or stuck injector"
+   ],
+   "sim_rank1_best_expected": 0.896
+  },
+  {
+   "id": "diag_scen_026",
+   "system": "transmission",
+   "ranked": [
+    "slipping clutch",
+    "coolant system leak/thermostat failure",
+    "exhaust gas recirculation valve stuck open"
+   ],
+   "expected": [
+    "worn clutch friction disc",
+    "weak clutch pressure plate diaphragm",
+    "oil-contaminated clutch or misadjusted hydraulic clutch"
+   ],
+   "wrong": [
+    "clogged fuel injectors",
+    "worn CV axle"
+   ],
+   "sim_rank1_best_expected": 0.698
+  },
+  {
+   "id": "diag_scen_027",
+   "system": "transmission",
+   "ranked": [
+    "Transmission gear shift inconsistency (e.g., 3rd to 2nd gear misshift)",
+    "Torque converter lock-up clutch malfunction",
+    "Wheel balance/suspension vibration"
+   ],
+   "expected": [
+    "torque converter clutch (TCC) shudder",
+    "degraded automatic transmission fluid",
+    "faulty TCC lock-up solenoid"
+   ],
+   "wrong": [
+    "unbalanced wheels",
+    "warped brake rotors"
+   ],
+   "sim_rank1_best_expected": 0.517
+  },
+  {
+   "id": "diag_scen_031",
+   "system": "fuel",
+   "ranked": [
+    "fuel pump failure (inability to prime system when cap is closed)",
+    "blocked fuel tank vent valve (creates vacuum when cap is closed)"
+   ],
+   "expected": [
+    "EVAP purge valve stuck open",
+    "saturated charcoal canister",
+    "faulty fuel tank vent valve"
+   ],
+   "wrong": [
+    "weak fuel pump",
+    "worn spark plugs"
+   ],
+   "sim_rank1_best_expected": 0.595
+  },
+  {
+   "id": "diag_scen_032",
+   "system": "fuel",
+   "ranked": [
+    "Fuel contamination (rust/debris in tank causing intermittent clogs)",
+    "Weak fuel pump (low-pressure pump struggling under load)"
+   ],
+   "expected": [
+    "clogged fuel filter",
+    "weak fuel pump losing high-load flow",
+    "partially clogged fuel pump pickup strainer"
+   ],
+   "wrong": [
+    "EVAP purge valve stuck open",
+    "dead 12V battery"
+   ],
+   "sim_rank1_best_expected": 0.7
+  },
+  {
+   "id": "diag_scen_036",
+   "system": "exhaust",
+   "ranked": [
+    "catalytic converter blockage",
+    "exhaust system leak",
+    "engine misfire"
+   ],
+   "expected": [
+    "clogged catalytic converter",
+    "melted catalytic converter honeycomb",
+    "collapsed internal muffler baffle"
+   ],
+   "wrong": [
+    "downstream oxygen sensor heater failure",
+    "small crack in rear muffler tailpipe"
+   ],
+   "sim_rank1_best_expected": 0.799
+  },
+  {
+   "id": "diag_scen_037",
+   "system": "exhaust",
+   "ranked": [
+    "hydraulic lifter noise (cold start common)",
+    "exhaust manifold/gasket leak (faint smell possible)",
+    "valve train wear (rhythmic tapping pattern)"
+   ],
+   "expected": [
+    "cracked exhaust manifold",
+    "blown exhaust manifold gasket",
+    "broken exhaust manifold stud"
+   ],
+   "wrong": [
+    "clogged rear muffler",
+    "faulty catalytic converter efficiency"
+   ],
+   "sim_rank1_best_expected": 0.461
+  },
+  {
+   "id": "diag_scen_041",
+   "system": "ac_heating",
+   "ranked": [
+    "condenser fan not running at idle",
+    "thermostat stuck closed",
+    "refrigerant leak with pressure switch failure"
+   ],
+   "expected": [
+    "failed radiator/condenser cooling fan",
+    "dirty or blocked AC condenser fins",
+    "low refrigerant charge or weak fan relay"
+   ],
+   "wrong": [
+    "clogged cabin air filter",
+    "bad heater core blend door"
+   ],
+   "sim_rank1_best_expected": 0.754
+  },
+  {
+   "id": "diag_scen_042",
+   "system": "ac_heating",
+   "ranked": [
+    "Clogged cabin air filter",
+    "Blower motor housing blockage",
+    "Faulty condenser fan"
+   ],
+   "expected": [
+    "clogged cabin air filter",
+    "frozen AC evaporator core",
+    "obstructed blower intake or failing blend door linkage"
+   ],
+   "wrong": [
+    "empty AC refrigerant",
+    "burned AC compressor clutch"
+   ],
+   "sim_rank1_best_expected": 0.99
+  },
+  {
+   "id": "diag_scen_046",
+   "system": "suspension",
+   "ranked": [
+    "tie rod ends (spherical joints) wear",
+    "steering rack gear/bearing wear",
+    "steering column bushings"
+   ],
+   "expected": [
+    "worn outer CV joint",
+    "torn CV axle boot with grease loss",
+    "damaged front half-shaft"
+   ],
+   "wrong": [
+    "bad wheel bearing",
+    "worn shock absorber"
+   ],
+   "sim_rank1_best_expected": 0.587
+  },
+  {
+   "id": "diag_scen_047",
+   "system": "suspension",
+   "ranked": [
+    "low transmission fluid (causing instability during acceleration and front dive with brakes)",
+    "warped brake rotors (causing vibration during braking and instability)"
+   ],
+   "expected": [
+    "worn shock absorbers or struts",
+    "leaking strut dampers",
+    "worn strut mounts"
+   ],
+   "wrong": [
+    "broken coil spring only",
+    "unbalanced tires"
+   ],
+   "sim_rank1_best_expected": 0.484
+  },
+  {
+   "id": "diag_scen_051",
+   "system": "steering",
+   "ranked": [
+    "Tire imbalance or alignment misalignment",
+    "Worn steering rack/pinion bushings",
+    "Suspension bushing wear"
+   ],
+   "expected": [
+    "worn inner or outer tie rod ends",
+    "worn steering rack gear or bushings",
+    "loose intermediate steering shaft U-joint"
+   ],
+   "wrong": [
+    "unbalanced front tires",
+    "low power steering assist only"
+   ],
+   "sim_rank1_best_expected": 0.562
+  },
+  {
+   "id": "diag_scen_052",
+   "system": "steering",
+   "ranked": [
+    "Power steering pump failure with low fluid (EPS light indicates fault)",
+    "EPS system electrical fault (relay/fuse)",
+    "Steering rack/pinion mechanical issue"
+   ],
+   "expected": [
+    "electric power steering (EPS) motor or module fault",
+    "blown EPS high-amperage fuse or weak battery/charging voltage",
+    "faulty steering torque/angle sensor"
+   ],
+   "wrong": [
+    "low hydraulic power steering fluid",
+    "warped front brake discs"
+   ],
+   "sim_rank1_best_expected": 0.758
+  },
+  {
+   "id": "diag_scen_056",
+   "system": "tires",
+   "ranked": [
+    "Tire imbalance or missing balancing weight",
+    "Bent front wheel",
+    "Steering rack/pinion play"
+   ],
+   "expected": [
+    "unbalanced front wheel and tire assembly",
+    "fallen wheel balance weight",
+    "slightly bent front wheel rim or tire runout"
+   ],
+   "wrong": [
+    "warped brake rotors",
+    "worn tie rod end alone"
+   ],
+   "sim_rank1_best_expected": 0.768
+  },
+  {
+   "id": "diag_scen_057",
+   "system": "tires",
+   "ranked": [
+    "Improper toe alignment causing edge wear",
+    "Worn suspension bushings causing uneven contact",
+    "Tire pressure inconsistency (ruled out by owner's checks)"
+   ],
+   "expected": [
+    "chronic tire underinflation",
+    "heavy front load with low air pressure",
+    "failure to check cold tire pressure regularly"
+   ],
+   "wrong": [
+    "tire overinflation",
+    "toe alignment error only"
+   ],
+   "sim_rank1_best_expected": 0.515
+  }
+ ]
+}

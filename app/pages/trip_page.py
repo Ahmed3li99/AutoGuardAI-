@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QGridLayout,
     QHBoxLayout,
     QLabel,
+    QScrollArea,
     QSlider,
     QStackedLayout,
     QVBoxLayout,
@@ -46,8 +47,11 @@ class TripPage(QWidget):
         message.addLayout(actions)
         message.addStretch()
         self.views.addWidget(empty)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
         replay = QWidget()
-        self.views.addWidget(replay)
+        scroll.setWidget(replay)
+        self.views.addWidget(scroll)
         lay = QVBoxLayout(replay)
         lay.setContentsMargins(28, 18, 28, 18)
         lay.setSpacing(12)
@@ -55,17 +59,16 @@ class TripPage(QWidget):
         top = QHBoxLayout()
         self.title = QLabel(tr("no_trip"))
         self.title.setObjectName("h2")
+        self.title.setWordWrap(True)
         top.addWidget(self.title, 1)
         self.origin = Pill("")
         top.addWidget(self.origin)
         lay.addLayout(top)
 
-        cards = QGridLayout()
-        cards.setSpacing(12)
+        self.card_grid = QGridLayout()
+        self.card_grid.setSpacing(12)
         self.cards = {s: ValueCard(s) for s in CARD_SIGNALS}
-        for i, s in enumerate(CARD_SIGNALS):
-            cards.addWidget(self.cards[s], 0, i)
-        lay.addLayout(cards)
+        lay.addLayout(self.card_grid)
 
         ctl = Card(margins=12)
         row = QHBoxLayout()
@@ -82,12 +85,15 @@ class TripPage(QWidget):
         self.speed.currentIndexChanged.connect(lambda _: state.set_speed(self.speed.currentData()))
         for w in (self.b_play, self.b_pause, self.b_stop, QLabel(tr("speed")), self.speed):
             row.addWidget(w)
+        row.addStretch()
+        ctl.lay.addLayout(row)
+        row = QHBoxLayout()
         self.slider = QSlider(Qt.Horizontal)
         self.slider.setRange(0, 1000)
         self.slider.setLayoutDirection(Qt.LeftToRight)   # time runs left to right, like the charts (T17)
         self.slider.valueChanged.connect(self._seek)     # mouse and keyboard; ticks set it with signals blocked
         row.addWidget(self.slider, 1)
-        self.time_lbl = QLabel("00:00 / 00:00")
+        self.time_lbl = QLabel("\u200e00:00 / 00:00")
         self.time_lbl.setStyleSheet("font-size:12pt; font-weight:600; background:transparent")
         row.addWidget(self.time_lbl)
         ctl.lay.addLayout(row)
@@ -96,24 +102,25 @@ class TripPage(QWidget):
         lay.addWidget(ctl)
 
         chart = Card(margins=10)
-        sel = QHBoxLayout()
-        sel.addWidget(muted(tr("signals_to_show") + ":"))
+        chart.lay.addWidget(muted(tr("signals_to_show")))
+        self.signal_grid = QGridLayout()
         self.checks: dict[str, QCheckBox] = {}
         for s in PRIMARY_SIGNALS:
             cb = QCheckBox(signal_label(s))
             cb.setChecked(s in self._chosen())
             cb.toggled.connect(lambda _=False: self._choice_changed())
             self.checks[s] = cb
-            sel.addWidget(cb)
-        sel.addStretch()
-        chart.lay.addLayout(sel)
+        chart.lay.addLayout(self.signal_grid)
         self.chart_note = muted("")                      # why the chart is empty, when it is (T17, check 7)
         self.chart_note.hide()
         chart.lay.addWidget(self.chart_note)
         self.glw = pg.GraphicsLayoutWidget()
+        self.glw.setMinimumHeight(320)
         self.glw.setBackground(theme.CARD)
         chart.lay.addWidget(self.glw, 1)
         lay.addWidget(chart, 1)
+        self._grid_columns = 0
+        self._fit_grids()
 
         self.curves: dict[str, pg.PlotDataItem] = {}
         self.plots: list[pg.PlotItem] = []
@@ -125,6 +132,24 @@ class TripPage(QWidget):
         state.replay_state_changed.connect(self._on_state)
         state.focus_time.connect(self._on_focus)
         self._on_session()
+
+    def resizeEvent(self, event) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        self._fit_grids()
+
+    def _fit_grids(self) -> None:
+        card_width = sum(max(card.minimumWidth(), card.minimumSizeHint().width()) for card in self.cards.values())
+        signals = list(self.checks.values())
+        signal_width = max(sum(cb.sizeHint().width() for cb in signals[i:i + 4])
+                           for i in range(0, len(signals), 4))
+        columns = 4 if self.width() >= max(card_width, signal_width) + 104 else 2
+        if columns == self._grid_columns:
+            return
+        self._grid_columns = columns
+        for grid, items in ((self.card_grid, self.cards.values()), (self.signal_grid, signals)):
+            for i, widget in enumerate(items):
+                grid.removeWidget(widget)
+                grid.addWidget(widget, i // columns, i % columns)
 
     # ---- session ----------------------------------------------------------
     def _on_session(self) -> None:
@@ -250,7 +275,7 @@ class TripPage(QWidget):
         if e is None or s is None:
             for c in self.cards.values():
                 c.update_value(None, available=False)
-            self.time_lbl.setText("00:00 / 00:00")
+            self.time_lbl.setText("\u200e00:00 / 00:00")
             return
         hist = e.history(MAX_POINTS)
         t = hist[TIME_COL].to_numpy(dtype=float)
@@ -267,4 +292,4 @@ class TripPage(QWidget):
         self.slider.blockSignals(True)
         self.slider.setValue(int(1000 * e.elapsed_s / e.duration_s) if e.duration_s else 0)
         self.slider.blockSignals(False)
-        self.time_lbl.setText(f"{mmss(e.elapsed_s)} / {mmss(e.duration_s)}")
+        self.time_lbl.setText(f"\u200e{mmss(e.elapsed_s)} / {mmss(e.duration_s)}")

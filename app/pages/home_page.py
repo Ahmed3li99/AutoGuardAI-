@@ -4,6 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from PySide6.QtWidgets import (
+    QBoxLayout,
     QComboBox,
     QFileDialog,
     QFrame,
@@ -28,17 +29,18 @@ from app.widgets.common import (
     h1,
     h2,
     hline,
+    local_timestamp,
     readonly_table,
     trip_duration,
     wrap,
 )
 from core.data_sources.files import RecordedFileSource
 from core.data_sources.synthetic_demo import SyntheticDemoDataSource
-from core.paths import resource_root
+from core.paths import remember_dir, resource_root, smart_open_dir
 
 
 class HomePage(QWidget):
-    def __init__(self, state: AppState, open_live, open_advanced, open_cars=None):
+    def __init__(self, state: AppState, open_live, open_advanced, open_cars=None, open_mechanic=None):
         super().__init__()
         self.state = state
         outer = QVBoxLayout(self)
@@ -75,6 +77,21 @@ class HomePage(QWidget):
         connect_row.addWidget(connector)
         lay.addWidget(connect_panel)
 
+        # The second way in (plan §1): describe the problem, even with no adapter at hand.
+        if open_mechanic:
+            ask = Card()
+            ask_row = QHBoxLayout()
+            ask_text = QVBoxLayout()
+            ask_text.addWidget(h2(pick("عندك مشكلة في العربية؟", "Something wrong with the car?")))
+            ask_text.addWidget(wrap(pick("احكي المشكلة بكلامك، وهيقولك الأسباب المحتملة وتعمل إيه وتقول للميكانيكي إيه.",
+                                         "Describe it in your words: you get likely causes, what to do and what "
+                                         "to tell the mechanic.")))
+            ask_row.addLayout(ask_text, 1)
+            self.mechanic_btn = button(pick("اسأل الميكانيكي", "Ask the mechanic"), "primary", open_mechanic)
+            ask_row.addWidget(self.mechanic_btn)
+            ask.lay.addLayout(ask_row)
+            lay.addWidget(ask)
+
         profile = QHBoxLayout()
         profile.addWidget(icons.tile("car", theme.TEXT, theme.PRIMARY_SOFT))
         col = QVBoxLayout()
@@ -99,6 +116,8 @@ class HomePage(QWidget):
         files_card.lay.addWidget(hline())
         files_card.lay.addWidget(wrap(pick("تسجيل من المكتبة", "Sample recording"), bold=True))
         self.samples = QComboBox()
+        self.samples.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+        self.samples.setMinimumContentsLength(14)
         for label, path in sample_choices():           # one library for Home and advanced import
             self.samples.addItem(label, path)
         files_card.lay.addWidget(self.samples)
@@ -131,20 +150,29 @@ class HomePage(QWidget):
         top.addWidget(button(tr("delete_all"), "danger", self.delete_all))
         hist.lay.addWidget(self.history_actions)
         hist.lay.addStretch()
-        workspace = QHBoxLayout()
-        workspace.setSpacing(20)
-        workspace.addWidget(hist, 3)
-        workspace.addWidget(files_card, 2)
-        lay.addLayout(workspace)
+        self.workspace = QBoxLayout(QBoxLayout.TopToBottom)
+        self.workspace.setSpacing(20)
+        self.workspace.addWidget(hist, 3)
+        self.workspace.addWidget(files_card, 2)
+        lay.addLayout(self.workspace)
         lay.addStretch()
         state.history_changed.connect(self.refresh)
         self.refresh()
 
+    def resizeEvent(self, event) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        layout = self.workspace
+        width = sum(layout.itemAt(i).minimumSize().width() for i in range(layout.count()))
+        width += layout.spacing() + 92  # body margins and space for its vertical scrollbar
+        layout.setDirection(QBoxLayout.LeftToRight if event.size().width() >= width else QBoxLayout.TopToBottom)
+
     # ---- sources ---------------------------------------------------------
     def open_file(self) -> None:
+        start_dir = str(smart_open_dir("trip_data"))
         path, _ = QFileDialog.getOpenFileName(
-            self, tr("card_file_title"), "", pick("داتا عربية", "Vehicle data") + " (*.csv *.xlsx *.xls *.json *.txt)")
+            self, tr("card_file_title"), start_dir, pick("داتا عربية", "Vehicle data") + " (*.csv *.xlsx *.xls *.json *.txt)")
         if path:
+            remember_dir("trip_data", path)
             self._go(RecordedFileSource(Path(path)))
 
     def open_sample(self) -> None:
@@ -189,14 +217,15 @@ class HomePage(QWidget):
         self._ids = df["id"].tolist()
         origin = {"recorded": pick("مسجّلة", "Recorded"), "synthetic": pick("تجريبية", "Demo"),
                   "live_obd": pick("مباشر", "Live")}
+        saved_time = pick("الحفظ (بتوقيت الجهاز)", "Saved (local time)")
         show = df.assign(
-            **{pick("التاريخ", "Date"): df["created_at"].str.slice(0, 16),
+            **{saved_time: df["created_at"].map(local_timestamp),
                pick("الرحلة", "Trip"): df["source_name"].map(lambda n: display_name(n, lang())),
                pick("النوع", "Type"): df["origin"].map(origin),
                pick("المدة", "Duration"): [trip_duration(r) for r in df.itertuples()],
                pick("التنبيهات", "Alerts"): [_alerts_cell(r) for r in df.itertuples()],
                pick("فحص الأكواد", "Code scan"): df["meta_json"].map(lambda m: scan_brief(m, lang()))}
-        )[[pick("التاريخ", "Date"), pick("الرحلة", "Trip"), pick("النوع", "Type"), pick("المدة", "Duration"),
+        )[[saved_time, pick("الرحلة", "Trip"), pick("النوع", "Type"), pick("المدة", "Duration"),
            pick("التنبيهات", "Alerts"), pick("فحص الأكواد", "Code scan")]] if len(df) else df.iloc[0:0, 0:0]
         fill_table(self.table, show)
         if len(df):                                     # every column visible without side scrolling (T17)

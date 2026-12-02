@@ -1,0 +1,23 @@
+{
+  "set": "complaints_ar.csv v1 (DEVELOPMENT, not final)",
+  "n": 150,
+  "translation_prompt": "c1b2fee217",
+  "variants": {
+    "bge_m3_original": {
+      "top1": 0.3133,
+      "top3": 0.5333
+    },
+    "tfidf_translated": {
+      "top1": 0.78,
+      "top3": 0.9
+    },
+    "bge_m3_translated": {
+      "top1": 0.7867,
+      "top3": 0.8867
+    },
+    "average_translated": {
+      "top1": 0.7867,
+      "top3": 0.9133
+    }
+  }
+}

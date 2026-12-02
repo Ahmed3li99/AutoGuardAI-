@@ -1,6 +1,7 @@
 """Advanced import (Arabic / English): file selection, preview, column mapping, validation, provenance."""
 from __future__ import annotations
 
+from html import escape
 from pathlib import Path
 
 import pandas as pd
@@ -9,11 +10,13 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDoubleSpinBox,
     QFileDialog,
+    QGridLayout,
     QGroupBox,
     QHBoxLayout,
     QLabel,
     QPlainTextEdit,
     QPushButton,
+    QScrollArea,
     QSplitter,
     QTableWidget,
     QTabWidget,
@@ -21,7 +24,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ai.explain import import_error, quality_warning
+from ai.explain import display_name, import_error, quality_warning
 from app import theme
 from app.i18n import lang, pick, tr
 from app.samples import sample_choices
@@ -31,7 +34,8 @@ from core.data_sources.base import DataSourceError
 from core.data_sources.files import RecordedFileSource
 from core.data_sources.synthetic_demo import SCENARIOS, SyntheticDemoDataSource
 from core.mapping import UNITS_BY_FIELD, ColumnMapping, ColumnRule
-from core.schema import CANONICAL_FIELDS, NUMERIC_FIELDS, TimeBasis
+from core.paths import remember_dir, smart_open_dir
+from core.schema import CANONICAL_FIELDS, NUMERIC_FIELDS, TIME_COL, TimeBasis
 
 # Arabic and English names for where the data came from and its time base (T17: not the English enum labels).
 ORIGIN_NAMES = {"recorded": ("تسجيل حقيقي", "Recorded"), "synthetic": ("بيانات تجريبية مولّدة", "Synthetic demo"),
@@ -49,36 +53,48 @@ class ImportPage(QWidget):
         self.source: RecordedFileSource | SyntheticDemoDataSource | None = None
         self.pending = None   # (session, quality) validated but not yet saved
 
-        lay = QVBoxLayout(self)
-        lay.addWidget(h1(pick("استيراد متقدم وجودة البيانات", "Advanced import and data quality")))
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        body = QWidget()
+        scroll.setWidget(body)
+        outer.addWidget(scroll, 1)
+        lay = QVBoxLayout(body)
+        title = h1(pick("استيراد متقدم وجودة البيانات", "Advanced import and data quality"))
+        title.setWordWrap(True)
+        lay.addWidget(title)
         lay.addWidget(muted(pick(
             "افتح ملف CSV أو XLSX أو JSON مسجّل، أو رحلة من المكتبة، أو عرض تجريبي واضح العلامة. "
             "مفيش حاجة بتترفع لأي مكان؛ كل المعالجة على جهازك.",
             "Import a recorded CSV/XLSX/JSON file, a bundled sample trip, or a clearly labelled synthetic demo. "
             "Nothing is uploaded anywhere; all processing is local.")))
-        row = QHBoxLayout()
         b_open = self.b_open = QPushButton(pick("افتح ملف…", "Open file…"))
         b_open.setObjectName("primary")
         b_open.clicked.connect(self.open_file)
         self.samples = QComboBox()
+        self._shrink_combo(self.samples)
         self._fill_samples()
         b_sample = self.b_sample = QPushButton(pick("افتح من المكتبة", "Load sample"))
         b_sample.clicked.connect(self.load_sample)
         self.scenario = QComboBox()
-        self.scenario.addItems(list(SCENARIOS))
+        self._shrink_combo(self.scenario)
+        for scenario in SCENARIOS:
+            self.scenario.addItem(display_name(f"synthetic:{scenario}", lang()), scenario)
         b_syn = self.b_syn = QPushButton(pick("افتح العرض التجريبي", "Load synthetic demo"))
         b_syn.clicked.connect(self.load_synthetic)
-        # Two rows: a file or a library trip, then the labelled demo. One row was wider than the window with
-        # larger text (T17, check 8).
-        for w in (b_open, QLabel(pick("رحلة من المكتبة:", "Bundled sample:")), self.samples, b_sample):
-            row.addWidget(w)
-        row.addStretch()
-        lay.addLayout(row)
-        demo_row = QHBoxLayout()
-        for w in (QLabel(pick("عرض تجريبي:", "Synthetic demo:")), self.scenario, b_syn):
-            demo_row.addWidget(w)
-        demo_row.addStretch()
-        lay.addLayout(demo_row)
+        sources = QGridLayout()
+        sources.setColumnStretch(1, 1)
+        for i, (label, combo, action) in enumerate((
+            (pick("رحلة من المكتبة", "Bundled sample"), self.samples, b_sample),
+            (pick("عرض تجريبي", "Synthetic demo"), self.scenario, b_syn),
+        )):
+            sources.addWidget(QLabel(label), i, 0)
+            sources.addWidget(combo, i, 1)
+            sources.addWidget(action, i, 2)
+            combo.setAccessibleName(label)
+        lay.addWidget(b_open, 0, Qt.AlignLeading)
+        lay.addLayout(sources)
 
         self.info = QLabel(pick("لسه مفيش ملف مفتوح.", "No source loaded."))
         self.info.setWordWrap(True)
@@ -90,9 +106,12 @@ class ImportPage(QWidget):
         tabs.addTab(self.preview, pick("الداتا الخام (أول 200 صف)", "Raw preview (first 200 rows)"))
         mapw = QWidget()
         ml = QVBoxLayout(mapw)
-        trow = QHBoxLayout()
+        trow = QGridLayout()
+        trow.setColumnStretch(1, 1)
         self.time_col = QComboBox()
+        self._shrink_combo(self.time_col)
         self.time_basis = QComboBox()
+        self._shrink_combo(self.time_basis)
         self.time_basis.addItem(pick("وقت نسبي مسجّل (ثانية)", "Recorded relative time (s)"),
                                 TimeBasis.RELATIVE_RECORDED.value)
         self.time_basis.addItem(pick("تاريخ ووقت مسجّل", "Recorded timestamps (date/time)"), TimeBasis.ABSOLUTE.value)
@@ -102,17 +121,23 @@ class ImportPage(QWidget):
         self.interval.setRange(0.01, 3600)
         self.interval.setValue(1.0)
         self.interval.setSuffix(pick(" ث/صف", " s/row"))
-        for w in (QLabel(pick("عمود الوقت:", "Time column:")), self.time_col, self.time_basis, self.time_unit,
-                  QLabel(pick("لو مفيش عمود وقت، الفاصل بين الصفوف:", "If no time column, playback interval:")),
-                  self.interval):
-            trow.addWidget(w)
-        trow.addStretch()
+        for i, (label, control) in enumerate((
+            (pick("عمود الوقت", "Time column"), self.time_col),
+            (pick("نوع التوقيت", "Time format"), self.time_basis),
+            (pick("الفاصل لو مفيش وقت", "Interval without timestamps"), self.interval),
+        )):
+            trow.addWidget(QLabel(label), i, 0)
+            trow.addWidget(control, i, 1)
+            control.setAccessibleName(label)
+        trow.addWidget(self.time_unit, 1, 2)
+        self.time_unit.setAccessibleName(pick("وحدة الوقت", "Time unit"))
         ml.addLayout(trow)
         self.map_table = QTableWidget()
         self.map_table.setColumnCount(4)
         self.map_table.setHorizontalHeaderLabels([pick("عمود الملف", "Source column"), pick("الإشارة", "Signal"),
                                                   pick("وحدة الملف", "Source unit"), pick("ملاحظة", "Note")])
         self.map_table.verticalHeader().setVisible(False)
+        self.map_table.setMinimumHeight(120)
         ml.addWidget(self.map_table)
         self.map_desc = muted("")
         ml.addWidget(self.map_desc)
@@ -137,7 +162,7 @@ class ImportPage(QWidget):
         brow = QHBoxLayout()
         self.b_validate = QPushButton(pick("طبّق الربط واتحقق", "Apply mapping && validate"))
         self.b_validate.clicked.connect(self.validate)
-        self.b_use = QPushButton(pick("احفظ الجلسة وافتحها", "Save session && open it"))
+        self.b_use = QPushButton(pick("احفظ الجلسة وحلّلها", "Save && analyse session"))
         self.b_use.setObjectName("primary")
         self.b_use.clicked.connect(self.use_session)
         self.b_validate.setEnabled(False)
@@ -145,7 +170,12 @@ class ImportPage(QWidget):
         brow.addStretch()
         brow.addWidget(self.b_validate)
         brow.addWidget(self.b_use)
-        lay.addLayout(brow)
+        outer.addLayout(brow)
+
+    @staticmethod
+    def _shrink_combo(combo: QComboBox) -> None:
+        combo.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+        combo.setMinimumContentsLength(14)
 
     # ---- loading --------------------------------------------------------
     def _fill_samples(self) -> None:
@@ -154,9 +184,11 @@ class ImportPage(QWidget):
             self.samples.addItem(label, path)
 
     def open_file(self) -> None:
+        start_dir = str(smart_open_dir("trip_data"))
         path, _ = QFileDialog.getOpenFileName(
-            self, tr("card_file_title"), "", pick("داتا عربية", "Vehicle data") + " (*.csv *.xlsx *.xls *.json *.txt)")
+            self, tr("card_file_title"), start_dir, pick("داتا عربية", "Vehicle data") + " (*.csv *.xlsx *.xls *.json *.txt)")
         if path:
+            remember_dir("trip_data", path)
             self._load_path(Path(path))
 
     def load_sample(self) -> None:
@@ -209,22 +241,25 @@ class ImportPage(QWidget):
                   else pick(" (مصدر غير معروف — راجع الربط)", " (unknown source — review the mapping)"))
         # One fact per line, each starting with its own label, so Arabic and file names do not interleave.
         self.info.setText("<br>".join([
-            pick("الملف: ", "File: ") + f"<b>{src.name}</b>",
+            pick("الملف: ", "File: ") + f"<b dir='ltr'>{escape(src.name)}</b>",
             pick(f"الحجم: {len(raw)} صف × {raw.shape[1]} عمود", f"Size: {len(raw)} rows × {raw.shape[1]} columns"),
-            pick("الربط المكتشف: ", "Detected mapping: ") + f"<b>{m.mapping_id}</b>{source}"]))
+            pick("الربط المكتشف: ", "Detected mapping: ") + f"<b dir='ltr'>{escape(m.mapping_id)}</b>{source}"]))
         self._show_mapping(list(raw.columns), m)
         self.b_validate.setEnabled(True)
         self.validate()
 
     def load_synthetic(self) -> None:
-        self.source = SyntheticDemoDataSource(self.scenario.currentText())
+        self.source = SyntheticDemoDataSource(self.scenario.currentData())
         s = self.source.read_session()
-        fill_table(self.preview, s.data, 200, RAW_FMT)
+        labels = {field: signal_label(field) for field in s.signals}
+        labels[TIME_COL] = pick("وقت التشغيل (ث)", "Playback time (s)")
+        fill_table(self.preview, s.data.rename(columns=labels), 200, RAW_FMT)
         self.map_table.setRowCount(0)
         self.map_desc.setText(pick("العرض التجريبي بيستخدم الإشارات القياسية مباشرة.",
                                    "Synthetic demo uses canonical signals directly."))
         demo = pick("عرض تجريبي", "SYNTHETIC DEMO")
-        self.info.setText(f"<b style='color:{theme.SYNTHETIC}'>{demo}</b> — {self.source.scenario}. " + pick(
+        scenario_name = display_name(self.source.name, lang())
+        self.info.setText(f"<b style='color:{theme.SYNTHETIC}'>{demo}</b> · {escape(scenario_name)}. " + pick(
             "قيم مولّدة، مش عربية حقيقية. الأعطال المصطنعة مكتوبة في الملاحظات.",
             "Generated values, not a real vehicle. Injected events are listed in the notes."))
         self.b_validate.setEnabled(False)
@@ -330,7 +365,7 @@ class ImportPage(QWidget):
             f"{pick('جودة الملف:', 'File quality:')} <b style='color:{color}'>{status}</b> · {origin} · "
             f"{basis} · {counts}")
         rows = pd.DataFrame([{pick("الإشارة", "Signal"): signal_label(s["name"]), pick("الوحدة", "Unit"): s["unit"],
-                              pick("موجودة", "Present"): s["present"],
+                              pick("قراءات موجودة", "Readings present"): s["present"],
                               pick("ناقص %", "Missing %"): round(100 * s["missing_rate"], 1),
                               pick("خارج المدى", "Invalid"): s["invalid_out_of_range"],
                               pick("أخطاء قراءة", "Parse errors"): s["parse_failures"],

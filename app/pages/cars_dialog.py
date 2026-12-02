@@ -31,7 +31,8 @@ from ai.personal import (
 )
 from app.i18n import lang, pick
 from app.state import AppState, Worker
-from app.widgets.common import Card, ask, button, h2, muted, tell, trip_duration, wrap
+from app.widgets.common import (Card, ask, button, fit_to_screen, h2, local_timestamp, muted, tell, trip_duration,
+                               wrap)
 
 POWERTRAINS = [("", "مش معروف", "Unknown"), ("ice", "بنزين / ديزل", "Petrol / diesel"),
                ("hybrid", "هايبرد (أو plug-in)", "Hybrid (or plug-in)"), ("ev", "كهربا", "Electric")]
@@ -72,7 +73,7 @@ class CarsDialog(QDialog):
         self.state = state
         self.repo = state.repo
         self.setWindowTitle(pick("عربياتي — اتعلّم عربيتك", "My cars — learn your car"))
-        self.resize(1100, 780)
+        fit_to_screen(self, 1100, 780)
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 16)
         # The cards scroll instead of squeezing when the text is larger than the window (T17, check 8).
@@ -279,7 +280,8 @@ class CarsDialog(QDialog):
 
     def _fill_trips(self, vid: int) -> None:
         df = self.repo.list_sessions()
-        heads = [pick("الرحلة", "Trip"), pick("التاريخ", "Date"), pick("المدة", "Duration"), pick("التحليل", "Analysis"),
+        heads = [pick("الرحلة", "Trip"), pick("الحفظ (بتوقيت الجهاز)", "Saved (local time)"),
+                 pick("المدة", "Duration"), pick("التحليل", "Analysis"),
                  pick("تبع العربية دي", "Belongs to this car"), pick("رحلة مرجعية سليمة", "Normal reference trip")]
         self.table.clear()
         self.table.setColumnCount(len(heads))
@@ -291,7 +293,7 @@ class CarsDialog(QDialog):
             assigned = not pd.isna(r.vehicle_profile_id)
             mine = assigned and int(r.vehicle_profile_id) == vid
             other = assigned and not mine
-            for j, txt in enumerate((trip, str(r.created_at)[:16], trip_duration(r))):
+            for j, txt in enumerate((trip, local_timestamp(r.created_at), trip_duration(r))):
                 it = QTableWidgetItem(txt)
                 it.setFlags(it.flags() & ~Qt.ItemIsEditable)
                 self.table.setItem(i, j, it)

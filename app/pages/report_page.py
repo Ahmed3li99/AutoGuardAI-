@@ -6,13 +6,27 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QComboBox, QFileDialog, QGridLayout, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
+from PySide6.QtGui import QTextOption
+from PySide6.QtWidgets import (
+    QComboBox,
+    QFileDialog,
+    QFrame,
+    QGridLayout,
+    QHBoxLayout,
+    QLabel,
+    QScrollArea,
+    QSizePolicy,
+    QTextEdit,
+    QVBoxLayout,
+    QWidget,
+)
 
 from ai.case_result import build_case_result
 from ai.explain import display_name, findings_frame
 from app.i18n import lang, pick, tr
 from app.state import AppState, Worker
 from app.widgets.common import Card, button, h1, muted, wrap
+from core.paths import default_save_path, remember_dir
 from reporting.csv_export import export_diagnostic_csv, export_result_csv, export_session_csv
 from reporting.pdf_export import build_pdf_report
 
@@ -30,6 +44,53 @@ def _save_file(path: str, write):
     return target
 
 
+class _WrappedStatus(QTextEdit):
+    """Read-only, keyboard-selectable status text that wraps unbroken paths inside the viewport."""
+
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("reportStatus")
+        self.setAcceptRichText(False)
+        self.setReadOnly(True)
+        self.setFrameShape(QFrame.NoFrame)
+        self.setWordWrapMode(QTextOption.WrapAtWordBoundaryOrAnywhere)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.setTabChangesFocus(True)
+        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.setMinimumWidth(0)
+        self.document().setDocumentMargin(0)
+        self.setFixedHeight(0)
+        self.hide()
+
+    def text(self) -> str:
+        return self.toPlainText()
+
+    def setText(self, value: str) -> None:
+        self.setPlainText(value)
+        if not value:
+            self.setFixedHeight(0)
+            self.hide()
+            return
+        self.show()
+        self._sync_height()
+
+    def clear(self) -> None:
+        self.setText("")
+
+    def _sync_height(self) -> None:
+        if not self.toPlainText():
+            self.setFixedHeight(0)
+            return
+        width = max(120, self.viewport().width())
+        self.document().setTextWidth(width)
+        self.setFixedHeight(int(self.document().size().height()) + 4)
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        self._sync_height()
+
+
 class ReportPage(QWidget):
     def __init__(self, state: AppState):
         super().__init__()
@@ -39,11 +100,11 @@ class ReportPage(QWidget):
         self._saved_path = None
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        outer.addWidget(scroll)
+        self.scroll = QScrollArea()
+        self.scroll.setWidgetResizable(True)
+        outer.addWidget(self.scroll)
         body = QWidget()
-        scroll.setWidget(body)
+        self.scroll.setWidget(body)
         lay = QVBoxLayout(body)
         lay.setContentsMargins(36, 28, 36, 28)
         lay.setSpacing(16)
@@ -77,9 +138,7 @@ class ReportPage(QWidget):
         for i, b in enumerate((self.b_result, self.b_find, self.b_data, self.b_codes)):
             btns.addWidget(b, i // 2 + 1, i % 2)
         c.lay.addLayout(btns)
-        self.last = muted("")
-        self.last.setTextFormat(Qt.PlainText)
-        self.last.setTextInteractionFlags(Qt.TextSelectableByMouse | Qt.TextSelectableByKeyboard)
+        self.last = _WrappedStatus()
         c.lay.addWidget(self.last)
         self.open_saved = button(pick("افتح الملف المحفوظ", "Open saved file"), "link", self._open_saved)
         self.open_saved.hide()
@@ -107,19 +166,30 @@ class ReportPage(QWidget):
         self.b_find.setEnabled(ready and self.state.result is not None)
         self.b_result.setEnabled(ready)
         has_scan = on and bool(s.meta.diagnostic_scan)
+        no_scan_msg = pick(
+            "لا يوجد فحص أكواد محفوظ مع هذه الجلسة (زر «أكواد الأعطال» معطّل).",
+            "No diagnostic scan was saved with this session (Trouble codes export is disabled).",
+        )
         self.b_codes.setEnabled(ready and has_scan)
-        self.b_codes.setToolTip("" if has_scan else pick("لا يوجد فحص أكواد محفوظ مع هذه الجلسة.",
-                                                         "No diagnostic scan was saved with this session."))
+        self.b_codes.setToolTip("" if has_scan else no_scan_msg)
         self.cur.setText(display_name(s.meta.source_name, lang()) if on else tr("no_trip"))
         self.home.setVisible(not on)
-        self.hint.setText(pick("افتح رحلة من الرئيسية لبدء التصدير.",
-                               "Open a trip from Home to export.") if not on else
-                          pick("حلّل الرحلة أولًا لتصدير الملاحظات.",
-                               "Analyse the trip first to export findings.") if self.state.result is None else "")
+        if not on:
+            hints = [pick("افتح رحلة من الرئيسية لبدء التصدير.", "Open a trip from Home to export.")]
+        else:
+            hints = []
+            if self.state.result is None:
+                hints.append(pick("حلّل الرحلة أولًا لتصدير الملاحظات.", "Analyse the trip first to export findings."))
+            if not has_scan:
+                hints.append(no_scan_msg)
+        self.hint.setText("\n".join(hints))
 
     def _ask(self, default: str, filt: str) -> str | None:
         stem = Path(self.state.session.meta.source_name.replace(":", "_")).stem
-        path, _ = QFileDialog.getSaveFileName(self, tr("report_title"), f"{stem}_{default}", filt)
+        suggested = default_save_path(f"{stem}_{default}", "report")
+        path, _ = QFileDialog.getSaveFileName(self, tr("report_title"), str(suggested), filt)
+        if path:
+            remember_dir("report", path)
         return path or None
 
     def _done(self, path) -> None:

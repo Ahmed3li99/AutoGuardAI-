@@ -113,6 +113,38 @@ def _not_linked(session: NormalizedSession, reason: str, detail: str) -> None:
                               "The code scan and MIL of this recording are not shown.")
 
 
+def _sanitize_linked_scan(raw_scan: object) -> tuple[dict | None, bool]:
+    """Validate linked diagnostic_scan parts so missing/corrupt code lists never pass as 'no codes'."""
+    if not isinstance(raw_scan, dict):
+        return None, False
+    scan = deepcopy(raw_scan)
+    corrupted = False
+
+    def _clean_part(part: dict) -> None:
+        nonlocal corrupted
+        status = part.get("status")
+        codes = part.get("codes")
+        valid_codes = isinstance(codes, list) and all(isinstance(c, str) and c.strip() for c in codes)
+        if not valid_codes:
+            part["codes"] = []
+            if status in ("ok", "partial", None):
+                part["status"] = "corrupt"
+                corrupted = True
+
+    _clean_part(scan)
+    for kind in ("pending", "permanent"):
+        if kind not in scan:
+            continue
+        if isinstance(scan[kind], dict):
+            _clean_part(scan[kind])
+        else:
+            scan[kind] = {"status": "corrupt", "codes": []}
+            corrupted = True
+    if not isinstance(scan.get("mil"), bool) and scan.get("mil") is not None:
+        scan["mil"] = None
+    return scan, corrupted
+
+
 def link_obd_recording(path: Path, session: NormalizedSession) -> None:
     """Attach the sidecar evidence of a tools/obd_mcp recording to the session opened from its CSV.
 
@@ -148,8 +180,8 @@ def link_obd_recording(path: Path, session: NormalizedSession) -> None:
     if expected != session.meta.source_sha256:
         _not_linked(session, "mismatch", f"{sidecar.name} describes different data (CSV sha256 differs).")
         return
-    scan = meta.get("diagnostic_scan")
-    session.meta.diagnostic_scan = deepcopy(scan) if isinstance(scan, dict) else None
+    scan, scan_corrupted = _sanitize_linked_scan(meta.get("diagnostic_scan"))
+    session.meta.diagnostic_scan = scan
     counters = meta.get("vehicle_counters")
     if isinstance(counters, dict):
         session.meta.vehicle_counters = deepcopy(counters)
@@ -171,7 +203,12 @@ def link_obd_recording(path: Path, session: NormalizedSession) -> None:
     for note in meta.get("notes") or []:
         if isinstance(note, str) and note not in session.meta.notes:
             session.meta.notes.append(note)
-    restored = "code scan, MIL, scan time" if session.meta.diagnostic_scan else "no code scan was recorded;"
+    if scan_corrupted:
+        restored = "partial scan (corrupt code list), MIL, scan time"
+    elif session.meta.diagnostic_scan:
+        restored = "code scan, MIL, scan time"
+    else:
+        restored = "no code scan was recorded;"
     session.meta.notes.append(f"{OBD_LINK_NOTE} linked to {sidecar.name} (CSV sha256 verified): "
                               f"{restored} origin {session.meta.origin.value}.")
 

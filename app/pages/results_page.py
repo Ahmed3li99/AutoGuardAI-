@@ -184,9 +184,9 @@ class ResultsPage(QWidget):
             evidence.lay.addWidget(counters_text)
         lay.addWidget(evidence)
 
-        # ---- how reliable is this result: the four lines of the case result (T13), each fact once ----
+        # ---- scope and evidence from the shared case result ----
         cov = Card()
-        cov.lay.addLayout(titled(pick("النتيجة دي موثوقة لأي درجة؟", "How reliable is this result?")))
+        cov.lay.addLayout(titled(pick("نطاق الفحص والنتيجة", "Check scope and result")))
         axes = QGridLayout()
         axes.setHorizontalSpacing(14)
         for i, (label, value) in enumerate(axis_lines(case, lang())):
@@ -207,7 +207,7 @@ class ResultsPage(QWidget):
                 conflict.setTextFormat(Qt.PlainText)
                 cov.lay.addWidget(conflict)
         cov.lay.addWidget(hline())
-        cg = QGridLayout()                         # supporting details the four lines do not already state
+        cg = QGridLayout()
         cg.setHorizontalSpacing(14)
         rows = [c for c in coverage(res, s, self.state.quality) if c["key"] not in COVERED_BY_AXES]
         for i, c in enumerate(rows):
@@ -241,7 +241,7 @@ class ResultsPage(QWidget):
             box = QVBoxLayout()
             box.addWidget(muted(pick(ar, en)))
             box.addWidget(wrap(val, 15, True))
-            g.addLayout(box, i // 4, i % 4)
+            g.addLayout(box, i // 3, i % 3)
         summ.lay.addLayout(g)
         lay.addWidget(summ)
 

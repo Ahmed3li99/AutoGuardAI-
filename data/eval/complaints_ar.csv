@@ -1,0 +1,151 @@
+id,text,system,source
+ar_001,لما بدوس فرامل على سرعة عالية الدركسيون بيرعش في إيدي والعربية بترج,brakes,authored_egyptian_eval_v1
+ar_002,دواسة الفرامل بتغوص تحت رجلي لحد الأرض ومش بتمسك غير في الآخر خالص,brakes,authored_egyptian_eval_v1
+ar_003,في صوت تصفير عالي أوي من العجل اللي قدام أول ما ألمس الفرامل بالراحة,brakes,authored_egyptian_eval_v1
+ar_004,لمبة الـ ABS والعة في التابلوه ومعاها علامة الهاند بريك طول ما أنا ماشي,brakes,authored_egyptian_eval_v1
+ar_005,العربية بتحدف يمين جامد ساعة الفرملة المفاجئة كإن فردة بتمسك وفردة لأ,brakes,authored_egyptian_eval_v1
+ar_006,ساعة ما بدوس فرامل بحس بخبطة أو نبضة سريعة تحت رجلي في الدواسة حتى على أسفلت ناشف,brakes,authored_egyptian_eval_v1
+ar_007,زيت الباكم بينقص كل كام يوم وبلاقي أثر زيت جوه جنط العجلة الخلفية,brakes,authored_egyptian_eval_v1
+ar_008,بشم ريحة شياط جامدة من ناحية الكاوتش الخلفي بعد مشوار فيه مطالع ومنازل مع إنه مفيش حمل,brakes,authored_egyptian_eval_v1
+ar_009,فرامل اليد سايبة خالص وبترفع للآخر من غير ما تثبت العربية على المطلع,brakes,authored_egyptian_eval_v1
+ar_010,دواسة الفرامل محجرة وناشفة أوي ومحتاجة أقف عليها بكل حيلي عشان العربية تقف,brakes,authored_egyptian_eval_v1
+ar_011,بعد ما غيرت تيل فرامل قدام بقيت أسمع صوت حك معدن في معدن وأنا بفرمل,brakes,authored_egyptian_eval_v1
+ar_012,العجل اللي قدام بيسخن بشكل مش طبيعي بعد مشي نص ساعة وكإن التيل قافش على الطنبورة,brakes,authored_egyptian_eval_v1
+ar_013,لما بسوق في المطر الفرامل بتغيب ثانية قبل ما تلقط مع إن التيل لسه جديد,brakes,authored_egyptian_eval_v1
+ar_014,مؤشر الحرارة بيعدي النص أول ما أقف في زحمة الكوبري ويرجع ينزل لما أمشي على السريع,cooling,authored_egyptian_eval_v1
+ar_015,مية الريداتير بتغلي وتفور من غطا القربة أول ما أبطل الموتور,cooling,authored_egyptian_eval_v1
+ar_016,في تسريب مية خضرا تحت العربية ناحية الريداتير الصبح قبل ما أدور,cooling,authored_egyptian_eval_v1
+ar_017,مروحة التبريد مش بتشتغل خالص حتى لما عداد الحرارة يقرب من الأحمر,cooling,authored_egyptian_eval_v1
+ar_018,الموتور بياخد وقت طويل أوي على ما يسخن الصبح والعداد بيفضل واقع على البارد على الطريق السريع,cooling,authored_egyptian_eval_v1
+ar_019,قربة المية بتفضى كل أسبوع ومفيش أي نقطة مية باينة على الأرض تحت العربية,cooling,authored_egyptian_eval_v1
+ar_020,خرطوش الريداتير العلوي منفوخ ومحجر زيادة عن اللزوم والعربية سخنة,cooling,authored_egyptian_eval_v1
+ar_021,لمبة تحذير حرارة المية الحمرا نورت فجأة في التابلوه وأنا طالع المقطم,cooling,authored_egyptian_eval_v1
+ar_022,المروحة شغالة على السرعة العالية على طول من ساعة ما أدور العربية حتى وهي لسه باردة,cooling,authored_egyptian_eval_v1
+ar_023,بفتح غطا قربة المية بلاقي رغاوي بيضا ولون المية قلب زي الطحينة,cooling,authored_egyptian_eval_v1
+ar_024,في صوت شخللة أو ونة خفيفة جاية من ناحية طرمبة المية ومعاها نشع مية من تحت الكارتيرة,cooling,authored_egyptian_eval_v1
+ar_025,لو شغلت التكييف في الحر حرارة الموتور بتطير لفوق في عشر دقايق ولو فصلته بتهدى,cooling,authored_egyptian_eval_v1
+ar_026,ريحة مية التبريد السخنة بتدخل جوه الصالون كل ما الموتور يسخن,cooling,authored_egyptian_eval_v1
+ar_027,لمبة البطارية الحمرا فضلت منورة في التابلوه وأنا سايق بالليل والنور بدأ يضعف تدريجياً,electrical_charging,authored_egyptian_eval_v1
+ar_028,كل ما أشغل التكييف والكشافات بالليل نور التابلوه بيغمز ويرعش,electrical_charging,authored_egyptian_eval_v1
+ar_029,البطارية لسه مركبها من شهرين وبلاقيها نايمة خالص لو ركنت العربية يومين,electrical_charging,authored_egyptian_eval_v1
+ar_030,في صوت صفارة سير جاية من ناحية الدينامو أول ما أدور أو أشغل أحمال كهربا,electrical_charging,authored_egyptian_eval_v1
+ar_031,إزاز الكهربا بقى تقيل وبطيء أوي وشاشة الكاسيت بتفصل لوحدها وأنا ماشي,electrical_charging,authored_egyptian_eval_v1
+ar_032,قست الفولت والمكنة دايرة لقيته 12 فولت ومش بيرفع خالص مع زيادة البنزين,electrical_charging,authored_egyptian_eval_v1
+ar_033,قواطع وأقطاب البطارية بتعمل أملاح بيضا وخضرا بسرعة والنور جوه العربية بيقطع,electrical_charging,authored_egyptian_eval_v1
+ar_034,النور العالي والواطي بتاع الفوانيس بيزيد ويقل مع دوسة البنزين كإنه مربوط بالآر بي إم,electrical_charging,authored_egyptian_eval_v1
+ar_035,مرة واحدة كل عدادات التابلوه وقعت للصفر والباور فصل ثانية ورجع تاني وأنا على الدائري,electrical_charging,authored_egyptian_eval_v1
+ar_036,بلاقي لمبة التابلوه بتاع البطارية بتنوّر خفيف أوي بالليل وأنا واقف على السلانسيه وتطفي لما أدوس,electrical_charging,authored_egyptian_eval_v1
+ar_037,كابل الأرضي بتاع البطارية بيسخن أوي لدرجة إنك متقدرش تلمسه بعد ما تدور,electrical_charging,authored_egyptian_eval_v1
+ar_038,الفيوزات بتاعة الولاعة والسنتر لوك بتضرب تاني بعد ما أغيرها على طول,electrical_charging,authored_egyptian_eval_v1
+ar_039,بشم ريحة سلك سايح أو شياط كهربا خفيف من ناحية علبة الفيوزات اللي في الحوض,electrical_charging,authored_egyptian_eval_v1
+ar_040,بدور المفتاح الصبح بسمع تكة واحدة بس من تحت الكبوت والموتور مش بيلف خالص,ignition_starting,authored_egyptian_eval_v1
+ar_041,المارش بيلف الموتور بسرعة بس العربية بتغيب على ما تلقط وبتدور بعد تالت أو رابع مرة,ignition_starting,authored_egyptian_eval_v1
+ar_042,وانا دايس زرار البصمة المارش بيكركب تك تك تك سريع والتابلوه كله يطفي وينور,ignition_starting,authored_egyptian_eval_v1
+ar_043,العربية لما تسخن وأركنها ربع ساعة مش بترضى تدور تاني غير لما أسيبها تبرد خالص,ignition_starting,authored_egyptian_eval_v1
+ar_044,المكنة بتنتش وتقطع جامد أول ما أدوس بنزين ولمبة الأعطال بتغمز وتطفي,ignition_starting,authored_egyptian_eval_v1
+ar_045,عزم العربية وقع فجأة والموتور بقى يتلجلج كإنه شغال على تلاته سلندر بس,ignition_starting,authored_egyptian_eval_v1
+ar_046,بعد ما غسلت الموتور بمية العربية بقت تقطع وترعش جامد على الواقف,ignition_starting,authored_egyptian_eval_v1
+ar_047,أحياناً أدور المفتاح مفيش أي رد فعل من السلف خالص ولما أحرك عصاية الفتيس تلقط,ignition_starting,authored_egyptian_eval_v1
+ar_048,المارش بيفضل معلق ويلف ثواني بعد ما العربية تدور ويعمل صوت حك حاد,ignition_starting,authored_egyptian_eval_v1
+ar_049,الصبح مع الرطوبة والشبورة العربية بتدور بصعوبة وتفضل تفتف أول دقيقتين,ignition_starting,authored_egyptian_eval_v1
+ar_050,لما بشغل التكييف على السلانسيه العربية بترج وتبرجل جامد وكأن البوجيهات أو الموبينة بتفوت شرارة,ignition_starting,authored_egyptian_eval_v1
+ar_051,الموتور طفى مني فجأة وأنا ماشي ولما جيت أدور تاني المارش لَف عادي بس ملقطش غير بعد عشر دقايق,ignition_starting,authored_egyptian_eval_v1
+ar_052,في تقطيعة واضحة في السحب على الغيار التالت والرابع عند دورات واطية وبعدين بتسلك,ignition_starting,authored_egyptian_eval_v1
+ar_053,بسمع صوت تكتكة حديد واضحة من وش السلندر أول ما أدور الصبح بتهدى شوية بعد ما الزيت يسخن,engine,authored_egyptian_eval_v1
+ar_054,العربية بتاكل زيت بشكل ملحوظ كل ألف كيلو بلاقي المقاس نزل للنص من غير تسريب على الأرض,engine,authored_egyptian_eval_v1
+ar_055,لمبة الزيت الحمرا بتنوّر وترعش على السلانسيه لما الموتور يسخن جامد وتطفي لو دست بنزين,engine,authored_egyptian_eval_v1
+ar_056,الآر بي إم بيفضل يطلع وينزل لوحده وأنا واقف في الإشارة والموتور بيرج العربية كلها,engine,authored_egyptian_eval_v1
+ar_057,في صوت رزع أو خبط تقيل من تحت الموتور بيزيد سرعته مع كل دوسة بنزين,engine,authored_egyptian_eval_v1
+ar_058,العربية مكتومة ومش بتجيب آخرها في التسارع وكأن فيه حاجة ماسكاها في الحرق,engine,authored_egyptian_eval_v1
+ar_059,بلاقي نشع زيت تقيل مغرق وش التاكيهات وجوان الكارتيرة وريحة زيت محروق في الكبوت,engine,authored_egyptian_eval_v1
+ar_060,لما برفع مقاس الزيت والموتور داير بلاقي بخار وغازات بتطلع منه بضغط عالي,engine,authored_egyptian_eval_v1
+ar_061,عداد الآر بي إم معلق فوق الـ 1500 والموتور مبرجل وعالي أوي وأنا واقف من غير ما ألمس الدواسة,engine,authored_egyptian_eval_v1
+ar_062,الموتور بيطفي مني كل ما أرفع رجلي من على البنزين وأنا داخل على مطب أو يوتيرن,engine,authored_egyptian_eval_v1
+ar_063,في صوت صفير هواء عالي من ناحية المانيفولد وكأن فيه خرطوم فاكيوم مقطوع أو بيسحب هوا,engine,authored_egyptian_eval_v1
+ar_064,استهلاك الزيت بقى عالي وبلاقي آثار زيت جوه عمة فلتر الهوا من لي الفايظ,engine,authored_egyptian_eval_v1
+ar_065,سحب العربية ضعيف أوي في الطلعة والموتور صوته عالي ومخشِّن عن المعتاد,engine,authored_egyptian_eval_v1
+ar_066,الفتيس الأوتوماتيك بينتع جامد لما بنقل من الـ N للـ D أو الـ R بالذات وهو بارد,transmission,authored_egyptian_eval_v1
+ar_067,العربية بتعلي الآر بي إم جامد وسرعتها مش بتزيد كأن الكلتشات بتفوت بين الغيار التاني والتالت,transmission,authored_egyptian_eval_v1
+ar_068,الفتيس معلق على غيار واحد ومش بينقل لفوق حتى لما أوصل 80 كم/ساعة,transmission,authored_egyptian_eval_v1
+ar_069,دواسة الدبرياج بقت تقيلة أوي والغيارات مش بتخش بسلاسة وبتعمل صوت قرصة في المارشدير,transmission,authored_egyptian_eval_v1
+ar_070,لما بشيل رجلي من على الفرامل على الـ D العربية بتغيب ثانيتين تلاتة وبعدين تخبط وتطلع,transmission,authored_egyptian_eval_v1
+ar_071,في صوت ونة مستمرة من الفتيس المانيوال بتروح أول ما أدوس على دواسة الدبرياج,transmission,authored_egyptian_eval_v1
+ar_072,دواسة الدبرياج غطست تحت ومش بترجع تاني ومفيش غيار راضي يعشق والموتور داير,transmission,authored_egyptian_eval_v1
+ar_073,الفتيس بينزل غيارات بعنف وخبطة واضحة وأنا بهدي السرعة قبل المطبات,transmission,authored_egyptian_eval_v1
+ar_074,بلاقي بقع زيت لونه أحمر غامق بينقط تحت نص العربية من ناحية الفتيس,transmission,authored_egyptian_eval_v1
+ar_075,العربية بترج رجة خفيفة عند سرعة 50 أو 60 مع ثبات رجلي على البنزين زي نتعة القربة في الأوتوماتيك,transmission,authored_egyptian_eval_v1
+ar_076,لمبة سخونية زيت الفتيس نورت بعد ما وقفت في زحمة طالعة لمدة نص ساعة,transmission,authored_egyptian_eval_v1
+ar_077,الفتيس الـ CVT صوته بيعلى أوي من غير سحب وبحس بتقطيع بسيط في الطلعة,transmission,authored_egyptian_eval_v1
+ar_078,عصاية الفتيس بتعصلج في النقل للأول والتاني الصبح وبتفك بعد ما العربية تمشي شوية,transmission,authored_egyptian_eval_v1
+ar_079,استهلاك البنزين زاد الضعف تقريباً في آخر أسبوعين وبشم ريحة بنزين ني من الشكمان,fuel,authored_egyptian_eval_v1
+ar_080,العربية بتخنق وتقف لما التانك يوصل للربع ولما أفول بترجع تمشي عادي,fuel,authored_egyptian_eval_v1
+ar_081,بسمع صوت زنة عالية جاية من تحت الكنبة الخلفية أول ما أفتح الكونتاكت,fuel,authored_egyptian_eval_v1
+ar_082,العربية بتتأخر في الدوارة الصبح ولو فتحت الكونتاكت وقفلت مرتين قبل ما أدور بتلقط على طول,fuel,authored_egyptian_eval_v1
+ar_083,ساعة ما أدوس بنزين على الآخر عشان أعدي عربية الموتور يشرق ويهدى بدل ما يسحب,fuel,authored_egyptian_eval_v1
+ar_084,في ريحة بنزين نفاذة حوالين العربية بعد ما أفول التانك للآخر,fuel,authored_egyptian_eval_v1
+ar_085,بعد ما فولت من محطة غريبة العربية بدأت تقطع وتبطل على السلانسيه,fuel,authored_egyptian_eval_v1
+ar_086,الرشاشات بتعمل صوت تكتكة عالية وفي دخنة وشرقة مع دوسة البنزين المفاجئة,fuel,authored_egyptian_eval_v1
+ar_087,العربية بتجري حلو على المشي الهادي وأول ما أطلع كوبري وأحمل عليها بتتقطع كإن البنزين مش واصل,fuel,authored_egyptian_eval_v1
+ar_088,مؤشر البنزين بيخرف ومش بيقرأ صح والعربية قطعت بنزين والمؤشر لسه على التلت,fuel,authored_egyptian_eval_v1
+ar_089,بلاقي ترشيح بنزين عند مسطرة الرشاشات والليات اللي داخلة للموتور,fuel,authored_egyptian_eval_v1
+ar_090,لما بركن العربية في الشمس الحر مش بترضى تدور إلا بعد محاولات كتير وريحة بنزين بتبان,fuel,authored_egyptian_eval_v1
+ar_091,في دخان أبيض تقيل وكثيف بيطلع من الشكمان ومش بيروح حتى بعد ما الموتور يسخن,exhaust,authored_egyptian_eval_v1
+ar_092,العربية بتطلع دخان أزرق خفيف وريحته زيت محروق بالذات أول ما أدور أو لما أكبس بنزين,exhaust,authored_egyptian_eval_v1
+ar_093,دخان أسود طالع من الشكمان وبيهبب الصدام اللي ورا لما أدوس بنزين جامد,exhaust,authored_egyptian_eval_v1
+ar_094,صوت العربية بقى عالي أوي ومزعج زي عربيات السباق من تحت الكراسي القدامانية,exhaust,authored_egyptian_eval_v1
+ar_095,ريحة عادم بتدخل جوه الصالون بالذات وأنا واقف في الزحمة وقافل الإزاز,exhaust,authored_egyptian_eval_v1
+ar_096,في صوت تخبيط معدن في مطبات جاي من علبة الشكمان اللي ورا كإنها فكت من الكاوتشات,exhaust,authored_egyptian_eval_v1
+ar_097,بشم ريحة وحشة زي البيض الفاسد طالعة من الشكمان لما بدوس بنزين على السريع,exhaust,authored_egyptian_eval_v1
+ar_098,في صوت شخللة رفيعة تحت العربية لما أزود بنزين كإن الفخار جوه علبة البيئة اتكسر,exhaust,authored_egyptian_eval_v1
+ar_099,فحص المرور سقط العربية عشان نسبة العادم وأول أكسيد الكربون طالعة عالية جداً,exhaust,authored_egyptian_eval_v1
+ar_100,مية كتير وتفحيم أسود بينزلوا من فتحة الشكمان على الأرض حتى بعد مشوار ساعة,exhaust,authored_egyptian_eval_v1
+ar_101,الموتور مكتوم خالص وبسمع صوت صفير هواء مضغوط جاي من تحت عند علبة البيئة لما أسحب,exhaust,authored_egyptian_eval_v1
+ar_102,كود حساس الشكمان منور لمبة التشيك والعلبة بتسخن لدرجة إن السخونية بتسمع تحت دواسة السواق,exhaust,authored_egyptian_eval_v1
+ar_103,التكييف بيجيب هوا سخن خالص لما أقف في الإشارة ويسقع تاني وأنا ماشي على السريع,ac_heating,authored_egyptian_eval_v1
+ar_104,في صوت طقطقة وتكتكة ورا التابلوه أول ما أفتح الكونتاكت أو أحول الهوا بين البارد والسخن,ac_heating,authored_egyptian_eval_v1
+ar_105,كمبريسور التكييف بيعمل صوت نحر أو زنة تقيلة أول ما أدوس على زرار الـ AC,ac_heating,authored_egyptian_eval_v1
+ar_106,الهوا اللي طالع من الهوايات ضعيف جداً حتى لما أعلي مروحة التكييف على آخر درجة,ac_heating,authored_egyptian_eval_v1
+ar_107,المروحة الداخلية للتكييف بتشتغل على السرعة الرابعة بس ومش شغالة على 1 و2 و3,ac_heating,authored_egyptian_eval_v1
+ar_108,دفاية العربية مش بتطلع هوا سخن خالص في الشتا مع إن حرارة الموتور واصلة للنص,ac_heating,authored_egyptian_eval_v1
+ar_109,في مية بتنقط على دواسة الرجلين ناحية الراكب اللي قدام كل ما أشغل التكييف,ac_heating,authored_egyptian_eval_v1
+ar_110,بشم ريحة عفونة أو كمكمة أول دقيقتين من تشغيل التكييف كل يوم,ac_heating,authored_egyptian_eval_v1
+ar_111,التكييف بيسقع أول عشر دقايق كويس وبعدين يفصل الهوا الساقع ويطلع هوا دافي ورطب,ac_heating,authored_egyptian_eval_v1
+ar_112,كمبريسور التكييف بيلقط ويفصل كل خمس ثواني بشكل متكرر ورا بعض,ac_heating,authored_egyptian_eval_v1
+ar_113,فتحات التكييف اللي ناحية السواق بتطلع هوا ساقع والناحية التانية بتطلع هوا سخن,ac_heating,authored_egyptian_eval_v1
+ar_114,الهواية مش راضية تحول لإزالة الشبورة من على الإزاز القداماني والهوا طالع من تحت بس,ac_heating,authored_egyptian_eval_v1
+ar_115,في صوت طقطقة ودبدبة جامدة من قدام لما أعدي على مطب أو طريق مكسر,suspension,authored_egyptian_eval_v1
+ar_116,العربية بتعوم وتتنطط كتير بعد ما تعدي المطب وكأن مفيش حاجة ماسكة العفشة,suspension,authored_egyptian_eval_v1
+ar_117,العربية مايلة على جنب واحد أكتر من الجنب التاني وهي راكنة على أرض مستوية,suspension,authored_egyptian_eval_v1
+ar_118,بسمع صوت تزييق ناشف أوي من ناحية المساعدين لما أطلع أو أنزل مطب بالراحة,suspension,authored_egyptian_eval_v1
+ar_119,في خبطة مكتومة من تحت العربية ورا مع كل حفرة أو مطب حتى لو فاضي ومفيش شنط,suspension,authored_egyptian_eval_v1
+ar_120,لما بشيل رجلي من الفرامل وأطلع بسرعة بحس إن وش العربية بيرفع لفوق زيادة وبيرزع,suspension,authored_egyptian_eval_v1
+ar_121,المساعد اللي قدام يمين مغرق زيت ومسيل على الشمعدان من بره,suspension,authored_egyptian_eval_v1
+ar_122,في صوت كركبة وخشونة جاي من العجل على الطريق المموج والمحفر ومش بيبان على الأسفلت الناعم,suspension,authored_egyptian_eval_v1
+ar_123,العربية بتحك في كل مطب صغير من تحت بالذات لو ركب اتنين في الكنبة اللي ورا,suspension,authored_egyptian_eval_v1
+ar_124,في رنة حديد خفيفة ورا لما بمشي على بلاط أو إنترلوك بتسكت لو لمست الفرامل سنة,suspension,authored_egyptian_eval_v1
+ar_125,العجل اللي قدام بحسه مفتوح لبره وصوت خبط المقصات واضح في الحفر,suspension,authored_egyptian_eval_v1
+ar_126,سوستة الجنب الخلفي بتعمل صوت فرقعة أو صدمة لما الحمولات تزيد شوية,suspension,authored_egyptian_eval_v1
+ar_127,طارة الدركسيون بقت تقيلة جداً كأن العربية مفيهاش باور بالذات وأنا بركن,steering,authored_egyptian_eval_v1
+ar_128,في صوت ونة وزنة عالية لما أكسر الدركسيون للآخر يمين أو شمال وأنا واقف,steering,authored_egyptian_eval_v1
+ar_129,الدركسيون فيه بوش وفراغ كبير في النص يعني ألف الطارة شوية والعجل ميتحركش,steering,authored_egyptian_eval_v1
+ar_130,الدركسيون بيفضل مايل لزاوية عشان العربية تمشي طوالي على طريق عدل,steering,authored_egyptian_eval_v1
+ar_131,الدركسيون بيفصل باور فجأة في اللفات البطيئة وبعدين بيرجع يخف لوحده,steering,authored_egyptian_eval_v1
+ar_132,زيت الباور بينقص وبلاقي تنقيط زيت أحمر عند علبة الدركسيون من تحت,steering,authored_egyptian_eval_v1
+ar_133,الطارة مش بترجع لوضعها المستقيم لوحدها بعد ما أخلص اليوتيرن ولازم أردها بإيدي,steering,authored_egyptian_eval_v1
+ar_134,لمبة الدركسيون الكهربا EPS نورت فجأة في التابلوه والطارة حجرت مرة واحدة,steering,authored_egyptian_eval_v1
+ar_135,الدركسيون بيتقل ويخف في إيدي وأنا بلف الطارة كإنه بيعلق في نقطة معينة,steering,authored_egyptian_eval_v1
+ar_136,في صوت طقة خفيفة في عمود الدركسيون نفسه جوه الصالون مع اللف البسيط يمين وشمال,steering,authored_egyptian_eval_v1
+ar_137,بعد ما خبطت في رصيف خفيف الطارة اتعوجت وبقت تقيلة في اللفة شمال عن اليمين,steering,authored_egyptian_eval_v1
+ar_138,قربة زيت الباور بتعمل رغاوي هواء والزيت بيفور لما ألف الطارة يمين وشمال,steering,authored_egyptian_eval_v1
+ar_139,في رجة واضحة في الدركسيون بتبدأ بالظبط عند سرعة 100 وتقل بعد 120 كم/ساعة,tires,authored_egyptian_eval_v1
+ar_140,فردة الكاوتش اللي قدام يمين بتريح كل تلات أيام وبزودها هوا من غير ما أشوف مسمار باين,tires,authored_egyptian_eval_v1
+ar_141,نقشة الكاوتش متآكلة من الحرف الخارجي بس والجنب الداخلي سليم ولسه جديد,tires,authored_egyptian_eval_v1
+ar_142,في صوت هوهوة أو زنة متقطعة بتزيد مع السرعة كأن فردة كاوتش محبلة أو فيها بالونة,tires,authored_egyptian_eval_v1
+ar_143,لقيت كاوتشة فيها بالونة بارزة في الجنب بعد ما وقعت في حفرة جامدة امبارح,tires,authored_egyptian_eval_v1
+ar_144,لمبة ضغط الكاوتش TPMS منورة على طول رغم إني ظابط الهوا على 32 في الأربع فرد,tires,authored_egyptian_eval_v1
+ar_145,العربية بتحدف يمين باستمرار على الطريق المستقيم حتى وأنا مش دايس فرامل والكاوتش قدام متاكل غلط,tires,authored_egyptian_eval_v1
+ar_146,الكاوتش بيزحلق وبيفرك بسهولة على الأسفلت أول ما الدنيا تنقط مية مع إنه مفيش فرامل شديدة,tires,authored_egyptian_eval_v1
+ar_147,جسم العربية كله والكرسي بيرجوا عند سرعة 110 لكن الدركسيون نفسه ثابت,tires,authored_egyptian_eval_v1
+ar_148,نقشة الفردتين اللي قدام متآكلة من النص أكتر بكتير من الأطراف,tires,authored_egyptian_eval_v1
+ar_149,في صوت طقة مع كل لفة للعجلة وبيسرع كل ما أزود السرعة كإن فيه زلطة أو مسمار في الكاوتش,tires,authored_egyptian_eval_v1
+ar_150,الجنط الحديد اتعوج من خبطة والكاوتش بيسرب هوا من عند الشفة لما أركن,tires,authored_egyptian_eval_v1
