@@ -1,0 +1,33 @@
+{
+  "rule": "REV-057: the mechanic in the app uses a knowledge table only when its entry here says approved AND the file's SHA-256 matches. Only an independent reviewer (Codex) or the owner sets approved, after checking the technical claims, the sources and the right to use them. Experiments may read research tables.",
+  "tables": {
+    "data/raw/symptom_patterns/patterns.json": {
+      "sha256": "19c7729e4cd8f8284d03d3eb78b15e9c3885b352afca40fc5727c61231357139",
+      "status": "research",
+      "delivered": "Gemini MSG-020, 2026-12-02",
+      "checked": "fingerprint, 264 unique ids, 22 per system, no forum sources, no pattern within 0.85 (BGE-M3) of any scenario complaint",
+      "not_checked": "each technical claim; permission to redistribute AA1Car-derived wording (REV-057)"
+    },
+    "data/raw/symptom_patterns/patterns_v2.json": {
+      "sha256": "ec024a4c307f46e31855c9372612f19a0bd8dbc6dba3801ae1188c259104eaaf",
+      "status": "research",
+      "delivered": "Gemini MSG-021, 2026-12-02",
+      "checked": "fingerprint only",
+      "not_checked": "everything else; not used by any measurement yet"
+    },
+    "data/raw/sportage_2021/warning_lights.json": {
+      "sha256": "91f97bd9c5d9bf84dfb1f391eff147c2519238a473ecba283d865f9625d27566",
+      "status": "research",
+      "delivered": "Gemini MSG-017, 2026-12-02",
+      "checked": "fingerprint, 42 lights with manual page numbers",
+      "not_checked": "each entry against the Kia Sportage 2021 Kuwait manual page; applies to that car only (REV-059)"
+    },
+    "data/raw/owner_checks/owner_checks.json": {
+      "sha256": "4549f5910c82edd0dd23efa81b0e944bda318eb1ae614af0084a738ece3f9c19",
+      "status": "research",
+      "delivered": "Gemini MSG-017, 2026-12-02",
+      "checked": "fingerprint, 47 checks with conditions, stop sign and page",
+      "not_checked": "each check against its manual page"
+    }
+  }
+}

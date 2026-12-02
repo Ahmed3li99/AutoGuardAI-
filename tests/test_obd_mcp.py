@@ -163,7 +163,7 @@ def test_opened_recording_keeps_stored_codes_mil_time_and_origin(fake, tmp_path)
     assert scan["scanned_at"] and scan["source"] == "obd:COM5"
     assert session.meta.origin.value == "live_obd"
     assert any(n.startswith(OBD_LINK_NOTE + " linked") for n in session.meta.notes)
-    assert any("NOT TESTED ON A REAL VEHICLE" in n for n in session.meta.notes)
+    assert any("from a real vehicle" in n for n in session.meta.notes)
     assert "P0300" in diagnostic_summary(session, "en")
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
     assert session.meta.time_basis.value == "absolute" == meta["time_basis"]
@@ -253,6 +253,97 @@ def test_simulated_recording_stays_synthetic_even_without_its_sidecar(tmp_path):
     alone = RecordedFileSource(out["csv"]).read_session()
     assert alone.meta.origin.value == "synthetic"        # the CSV's data_origin column, not the sidecar
     assert alone.meta.time_basis.value == "synthetic_clock"
+
+
+@pytest.mark.parametrize("bad_codes", [None, "P0300", [123], "__MISSING__"])
+def test_corrupt_or_missing_code_list_keeps_mil_and_never_claims_no_codes(tmp_path, bad_codes):
+    import pymupdf
+
+    from ai.case_result import build_case_result
+    from ai.explain import diagnostic_summary, scan_incomplete
+    from database.connection import connect
+    from database.repositories import Repository
+    from reporting.pdf_export import build_pdf_report
+
+    clock = Clock()
+    svc = LiveObdService(clock=clock, sleep=clock.sleep, out_dir=tmp_path)
+    svc.connect(simulated=True)
+    out = svc.record(3)
+    meta_path = Path(out["metadata"])
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    if bad_codes == "__MISSING__":
+        meta["diagnostic_scan"].pop("codes", None)
+    else:
+        meta["diagnostic_scan"]["codes"] = bad_codes
+    meta["diagnostic_scan"]["mil"] = True
+    meta_path.write_text(json.dumps(meta), encoding="utf-8")
+
+    session = RecordedFileSource(out["csv"]).read_session()
+    assert session.meta.diagnostic_scan["status"] == "corrupt"
+    assert session.meta.diagnostic_scan["mil"] is True
+    assert scan_incomplete(session.meta.diagnostic_scan)
+
+    en_summary = diagnostic_summary(session, "en")
+    ar_summary = diagnostic_summary(session, "ar")
+    assert "no stored codes" not in en_summary.lower() and "corrupted" in en_summary.lower()
+    assert "لم يُرجع أكوادًا مسجّلة" not in ar_summary and "تالفة" in ar_summary
+    assert "MIL: on" in en_summary and "لمبة المحرك: مضاءة" in ar_summary
+
+    case = build_case_result([], None, session, None)
+    assert case.completeness["scan"]["state"] == "incomplete"
+    assert all(c["kind"] != "mil_without_code" for c in case.conflicts)
+
+    repo = Repository(connect(tmp_path / "rev010_corrupt.sqlite3"))
+    sid = repo.save_session(session)
+    loaded, _ = repo.load_session(sid)
+    assert loaded.meta.diagnostic_scan["status"] == "corrupt"
+    assert loaded.meta.diagnostic_scan["mil"] is True
+    assert "no stored codes" not in diagnostic_summary(loaded, "en").lower()
+
+    pdf = build_pdf_report(tmp_path / "corrupt.pdf", loaded, None, None, sid, lang="en")
+    with pymupdf.open(pdf) as doc:
+        text = " ".join(" ".join(p.get_text() for p in doc).split())
+    assert "no stored codes" not in text.lower()
+    assert "corrupted" in text.lower() and "MIL: on" in text
+
+
+def test_export_keeps_corrupt_pending_scan_next_to_stored_code(fake, tmp_path):
+    import csv
+    from reporting.csv_export import export_diagnostic_csv
+
+    csv_path, meta_path = _recorded(fake[1], tmp_path)
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    meta["diagnostic_scan"]["pending"] = {"status": "ok", "codes": None}
+    meta_path.write_text(json.dumps(meta), encoding="utf-8")
+    session = RecordedFileSource(csv_path).read_session()
+    output = export_diagnostic_csv(session, tmp_path / "export.csv")
+    with output.open(encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.DictReader(f))
+    assert [(r["kind"], r["kind_status"], r["code"]) for r in rows] == [
+        ("stored", "ok", "P0300"), ("pending", "corrupt", ""), ("permanent", "unsupported", "")
+    ]
+
+
+def test_documented_empty_code_list_stays_distinct_from_corrupt(tmp_path):
+    from ai.explain import diagnostic_summary, scan_incomplete
+
+    clock = Clock()
+    svc = LiveObdService(clock=clock, sleep=clock.sleep, out_dir=tmp_path)
+    svc.connect(simulated=True)
+    out = svc.record(3)
+    meta_path = Path(out["metadata"])
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    meta["diagnostic_scan"]["codes"] = []
+    meta["diagnostic_scan"]["pending"] = {"status": "ok", "codes": []}
+    meta["diagnostic_scan"]["permanent"] = {"status": "ok", "codes": []}
+    meta["diagnostic_scan"]["mil"] = False
+    meta_path.write_text(json.dumps(meta), encoding="utf-8")
+
+    session = RecordedFileSource(out["csv"]).read_session()
+    assert session.meta.diagnostic_scan["status"] == "ok"
+    assert not scan_incomplete(session.meta.diagnostic_scan)
+    assert "no stored codes" in diagnostic_summary(session, "en").lower()
+    assert "لم يُرجع أكوادًا مسجّلة" in diagnostic_summary(session, "ar")
 
 
 # ---- REV-009: the server is registered in the project and a client discovers its tools -------------

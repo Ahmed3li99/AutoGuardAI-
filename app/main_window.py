@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (
     QButtonGroup,
     QDialog,
     QFrame,
+    QGridLayout,
     QHBoxLayout,
     QLabel,
     QMainWindow,
@@ -38,7 +39,12 @@ class MainWindow(QMainWindow):
     def __init__(self, state: AppState):
         super().__init__()
         self.state = state
-        self.resize(1360, 880)
+        screen = self.screen()
+        if screen is not None:
+            available = screen.availableGeometry()
+            self.resize(min(1360, available.width() - 16), min(880, available.height() - 40))
+        else:
+            self.resize(1360, 880)
         state.error.connect(lambda msg: tell(self, tr("error"), msg, warning=True))
         state.busy_changed.connect(self._busy)
         state.session_changed.connect(self._mode)
@@ -60,16 +66,24 @@ class MainWindow(QMainWindow):
 
         header = QFrame()
         header.setObjectName("header")
-        hl = QHBoxLayout(header)
-        hl.setContentsMargins(22, 0, 22, 0)
-        hl.setSpacing(8)
+        self.header_layout = QGridLayout(header)
+        self.header_layout.setContentsMargins(14, 0, 14, 0)
+        self.header_layout.setSpacing(8)
+        self.header_layout.setColumnStretch(1, 1)
+        self.header_rows = tuple(QWidget(header) for _ in range(3))
+        self.header_mode = None
+        for row in self.header_rows:
+            row.setObjectName("headerRow")
+            inner = QHBoxLayout(row)
+            inner.setContentsMargins(0, 0, 0, 0)
+        self.brand_row, self.nav_row, self.utility_row = (row.layout() for row in self.header_rows)
         mark = QLabel()
         mark.setPixmap(icons.pixmap_file(icons.logo_path(64), 34))
-        hl.addWidget(mark)
+        self.brand_row.addWidget(mark)
         brand = QLabel("AUTOGUARD")
         brand.setObjectName("brand")
-        hl.addWidget(brand)
-        hl.addSpacing(28)
+        self.brand_row.addWidget(brand)
+        self.brand_row.addStretch()
         self.nav_group = QButtonGroup(self)
         self.nav_buttons = {}
         for key in SCREENS:
@@ -81,21 +95,24 @@ class MainWindow(QMainWindow):
             b.clicked.connect(lambda _=False, k=key: self.navigate(k))
             self.nav_group.addButton(b)
             self.nav_buttons[key] = b
-            hl.addWidget(b)
-        hl.addStretch()
+            self.nav_row.addWidget(b)
+        self.nav_row.addStretch()
         self.mode_pill = Pill("")
-        hl.addWidget(self.mode_pill, 0, Qt.AlignVCenter)
+        self.utility_row.addWidget(self.mode_pill, 0, Qt.AlignVCenter)
         lang_b = button(tr("lang_toggle"), "onNavy", self.toggle_lang)
         lang_b.setIcon(icons.icon("globe", theme.ON_NAVY, size=16))
-        hl.addWidget(lang_b)
+        self.utility_row.addWidget(lang_b)
+        self.coding_button = button(pick("تكويد السيارة", "Vehicle coding"), "onNavy", self.open_coding)
+        self.utility_row.addWidget(self.coding_button)
         set_b = button(tr("settings"), "onNavy", self.open_settings)
         set_b.setIcon(icons.icon("settings", theme.ON_NAVY, size=16))
-        hl.addWidget(set_b)
+        self.utility_row.addWidget(set_b)
         root.addWidget(header)
 
         self.stack = QStackedWidget()
         self.pages = {
-            "home": HomePage(self.state, self.open_live, self.open_advanced_import, self.open_cars),
+            "home": HomePage(self.state, self.open_live, self.open_advanced_import, self.open_cars,
+                             open_mechanic=self.open_mechanic),
             "trip": TripPage(self.state),
             "results": ResultsPage(self.state, self.open_tech),
             "report": ReportPage(self.state),
@@ -112,6 +129,29 @@ class MainWindow(QMainWindow):
         # Start with focus on the window itself: no control shows a focus ring until Tab is pressed (T17).
         self.setFocusPolicy(Qt.StrongFocus)
         self.setFocus(Qt.OtherFocusReason)
+
+    def resizeEvent(self, event) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        self._fit_header()
+
+    def _fit_header(self) -> None:
+        if not hasattr(self, "header_layout"):
+            return
+        layout = self.header_layout
+        margins = layout.contentsMargins()
+        available = self.width() - margins.left() - margins.right()
+        brand, nav, utility = (row.layout().minimumSize().width() for row in self.header_rows)
+        if available >= brand + nav + utility + 2 * layout.spacing():
+            mode = ((0, 0, 1, 1), (0, 1, 1, 1), (0, 2, 1, 1))
+        elif available >= brand + utility + layout.spacing():
+            mode = ((0, 0, 1, 1), (1, 0, 1, 3), (0, 1, 1, 2))
+        else:
+            mode = ((0, 0, 1, 3), (2, 0, 1, 3), (1, 0, 1, 3))
+        if mode != self.header_mode:
+            for row, position in zip(self.header_rows, mode):
+                layout.removeWidget(row)
+                layout.addWidget(row, *position)
+            self.header_mode = mode
 
     def navigate(self, key: str) -> None:
         key = key.lower()
@@ -165,7 +205,16 @@ class MainWindow(QMainWindow):
         d = QDialog(self)
         d.setAttribute(Qt.WA_DeleteOnClose)       # its pages must stop listening to state
         d.setWindowTitle(title)
+        screen = self.screen()
+        if screen is not None:
+            avail = screen.availableGeometry()
+            w = min(w, avail.width() - 24)
+            h = min(h, avail.height() - 48)
         d.resize(w, h)
+        if screen is not None:
+            geo = d.frameGeometry()
+            geo.moveCenter(avail.center())
+            d.move(max(avail.left() + 8, geo.left()), max(avail.top() + 8, geo.top()))
         lay = QVBoxLayout(d)
         lay.setContentsMargins(16, 12, 16, 12)
         lay.addWidget(widget, 1)
@@ -177,6 +226,19 @@ class MainWindow(QMainWindow):
 
     def open_settings(self) -> None:
         self._dialog(tr("settings"), SettingsPage(self.state), 820, 760).exec()
+
+    def open_coding(self) -> None:
+        from app.pages.personal_coding import AccessDialog, CodingPage
+        gate = AccessDialog(self)
+        try:
+            if gate.exec() == QDialog.Accepted:
+                self._dialog(self.coding_button.text(), CodingPage(self.state), 1080, 760).exec()
+        finally:
+            gate.deleteLater()
+
+    def open_mechanic(self) -> None:
+        from app.pages.mechanic_page import MechanicPage
+        self._dialog(pick("اسأل الميكانيكي", "Ask the mechanic"), MechanicPage(self.state), 900, 760).exec()
 
     def open_tech(self) -> None:
         self._dialog(tr("tech_details"), AIPage(self.state)).exec()
@@ -212,8 +274,10 @@ class MainWindow(QMainWindow):
             return
         if s is None:
             self.mode_pill.hide()
+            self._fit_header()
             return
         self.mode_pill.show()
         o = s.meta.origin.value
         fg, bg = theme.ORIGIN_PILLS[o]          # tinted pills that read on the graphite header
         self.mode_pill.set(tr("origin_" + o), fg, bg)
+        self._fit_header()

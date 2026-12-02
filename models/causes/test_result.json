@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-02T10:33:35+00:00",
+ "split": "test",
+ "variant": "vote_kb",
+ "n": 36,
+ "match_threshold": 0.68,
+ "translation_prompt": "c1b2fee217",
+ "top1_any": 0.6111,
+ "top1_first": 0.5,
+ "top3_first": 0.6389,
+ "wrong_first": 0.0278,
+ "empty": 0.0
+}

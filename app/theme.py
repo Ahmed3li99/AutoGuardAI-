@@ -93,6 +93,7 @@ QWidget#cardRow {{ background: transparent; }}
 
 /* ---- graphite header ---- */
 QFrame#header {{ background: {p['chrome']}; border: none; }}
+QWidget#headerRow {{ background: transparent; }}
 QFrame#header QLabel {{ background: transparent; color: {p['on_chrome']}; }}
 QLabel#brand {{ font-family: '{FONT_BRAND}'; font-size: 15pt; font-weight: 800; color: {p['on_chrome_strong']};
                letter-spacing: 1.5px; }}
@@ -109,6 +110,7 @@ QPushButton#onNavy:hover {{ background: {p['chrome_2']}; border-color: {p['on_ch
 QLabel#h1 {{ font-size: 21pt; font-weight: 700; color: {p['text']}; }}
 QLabel#h2 {{ font-size: 13pt; font-weight: 700; color: {p['text']}; }}
 QLabel#muted {{ color: {p['muted']}; }}
+QTextEdit#reportStatus {{ background: transparent; border: none; color: {p['muted']}; padding: 0; }}
 QLabel#eyebrow {{ color: {p['link']}; font-size: 9pt; font-weight: 700; letter-spacing: 1px; }}
 
 QPushButton {{ background: {p['surface']}; border: 1px solid {p['border_strong']}; border-radius: 6px;

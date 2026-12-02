@@ -42,12 +42,16 @@ Bundled fonts (`app/assets/fonts/`, from https://github.com/google/fonts, licenc
 PDF reports use a font from the user's Windows Fonts folder (Arial/Tahoma/Segoe UI) at runtime. No
 font file is redistributed.
 
-Research data collected locally on 2026-11-29:
+Research data collected locally on 2026-11-29 and 2026-11-30:
 
 - Jinwoo Jang (2023), *In-vehicle Sensing Datasets (e.g., GPS, IMU, and OBD data) In Florida*, v1, CC BY 4.0. [Zenodo](https://doi.org/10.5281/zenodo.10044775)
 - Yu-Jun Zheng (2026), *Chinese Vehicle Fleet Fault Association Dataset*, v1. Source page and package README give different licenses; held for inspection. [Mendeley Data](https://doi.org/10.17632/r98g7g6k5t.1)
+- Yun Solutions (2018), *LEVIN-Open Data (LEVIN Vehicle Telematics Data, v1.1)*, collected locally on 2026-11-30 (`Open_OBD_Data.zip`, 29 device CSVs). README states Creative Commons BY-NC-SA (version unspecified) while repository `LICENSE` states MIT; held unread for audit/evaluation scoping. [GitHub](https://github.com/YunSolutions/levin-openData)
 
-Mechanics Stack Exchange research cases reviewed 2026-11-30, summarized from the [Stack Exchange Data Dump](https://archive.org/details/stackexchange). The cited 2014–2015 contributions are attributed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+Mechanics Stack Exchange research cases reviewed 2026-11-30, summarized from the [Stack Exchange Data Dump](https://archive.org/details/stackexchange) (Motor Vehicle Maintenance & Repair Stack Exchange, April 2024 dump, archive member mtime `2024-04-06 UTC`).
 
-- [Bob](https://mechanics.stackexchange.com/users/4499) — [Prius question](https://mechanics.stackexchange.com/questions/14525) and [owner's answer](https://mechanics.stackexchange.com/a/14653).
-- [StephenH](https://mechanics.stackexchange.com/users/7859) — [Silverado question](https://mechanics.stackexchange.com/questions/14703), [inspection comment](https://mechanics.stackexchange.com/questions/14703/#comment17835_14704) and [outcome comment](https://mechanics.stackexchange.com/questions/14703/#comment32304_14703).
+- **Repository scope (33 candidate cases):** Full per-contribution attribution — author display names, user profile URLs, direct question/answer URLs, and contribution-level `ContentLicense` versions — is recorded in [docs/datasets/mechanics_stackexchange_33_AR.md](docs/datasets/mechanics_stackexchange_33_AR.md) (Sections 2, 4, and 5) and `datasets/mechanics_stackexchange_candidates_33.json`.
+- **License versions & ShareAlike:** Contributions carry either [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) or [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) per post and revision (`ContentLicense` in `Posts.xml` and `PostHistory.xml`). Across the 33 documented cases: **18** questions and **17** accepted answers are `CC BY-SA 3.0`, and **15** questions and **16** accepted answers are `CC BY-SA 4.0`. Any redistribution of derivative material must preserve author/source attribution and comply with ShareAlike terms.
+- Two cases reviewed individually (Silverado is in the list of 33; Prius is a separate example):
+  - [Bob](https://mechanics.stackexchange.com/users/4499) — [Prius question](https://mechanics.stackexchange.com/questions/14525) and [owner's answer](https://mechanics.stackexchange.com/a/14653) (`CC BY-SA 3.0`).
+  - [StephenH](https://mechanics.stackexchange.com/users/7859) — [Silverado question](https://mechanics.stackexchange.com/questions/14703), [inspection comment](https://mechanics.stackexchange.com/questions/14703/#comment17835_14704) and [outcome comment](https://mechanics.stackexchange.com/questions/14703/#comment32304_14703) (`CC BY-SA 3.0`).

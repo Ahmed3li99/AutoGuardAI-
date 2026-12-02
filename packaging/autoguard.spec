@@ -14,6 +14,7 @@ datas = [
     (str(ROOT / "models" / "normal_behavior"), "models/normal_behavior"),
     (str(ROOT / "models" / "normal_behavior_drivetrain"), "models/normal_behavior_drivetrain"),
     (str(ROOT / "app" / "assets"), "app/assets"),
+    (str(ROOT / "app" / "personal" / "owner_options.json"), "app/personal"),
     (str(ROOT / "ATTRIBUTION.md"), "."),
 ]
 # pint ships its unit registry as a text file (needed by python-OBD); arabic_reshaper has a default config.

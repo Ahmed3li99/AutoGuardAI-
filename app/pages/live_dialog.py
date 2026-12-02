@@ -5,15 +5,17 @@ import threading
 import time
 
 from PySide6.QtCore import QObject, QRunnable, Signal
-from PySide6.QtWidgets import QDialog, QGridLayout, QHBoxLayout, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (QComboBox, QDialog, QFrame, QGridLayout, QHBoxLayout, QScrollArea, QVBoxLayout,
+                               QWidget)
 
 from ai.explain import counter_lines
 from app import theme
 from app.i18n import lang, pick, tr
 from app.state import AppState
-from app.widgets.common import Card, Pill, ValueCard, button, h2, muted, signal_label, wrap
+from app.widgets.common import Card, Pill, ValueCard, button, fit_to_screen, h2, muted, signal_label, wrap
 from core.data_sources.base import DataSourceError, Reading
 from core.data_sources.obd_optional import OBDDataSource, load_obd_module
+from core.data_sources.serial_connection import SerialConnectionError, serial_port_candidates
 from core.validation.quality import build_quality_report
 
 MIN_SAMPLES = 5        # fewer readings than this are kept for their code scan only, never analysed (REV-028)
@@ -39,24 +41,35 @@ class _LiveWorker(QRunnable):
 
     def stop(self) -> None:
         self._stop.set()
+        self.source.request_stop()
 
     def run(self) -> None:
         try:
             self.source.open()
+            if self._stop.is_set():
+                return
             info = self.source.identify()
+            if self._stop.is_set():
+                return
             info["signals"] = self.source.supported_signals()
             self.source.read_dtcs()
+            if self._stop.is_set():
+                return
             info["diagnostic_scan"] = self.source.diagnostic_scan
             info["vehicle_counters"] = self.source.read_counters()          # T8b, once per connection
+            if self._stop.is_set():
+                return
             self.sig.connected.emit(info)
             while not self._stop.is_set():
                 t0 = time.monotonic()
                 self.sig.reading.emit(self.source.poll_once())
                 self._stop.wait(max(0.0, self.period - (time.monotonic() - t0)))
         except DataSourceError as e:
-            self.sig.failed.emit(str(e))
+            if not self._stop.is_set():
+                self.sig.failed.emit(str(e))
         except Exception as e:  # serial/driver errors are platform specific
-            self.sig.failed.emit(f"{type(e).__name__}: {e}")
+            if not self._stop.is_set():
+                self.sig.failed.emit(f"{type(e).__name__}: {e}")
         finally:
             self.source.close()
             self.sig.stopped.emit()
@@ -84,21 +97,42 @@ class LiveDialog(QDialog):
         super().__init__(parent)
         self.state = state
         self.setWindowTitle(tr("live_title"))
-        self.resize(980, 720)
+        fit_to_screen(self, 980, 720)
         self.worker: _LiveWorker | None = None
         self.source: OBDDataSource | None = None
         self.recording = False
         self._save_after_stop = False
         self._supported: set[str] | None = None    # unknown until the car answers
-        lay = QVBoxLayout(self)
-        lay.setContentsMargins(24, 20, 24, 20)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(24, 20, 24, 20)
+        outer.setSpacing(12)
+        # The content scrolls; the record and close row below stays pinned, so on a small or scaled screen the
+        # buttons that end a recording are always reachable.
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.NoFrame)
+        body = QWidget()
+        scroll.setWidget(body)
+        lay = QVBoxLayout(body)
+        lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(12)
+        outer.addWidget(scroll, 1)
 
         intro = Card()
         intro.lay.addWidget(h2(tr("live_title")))
         intro.lay.addWidget(wrap(tr("live_steps"), 10.5))
         intro.lay.addWidget(wrap(tr("live_safety"), 10, True, theme.WARNING))
         intro.lay.addWidget(wrap(tr("live_untested"), 9.5, False, theme.MUTED))
+        port_row = QHBoxLayout()
+        port_label = muted(pick("منفذ المحوّل", "Adapter port"))
+        self.ports = QComboBox()
+        port_label.setBuddy(self.ports)
+        self.ports.setAccessibleName(port_label.text())
+        self.refresh_ports = button(pick("تحديث المنافذ", "Refresh ports"), "", self._refresh_ports)
+        port_row.addWidget(port_label)
+        port_row.addWidget(self.ports, 1)
+        port_row.addWidget(self.refresh_ports)
+        intro.lay.addLayout(port_row)
         row = QHBoxLayout()
         self.b_connect = button(tr("connect"), "primary", lambda: self.start(simulated=False))
         self.b_sim = button(tr("simulate"), "", lambda: self.start(simulated=True))
@@ -141,10 +175,30 @@ class LiveDialog(QDialog):
         rec.addWidget(self.b_rec)
         rec.addWidget(self.rec_lbl, 1)
         rec.addWidget(self.b_close)
-        lay.addLayout(rec)
+        outer.addLayout(rec)
+        self._refresh_ports()
+
+    def _refresh_ports(self) -> None:
+        previous = self.ports.currentData()
+        self.ports.clear()
+        self.ports.addItem(pick("اكتشاف تلقائي", "Automatic detection"), None)
+        try:
+            candidates = serial_port_candidates()
+        except SerialConnectionError as exc:
+            self._fail(str(exc))
+            return
+        transport_names = {"usb": "USB", "bluetooth": pick("بلوتوث", "Bluetooth")}
+        for candidate in candidates:
+            label = f"{candidate.port} — {candidate.description}"
+            if candidate.transport in transport_names:
+                label += f" ({transport_names[candidate.transport]})"
+            self.ports.addItem(label, candidate.port)
+        self.ports.setCurrentIndex(max(0, self.ports.findData(previous)))
 
     # ---- connection -------------------------------------------------------
     def start(self, simulated: bool) -> None:
+        if self.worker is not None:
+            return
         if simulated:
             from core.data_sources.obd_simulator import simulated_obd_module
             mod = simulated_obd_module(speedup=1.0)
@@ -153,7 +207,8 @@ class LiveDialog(QDialog):
             if mod is None:
                 self._fail(tr("obd_missing"))
                 return
-        self.source = OBDDataSource(None, enabled=True, obd_module=mod, simulated=simulated)
+        port = None if simulated else self.ports.currentData()
+        self.source = OBDDataSource(port, enabled=True, obd_module=mod, simulated=simulated)
         self.worker = _LiveWorker(self.source)
         self.worker.sig.connected.connect(self._connected)
         self.worker.sig.reading.connect(self._reading)
@@ -162,35 +217,44 @@ class LiveDialog(QDialog):
         self.info.hide()
         self.info_lbl.clear()
         self.error_lbl.hide()
+        self._supported = None
+        self.cards_box.hide()
         self.status.set(tr("searching"), theme.ATTENTION, theme.ATTENTION_SOFT)
         self.b_connect.setEnabled(False)
         self.b_sim.setEnabled(False)
         self.b_disc.setEnabled(True)
+        self.ports.setEnabled(False)
+        self.refresh_ports.setEnabled(False)
         self.state.pool.start(self.worker)
 
     def stop(self) -> None:
-        if self.worker:
+        if self.worker is not None:
             self.worker.stop()
+            self.b_disc.setEnabled(False)
 
     def _connected(self, info: dict) -> None:
         sim = self.source is not None and self.source.simulated
         self.status.set(tr("connected") + (pick(" (محاكاة)", " (simulated)") if sim else ""), theme.OK, theme.OK_SOFT)
         sigs = pick("، ", ", ").join(signal_label(s) for s in info["signals"])
         scan = info.get("diagnostic_scan") or {}
-        if scan.get("status") == "ok":
-            codes = ", ".join(scan["codes"])
-            dtc_txt = codes or pick("لم يُبلغ الفحص عن أكواد مخزنة.", "The scan reported no stored codes.")
-        else:
-            dtc_txt = {
+
+        def code_text(kind: str) -> str:
+            result = scan if kind == "stored" else (scan.get(kind) or {})
+            codes = ", ".join(result.get("codes", []))
+            state = result.get("status")
+            if state == "ok":
+                if kind == "stored" and not codes:
+                    return pick("لم يُبلغ الفحص عن أكواد مخزنة.", "The scan reported no stored codes.")
+                return codes or pick("لا توجد", "None")
+            status = {
                 "failed": pick("فشل الفحص", "Scan failed"),
+                "corrupt": pick("رد غير مكتمل", "Incomplete reply"),
+                "partial": pick("نتيجة جزئية", "Partial scan"),
                 "unsupported": pick("الفحص غير مدعوم", "Scan unsupported"),
                 "not_run": pick("لم يُجرَ الفحص لعدم وجود اتصال", "Scan not run: no connection"),
-            }.get(scan.get("status"), pick("لم يُجرَ الفحص", "Scan not performed"))
-        pending = scan.get("pending") or {}
-        if pending.get("status") == "ok":
-            pending_txt = ", ".join(pending.get("codes", [])) or pick("لا توجد", "None")
-        else:
-            pending_txt = pick("غير متاح", "Not available")
+            }.get(state, pick("لم يُجرَ الفحص", "Scan not performed"))
+            return f"{codes} ({status})" if codes else status
+
         mil_txt = {
             True: pick("مضاءة", "On"),
             False: pick("مطفأة", "Off"),
@@ -199,8 +263,9 @@ class LiveDialog(QDialog):
                  pick("البروتوكول: ", "Protocol: ") + str(info.get("protocol") or "-"),
                  pick("رقم الشاسيه (VIN): ", "VIN: ") + (info.get("vin") or pick("العربية مابتبعتوش", "not reported by the car")),
                  tr("supported_signals") + " " + (sigs or "-"),
-                 pick("أكواد الأعطال: ", "Stored trouble codes: ") + dtc_txt,
-                 pick("أكواد معلّقة: ", "Pending codes: ") + pending_txt,
+                 pick("أكواد الأعطال: ", "Stored trouble codes: ") + code_text("stored"),
+                 pick("أكواد معلّقة: ", "Pending codes: ") + code_text("pending"),
+                 pick("أكواد دائمة: ", "Permanent codes: ") + code_text("permanent"),
                  pick("لمبة الأعطال (MIL): ", "Malfunction indicator lamp (MIL): ") + mil_txt,
                  *counter_lines(info.get("vehicle_counters"), lang())]
         self.info_lbl.setText("\n".join(lines))
@@ -227,10 +292,12 @@ class LiveDialog(QDialog):
         self.error_lbl.setText(f"{tr('error')}: {msg}")
         self.error_lbl.show()
         self.info.show()
-        self.b_connect.setEnabled(True)
-        self.b_sim.setEnabled(True)
+        if self.worker is None:
+            self.b_connect.setEnabled(True)
+            self.b_sim.setEnabled(True)
 
     def _stopped(self) -> None:
+        self.worker = None
         if self.recording:
             self.recording = False
             self._save_after_stop = True  # Preserve partial recordings after a lost connection.
@@ -238,11 +305,13 @@ class LiveDialog(QDialog):
         self.b_connect.setEnabled(True)
         self.b_sim.setEnabled(True)
         self.b_disc.setEnabled(False)
+        self.ports.setEnabled(True)
+        self.refresh_ports.setEnabled(True)
         self.b_rec.hide()
         for s, c in self.cards.items():
             if self._supported and s in self._supported:      # the last value is no longer live
                 c.update_value(None, True, theme.MUTED, pick("مش متصل", "Not connected"))
-        if self.status.text().startswith(tr("connected")):
+        if self.status.text().startswith(tr("connected")) or self.status.text() == tr("searching"):
             self.status.set(tr("not_connected"), theme.MUTED, theme.NEUTRAL_SOFT)
         if self._save_after_stop and self.source is not None:
             self._save_after_stop = False
@@ -265,7 +334,7 @@ class LiveDialog(QDialog):
         if not self.source:
             return
         if not self.recording:
-            self.source.recorded.clear()
+            self.source.begin_recording()
             self.recording = True
             self.b_rec.setText(tr("stop_record"))
             self.rec_lbl.setText(tr("recording", n=0))

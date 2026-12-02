@@ -90,7 +90,7 @@ def test_port_selection_connect_discover_poll_disconnect():
     assert "CLEAR_DTC" not in conn.queries                          # read-only
     s = src.read_session()
     assert len(s.data) == 1 and s.meta.origin == DataOrigin.LIVE_OBD
-    assert any("NOT TESTED ON A REAL VEHICLE" in n for n in s.meta.notes)
+    assert any("from a real vehicle" in n for n in s.meta.notes)
     assert src.capabilities().hardware_tested is False
     src.close()
     assert conn.closed

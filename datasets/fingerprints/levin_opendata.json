@@ -1,0 +1,27 @@
+{
+  "source": "https://github.com/YunSolutions/levin-openData",
+  "archive_url": "https://drive.google.com/open?id=1T0M_7585gl8h-wcCyfBdDQVaTXKbVdw8",
+  "version": "v1.1 (2018-02-10)",
+  "inventory": [
+    {
+      "file": "data/raw/levin_opendata/Open_OBD_Data.zip",
+      "bytes": 298911008,
+      "sha256": "9a9ea0abe264b0342506edf2a4eeefcda44f1c97bec8cd7ac9d937a4b5230b5f"
+    },
+    {
+      "file": "data/raw/levin_opendata/repo/README.md",
+      "bytes": 3227,
+      "sha256": "ef14f34be08c35c3b8d8931d3b9172fac683ba86af7260278950ea2ac3961587"
+    },
+    {
+      "file": "data/raw/levin_opendata/repo/LICENSE",
+      "bytes": 1091,
+      "sha256": "4fe24c5d00007e293394ae32eef0f051afb9cdbc9b43938f12dd7dfc0dbb635e"
+    },
+    {
+      "file": "data/raw/levin_opendata/repo/DataDescription",
+      "bytes": 4321,
+      "sha256": "cc56f5da1c8c07aff32d49d281ec13d6e38019ba6f9dd1bcecda7d303f40bb42"
+    }
+  ]
+}

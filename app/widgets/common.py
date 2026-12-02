@@ -1,6 +1,8 @@
 """Reusable widgets for the light UI."""
 from __future__ import annotations
 
+from datetime import datetime, timezone
+
 import pandas as pd
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
@@ -21,6 +23,29 @@ from PySide6.QtWidgets import (
 from app import theme
 from app.i18n import pick, tr
 from core.schema import CANONICAL_FIELDS
+
+
+def fit_to_screen(window: QWidget, width: int, height: int) -> None:
+    """Resize to (width, height) but never past the usable screen area at the current Windows scaling: a
+    1366x768 laptop at 125 % offers about 1093x614, less than most dialogs' preferred size."""
+    from PySide6.QtGui import QGuiApplication
+    screen = window.screen() or QGuiApplication.primaryScreen()
+    if screen is not None:
+        avail = screen.availableGeometry()
+        width, height = min(width, avail.width() - 24), min(height, avail.height() - 48)
+    window.resize(max(320, width), max(240, height))
+
+
+def local_timestamp(value: str) -> str:
+    """Display an ISO timestamp in the computer's timezone. SQLite stores naive UTC."""
+    try:
+        stamp = datetime.fromisoformat(value)
+        if stamp.tzinfo is None:
+            stamp = stamp.replace(tzinfo=timezone.utc)
+        text = stamp.astimezone().strftime("%Y-%m-%d %H:%M")
+    except (TypeError, ValueError, OSError, OverflowError):
+        return tr("na")
+    return pick(f"\u200e{text}", text)
 
 
 def trip_duration(row) -> str:
