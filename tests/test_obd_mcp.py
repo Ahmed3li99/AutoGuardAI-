@@ -290,7 +290,20 @@ def test_damaged_mil_and_pending_keep_the_valid_codes(fake, tmp_path):
     assert scan["codes"] == ["P0300"] and scan["status"] == "ok"
     assert scan["mil"] is None and scan["pending"] == {"status": "damaged", "codes": []}
     text = diagnostic_summary(session, "en")
-    assert "P0300" in text and "MIL: unknown" in text and "pending-code scan was incomplete" in text
+    assert "P0300" in text and "MIL: unknown: the saved value is damaged" in text
+    assert "pending-code scan was incomplete" in text
+    assert "قيمتها المحفوظة تالفة" in diagnostic_summary(session, "ar")
+
+
+@pytest.mark.parametrize("changes", [{"status": ["ok"]}, {"status": {"ok": 1}}, {"pending": {"status": {}}},
+                                     {"pending": {"status": ["ok"], "codes": []}}])
+def test_unhashable_status_is_damage_not_a_crash(fake, tmp_path, changes):
+    _, module = fake
+    csv_path, meta_path = _recorded(module, tmp_path)
+    _with_scan(meta_path, **changes)
+    scan = RecordedFileSource(csv_path).read_session().meta.diagnostic_scan
+    part = scan["pending"] if "pending" in changes else scan
+    assert part["status"] == "damaged" and part["codes"] == [] and scan["mil"] is True
 
 
 def test_contradictory_codes_on_a_failed_request_are_dropped(fake, tmp_path):
@@ -312,6 +325,7 @@ def test_sidecar_without_a_scan_object_says_the_scan_is_damaged(fake, tmp_path):
     session = RecordedFileSource(csv_path).read_session()
     assert session.meta.diagnostic_scan is None and obd_link_problem(session.meta.notes) == "scan_damaged"
     assert session.meta.origin.value == "live_obd"          # the rest of the matching sidecar is still linked
+    assert not any(" not linked " in n for n in session.meta.notes)   # only the scan is missing, not the link
     assert "no readable code scan" in diagnostic_summary(session, "en")
     assert "لا يحمل نتيجة فحص أكواد مقروءة" in diagnostic_summary(session, "ar")
 
