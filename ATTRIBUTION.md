@@ -61,9 +61,12 @@ of [Motor Vehicle Maintenance & Repair](https://mechanics.stackexchange.com). Fi
 - **License version varies per contribution** (`ContentLicense` in the dump). Of the 33 questions, 18 are
   [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) and 15 are
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); of the 33 accepted answers, 17 and 16. A later
-  revision can carry a newer version than the post it edits (for example question 48760).
+  contribution can carry a newer version than the question it answers (for example the accepted answer of case
+  48760 is CC BY-SA 4.0 while its question is 3.0).
 - **ShareAlike.** Anyone who redistributes or adapts this material must credit the authors as above and release
   the adaptation under the same license version as the contribution it comes from.
-- The evidence fields of `datasets/fingerprints/mechanics_stackexchange.json` cite two contributions, both under CC BY-SA 3.0:
+- The evidence fields of `datasets/fingerprints/mechanics_stackexchange.json` cite two contributors. Bob's question
+  and answer, and StephenH's question and accepted answer, are CC BY-SA 3.0 in the fingerprint and case files; the
+  version of StephenH's two comments follows their 2015 dates and was not checked separately:
   - [Bob](https://mechanics.stackexchange.com/users/4499) — [Prius question](https://mechanics.stackexchange.com/questions/14525) and [owner's answer](https://mechanics.stackexchange.com/a/14653).
   - [StephenH](https://mechanics.stackexchange.com/users/7859) — [Silverado question](https://mechanics.stackexchange.com/questions/14703), [inspection comment](https://mechanics.stackexchange.com/questions/14703/#comment17835_14704) and [outcome comment](https://mechanics.stackexchange.com/questions/14703/#comment32304_14703).

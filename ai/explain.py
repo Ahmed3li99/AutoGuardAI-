@@ -735,6 +735,8 @@ def diagnostic_summary(session: NormalizedSession, language: str) -> str:
                          f"The {kind}-code scan was incomplete: {reason[1]}.")
     mil = scan.get("mil")
     mil_text = {True: ("مضاءة", "on"), False: ("مطفأة", "off")}.get(mil, ("غير معروفة", "unknown"))
+    if mil is None and scan.get("mil_status") == "damaged":       # REV-010: damaged is not the same as unread
+        mil_text = ("غير معروفة لأن قيمتها المحفوظة تالفة", "unknown: the saved value is damaged")
     tail = [("لمبة المحرك: " if ar else "MIL: ") + (mil_text[0] if ar else mil_text[1]),
             scan.get("source"), scan.get("scanned_at")]
     return "\n".join(lines + [" · ".join(filter(None, tail))])

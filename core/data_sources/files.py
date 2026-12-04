@@ -124,10 +124,11 @@ def _checked_part(part) -> tuple[dict, bool]:
     returned, a missing or malformed list says nothing, so it becomes "damaged" instead of an empty result.
     A request that did not complete carries no codes; codes saved next to it are contradictory and dropped.
     """
-    if not isinstance(part, dict) or part.get("status") not in _SCAN_STATUSES:
+    status = part.get("status") if isinstance(part, dict) else None
+    if not isinstance(status, str) or status not in _SCAN_STATUSES:     # a list or dict status is damage too
         return {**(part if isinstance(part, dict) else {}), "status": SCAN_DAMAGED, "codes": []}, True
     codes = part.get("codes")
-    if part["status"] == "ok":
+    if status == "ok":
         if isinstance(codes, list) and all(isinstance(c, str) and c.strip() for c in codes):
             return part, False
         return {**part, "status": SCAN_DAMAGED, "codes": []}, True
@@ -150,7 +151,7 @@ def _checked_scan(scan: dict) -> tuple[dict, list[str]]:
         damaged.append("pending")
     out["pending"] = pending
     if not (scan.get("mil") is None or isinstance(scan.get("mil"), bool)):   # 1 or "on" is not a MIL reading
-        out["mil"] = None
+        out["mil"], out["mil_status"] = None, SCAN_DAMAGED      # unknown because damaged, not because unread
         damaged.append("mil")
     details = scan.get("details")
     details = details if isinstance(details, list) else [] if details is None else None
@@ -202,8 +203,9 @@ def link_obd_recording(path: Path, session: NormalizedSession) -> None:
         return
     scan = meta.get("diagnostic_scan")
     if not isinstance(scan, dict):    # the recorder always scans first, so this is a damaged file
-        _not_linked(session, "scan_damaged", f"{sidecar.name} has no readable code scan "
-                                             f"(diagnostic_scan is {type(scan).__name__}).")
+        session.meta.notes.append(f"{OBD_LINK_NOTE} scan not restored (scan_damaged): {sidecar.name} matches this "
+                                  f"CSV but has no readable code scan (diagnostic_scan is {type(scan).__name__}). "
+                                  "The code scan and MIL are unknown; origin and counters are still linked.")
         damaged = None
     else:
         scan, damaged = _checked_scan(scan)
@@ -238,9 +240,10 @@ def link_obd_recording(path: Path, session: NormalizedSession) -> None:
 
 
 def obd_link_problem(notes: list[str]) -> str | None:
-    """Reason code of a sidecar that was not linked ('missing', 'unreadable', 'no_identity', 'mismatch')."""
+    """Reason code of a sidecar whose scan was not restored ('missing', 'unreadable', 'no_identity', 'mismatch',
+    or 'scan_damaged' when the sidecar matched but holds no readable scan)."""
     for note in notes:
-        m = re.match(re.escape(OBD_LINK_NOTE) + r" not linked \((\w+)\)", note)
+        m = re.match(re.escape(OBD_LINK_NOTE) + r" (?:not linked|scan not restored) \((\w+)\)", note)
         if m:
             return m.group(1)
     return None
