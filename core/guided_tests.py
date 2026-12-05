@@ -55,7 +55,9 @@ WARM_FOR_TRIM_C = 75.0
 
 MIN_HELD = 0.6                   # share of a step's samples that must meet its condition
 MOVING_KMH = 0.0                 # any speed above this is a moving car (REV-073): these tests are for a parked car
-RUNNING_RPM = 400                # above this the engine is running, so HOT_C is a danger at idle (REV-074)
+ENGINE_OFF_RPM = 0.0             # only 0 rpm is "engine off"; any rotation is running, a missing rpm is unknown
+#                                  (REV-074, Codex MSG-045: no general rpm limit proves a running engine)
+SPEED_COVER = 0.9                # share of a step's samples that must carry a speed to confirm "parked" (REV-073)
 
 GENERIC_NOTE = ("الحدود دي قيم عامة من مراجع الصيانة، مش من دليل عربيتك.",
                 "These limits are generic service values, not your car maker's.")
@@ -206,18 +208,43 @@ def _hot(test: str, temp: float) -> Verdict:
         {"coolant_c": temp}, [SOURCES["warmup"], SOURCES["ect_plateau"]])
 
 
+def _hot_unknown(test: str, temp: float) -> Verdict:
+    return Verdict(test, "unclear", (
+        (f"حرارة مية الموتور {temp:g} درجة، والعربية ما بعتتش اللفات، فالبرنامج مش عارف الموتور دايِر ولا لأ. "
+         "لو دايِر وقّفه دلوقتي، واستنى لما يبرد قبل ما تعيد الاختبار."),
+        (f"Coolant is at {temp:g} degC and the car sent no rpm, so the program cannot tell whether the engine is "
+         "running. If it is, stop it now, and let it cool before running the test again.")),
+        ("الحرارة عدّت 105. افحص المروحة ومستوى المية والثرموستات.",
+         "Coolant above 105 degC: check the fan, coolant level and thermostat."),
+        {"coolant_c": temp, "engine": "unknown"}, [SOURCES["warmup"], SOURCES["ect_plateau"]])
+
+
 def _danger(test: str, s: dict) -> Verdict | None:
-    """A sample that ends any test at once: the car is moving, or the engine is running too hot."""
+    """A sample that ends any test at once: the car is moving, or the coolant is too hot with the engine running
+    or with its state unknown. Only an engine reporting 0 rpm counts as off (heat soak after a drive is normal)."""
     speed, temp, rpm = s.get("speed_kmh"), s.get("coolant_temp_c"), s.get("rpm")
     if speed is not None and speed > MOVING_KMH:
         return _moving(test, speed)
-    if temp is not None and temp > HOT_C and rpm is not None and rpm > RUNNING_RPM:
-        return _hot(test, temp)
+    if temp is not None and temp > HOT_C:
+        if rpm is None:
+            return _hot_unknown(test, temp)
+        if rpm > ENGINE_OFF_RPM:
+            return _hot(test, temp)
     return None
 
 
 NO_SPEED = ("العربية ما بعتتش السرعة، فالبرنامج ما قدرش يتأكد إنها كانت واقفة.",
             "The car sent no speed, so the program could not confirm it was parked.")
+
+
+def _speed_gaps(test: str, samples_by_step: dict[str, list[dict]]) -> list[Step]:
+    """Steps where too few samples carried a speed to show the car stayed parked through them (REV-073)."""
+    gaps = []
+    for step in steps(test):
+        got = samples_by_step.get(step.key, [])
+        if got and sum(s.get("speed_kmh") is not None for s in got) < SPEED_COVER * len(got):
+            gaps.append(step)
+    return gaps
 
 
 def evaluate(test: str, samples_by_step: dict[str, list[dict]]) -> Verdict:
@@ -233,10 +260,15 @@ def evaluate(test: str, samples_by_step: dict[str, list[dict]]) -> Verdict:
     if stop is not None:
         return stop
     v = {"charging": _charging, "warmup": _warmup, "fuel_trim": _fuel_trim}[test](held)
-    # REV-073: a missing speed is not a zero speed. The result stands, and says that "parked" was not confirmed.
-    if v.status in ("ok", "attention", "problem") and not any(s.get("speed_kmh") is not None for s in every):
-        v.say = (f"{v.say[0]} {NO_SPEED[0]}", f"{v.say[1]} {NO_SPEED[1]}")
+    # REV-073: a missing speed is not a zero speed. The result stands, and says in which steps "parked" was not
+    # confirmed, so a speed that dropped out mid-step is not hidden by one zero earlier in the session.
+    gaps = _speed_gaps(test, samples_by_step)
+    if v.status in ("ok", "attention", "problem") and gaps:
+        ar = "، ".join(f"«{g.say[0]}»" for g in gaps)
+        en = ", ".join(f'"{g.say[1]}"' for g in gaps)
+        v.say = (f"{v.say[0]} {NO_SPEED[0]} (في خطوة {ar})", f"{v.say[1]} {NO_SPEED[1]} (in step {en})")
         v.numbers["parked"] = "not_confirmed"
+        v.numbers["speed_missing_steps"] = [g.key for g in gaps]
     return v
 
 

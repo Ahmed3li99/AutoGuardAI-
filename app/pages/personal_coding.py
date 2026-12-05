@@ -92,6 +92,17 @@ from app.personal.security_providers import (
     load_installed_unlockecu_db,
     summarize_unlock_capabilities,
 )
+from app.personal.setting_learner import (
+    Snapshot,
+    candidate_dids,
+    is_single_setting,
+    learned_option,
+    learned_pack,
+    module_fingerprint,
+    save_learned,
+)
+from app.personal.setting_learner import diff as learn_diff
+from app.personal.setting_learner import snapshot as learn_snapshot
 from app.personal.uds_client import (
     DEFAULT_ECU_TARGETS,
     Elm327Transport,
@@ -99,6 +110,7 @@ from app.personal.uds_client import (
     UdsClient,
     UdsNegativeResponse,
     UdsTransportError,
+    decode_ascii_did,
     list_serial_ports,
     probe_uds_adapter,
     scan_modules_uds,
@@ -459,6 +471,31 @@ class UdsCodingWidget(QWidget):
         self.sweep_btn = button(pick("مسح النطاق", "Sweep DIDs"), "", self.run_did_sweep)
         did_row.addWidget(self.sweep_btn)
         exp_lay.addWidget(did_w)
+
+        # Learn a setting from the owner's own car: read, change it from the car's screen, read again.
+        learn_w = QWidget()
+        learn_w.setObjectName("cardRow")
+        learn_row = QHBoxLayout(learn_w)
+        learn_row.setContentsMargins(0, 0, 0, 0)
+        learn_row.setSpacing(8)
+        learn_row.addWidget(QLabel(pick("اتعلّم إعداد من عربيتك (قراءة بس):", "Learn a setting from your car (read only):")))
+        self.learn_before_btn = button(pick("1. اقرا قبل", "1. Read before"), "", self.learn_before)
+        learn_row.addWidget(self.learn_before_btn)
+        self.learn_after_btn = button(pick("2. غيّره من شاشة العربية واقرا تاني", "2. Change it on the car, read again"),
+                                      "", self.learn_after)
+        self.learn_after_btn.setEnabled(False)
+        learn_row.addWidget(self.learn_after_btn)
+        self.learn_name = QLineEdit()
+        self.learn_name.setPlaceholderText(pick("اسم الإعداد، مثلًا: قفل تلقائي", "Setting name, e.g. auto lock"))
+        learn_row.addWidget(self.learn_name, 1)
+        self.learn_save_btn = button(pick("3. احفظه", "3. Save it"), "", self.learn_save)
+        self.learn_save_btn.setEnabled(False)
+        learn_row.addWidget(self.learn_save_btn)
+        exp_lay.addWidget(learn_w)
+        self._learn_before: Snapshot | None = None
+        self._learn_change: dict | None = None
+        self._learn_sw = ""
+        self.learned_path = self.packs_dir.parent / "coding_learned_options.json"
         exp_lay.addWidget(hline())
 
         sec_w = QWidget()
@@ -649,6 +686,109 @@ class UdsCodingWidget(QWidget):
                 lines.append(f"- {h['did']} ({h['length']}B): {h['hex']}  |  ASCII: {h['ascii']}")
         self.output.setPlainText("\n".join(lines))
         return hits
+
+    def _learn_snapshot(self) -> Snapshot | None:
+        tx_id, rx_id = self.read_did_ecu.currentData()
+        transport, _ = self._transport()
+
+        def read() -> Snapshot:
+            with UdsClient(transport, trace_hook=self._append_trace) as client:
+                snap = learn_snapshot(client, tx_id, rx_id, candidate_dids())
+                try:
+                    self._learn_sw = decode_ascii_did(client.read_did(0xF195))   # software version, not private
+                except (UdsTransportError, UdsNegativeResponse):
+                    self._learn_sw = ""
+                return snap
+        try:
+            snap = self._read_operation(transport, read)
+        except (OSError, ValueError, UdsTransportError, UdsNegativeResponse) as exc:
+            self._render_trace()
+            self.output.setPlainText(pick("القراءة فشلت، ومفيش حاجة اتغيرت في العربية:",
+                                          "Reading failed; nothing on the car was changed:") + f" {exc}")
+            return None
+        self._render_trace()
+        return snap
+
+    def learn_before(self) -> Snapshot | None:
+        """Step 1: read the module's values (0x22 only) before the owner changes a setting on the car."""
+        snap = self._learn_snapshot()
+        self._learn_before, self._learn_change = snap, None
+        self.learn_save_btn.setEnabled(False)
+        if snap is None:
+            self.learn_after_btn.setEnabled(False)
+            return None
+        self.learn_after_btn.setEnabled(bool(snap.values))
+        self.output.setPlainText(pick(
+            f"اتقرا {len(snap.values)} قيمة من {snap.tx_id}. دلوقتي غيّر إعداد واحد بس من شاشة العربية "
+            "(مثلًا القفل التلقائي)، وبعدين دوس «2».",
+            f"Read {len(snap.values)} values from {snap.tx_id}. Now change one setting on the car's own screen "
+            "(e.g. auto lock), then press 2.") if snap.values else pick(
+            "الوحدة دي ما ردتش بأي قيمة في النطاق ده. جرّب وحدة تانية.",
+            "This module returned no values in this range. Try another module."))
+        return snap
+
+    def learn_after(self) -> list[dict]:
+        """Step 2: read again and show exactly which value changed."""
+        if self._learn_before is None:
+            return []
+        snap = self._learn_snapshot()
+        if snap is None:
+            return []
+        try:
+            changes = learn_diff(self._learn_before, snap)
+        except ValueError as exc:
+            self.output.setPlainText(str(exc))
+            return []
+        single = is_single_setting(changes)
+        self._learn_change = changes[0] if single else None
+        self.learn_save_btn.setEnabled(single)
+        if not changes:
+            self.output.setPlainText(pick(
+                "مفيش ولا قيمة اتغيرت في الوحدة دي. يمكن الإعداد في وحدة تانية، أو ما اتغيرش فعلًا.",
+                "No value changed in this module. The setting may live in another module, or it did not change."))
+            return changes
+        lines = []
+        for c in changes:
+            parts = ", ".join(f"byte {b['byte']}: {b['before']} -> {b['after']} bits {b['bits']}" for b in c["bytes"])
+            lines.append(f"0x{c['did']:04X}: {bytes_to_hex(c['before'])} -> {bytes_to_hex(c['after'])} ({parts})")
+        head = pick("اتغيرت قيمة واحدة بس، يعني ده مكان الإعداد. اكتب اسمه ودوس «3».",
+                    "Exactly one value changed: that is where the setting lives. Name it and press 3.") if single else pick(
+            "اتغير أكتر من قيمة، فمش واضح أنهي الإعداد. رجّع الإعداد زي ما كان وكرر من «1».",
+            "More than one value changed, so the setting is unclear. Set it back and start again from 1.")
+        self.output.setPlainText(head + "\n" + "\n".join(lines))
+        return changes
+
+    def learn_save(self) -> dict | None:
+        """Step 3: keep it on this PC as a learned candidate. Writing it still needs approval and a backup."""
+        name = self.learn_name.text().strip()
+        if self._learn_change is None or self._learn_before is None or not name:
+            self.output.setPlainText(pick("اكتب اسم الإعداد الأول.", "Name the setting first."))
+            return None
+        tx_id, rx_id = self._learn_before.tx_id, self._learn_before.rx_id
+        module = self.read_did_ecu.currentText().split(" ", 1)[0]
+        option = learned_option(name, name, self._learn_change, tx_id, rx_id, module,
+                                module_fingerprint(self._learn_sw.encode(), module.encode()),
+                                "owner changed it from the car's own settings screen; read before and after")
+        option["software_version"] = self._learn_sw
+        path = save_learned(self.learned_path, option)
+        self.learn_save_btn.setEnabled(False)
+        if not self._learn_sw:
+            self.output.setPlainText(pick(
+                f"اتحفظ «{name}» في {path}، بس الوحدة ما بعتتش إصدار برنامجها (F195)، فمش هيبقى حزمة تتكتب.",
+                f"Saved \"{name}\" to {path}, but the module sent no software version (F195), so it cannot become "
+                "a writable pack."))
+            return option
+        pack_path = self.packs_dir.parent / "learned_packs" / f"{option['id']}.json"
+        pack_path.parent.mkdir(parents=True, exist_ok=True)
+        pack_path.write_text(json.dumps(learned_pack(option, self._learn_sw), ensure_ascii=False, indent=2),
+                             encoding="utf-8")
+        if self.import_pack_file(pack_path):
+            self.output.setPlainText(pick(
+                f"اتحفظ «{name}» واتعمل حزمة تجريبية. ده متعلَّم من عربيتك بس لسه مش معتمد للكتابة: "
+                "علشان يتكتب على العربية دوس «اعتمد للعربية»، والبرنامج هياخد نسخة احتياطية ويقرا بعد الكتابة.",
+                f"Saved \"{name}\" as a simulation pack. Learned from your car, not yet approved for writing: to "
+                "write it, press Approve for car; the app keeps a backup and reads back after writing."))
+        return option
 
     def request_security_seed(self) -> bytes | None:
         tx_id, rx_id = self.read_did_ecu.currentData()

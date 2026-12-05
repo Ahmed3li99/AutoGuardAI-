@@ -164,3 +164,39 @@ def test_a_dangerous_temperature_ends_the_test_at_once_rev074():
     off = g.GuidedRun("charging")
     off.feed(0.0, {"control_module_voltage": 12.6, "rpm": 0, "coolant_temp_c": 108.0})
     assert off.verdict is None
+
+
+def test_a_speed_that_drops_out_mid_step_is_not_called_parked_rev073():
+    """Codex, 5 Dec: one zero speed at the start, then no speed through every later sample, gave ok with no note."""
+    run = g.GuidedRun("fuel_trim")
+    t = 0.0
+    for step in g.steps("fuel_trim"):
+        rpm = 750 if step.key == "idle" else 2500
+        while run.step is not None and run.step.key == step.key:
+            values = {"rpm": rpm, "coolant_temp_c": 90.0, "short_fuel_trim_pct": 1.0, "long_fuel_trim_pct": 1.0}
+            if t == 0.0:
+                values["speed_kmh"] = 0.0
+            run.feed(t, values)
+            t += 1.0
+    v = run.verdict
+    assert v is not None and v.status == "ok"
+    assert v.numbers["parked"] == "not_confirmed" and v.numbers["speed_missing_steps"] == ["idle", "rpm_2500"]
+    assert g.NO_SPEED[0] in v.say[0] and g.NO_SPEED[1] in v.say[1]
+
+
+@pytest.mark.parametrize("rpm, status", [(1, "problem"), (400, "problem"), (401, "problem"), (None, "unclear")])
+def test_a_hot_engine_ends_the_test_unless_it_reports_zero_rpm_rev074(rpm, status):
+    """Codex, MSG-045: 400 rpm is no general proof the engine runs. Any rotation is running; a missing rpm is
+    unknown and still stops the instructions, with the advice to stop the engine and let it cool."""
+    run = g.GuidedRun("warmup")
+    values = {"coolant_temp_c": 120.0, "speed_kmh": 0.0}
+    if rpm is not None:
+        values["rpm"] = rpm
+    run.feed(0.0, values)
+    assert run.verdict is not None and run.verdict.status == status and run.step is None
+    assert "وقّف" in run.verdict.say[0] and "stop" in run.verdict.say[1].lower()
+    if rpm is None:
+        assert run.verdict.numbers["engine"] == "unknown"
+    off = g.GuidedRun("warmup")
+    off.feed(0.0, {"coolant_temp_c": 120.0, "speed_kmh": 0.0, "rpm": 0})
+    assert off.verdict is None                                   # 0 rpm: engine off, heat soak

@@ -1,0 +1,29 @@
+{
+ "experiment": "TabPFN v2 expected-range candidate, development cars only (MSG-004)",
+ "split_sha256": "1548ad1223f26a8f1d2f264b50ed0d61d30797476d5a2a3fd7d9018e2b7d2237",
+ "limits": {
+  "ms_per_minute": 5.0,
+  "extra_ram_mb": 300.0,
+  "weights_mb": 50.0
+ },
+ "cost": {
+  "fit_s": 387.9281880999988,
+  "predict_ms_per_recording_minute": 3706.9832399996812,
+  "extra_ram_mb": 2966.67578125,
+  "context_rows": 10000,
+  "train_rows_available": 870656,
+  "checkpoints": [
+   {
+    "file": "C:\\Users\\AhmedAli\\AppData\\Roaming\\tabpfn\\tabpfn-v2-regressor.ckpt",
+    "bytes": 44390977,
+    "sha256": "2ab5a07d5c41dfe6db9aa7ae106fc6de898326c2765be66505a07e2868c10736"
+   }
+  ],
+  "passes": {
+   "time": false,
+   "ram": false,
+   "weights": true
+  }
+ },
+ "final_test": "not loaded"
+}

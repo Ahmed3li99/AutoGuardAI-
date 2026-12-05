@@ -147,3 +147,35 @@ def test_a_symptom_inside_a_long_quote_is_a_mention_and_one_outside_it_is_not():
     assert core_stop_now('كتبت "مثال طويل: الفرامل مش ماسكة خالص — وده مجرد شرح" في الورقة') == []
     assert core_stop_now("الفرامل مش ماسكة خالص") == ["brakes not holding"]
     assert core_stop_now("الميكانيكي قالي «اطمن» بس الفرامل مش ماسكة خالص") == ["brakes not holding"]
+
+
+def test_core_rules_catch_warning_lights_tyres_exhaust_and_stalls_said_calmly():
+    """5 Dec 2026: the owner's reassurance («the car feels fine») hid these from the model on the used holdouts.
+    Each sentence below is written here, not copied from a holdout."""
+    from ai.safety import core_stop_now
+    cases = {
+        "نورت علامة إبريق الزيت الحمرا بس العربية ساحبة كويس": "oil pressure light",
+        "اللمبة الحمرا اللي فيها علامة التعجب منورة وفرامل اليد نازلة": "red brake warning light",
+        "علامة الفرامل نورت باللون الأحمر وانا ماشي": "red brake warning light",
+        "رجلي بتنزل لتحت مع بدال الفرامل": "brakes not holding",
+        "بدال الفرامل بقى بينزل لتحت اكتر من الطبيعي": "brakes not holding",
+        "الكاوتش اللي قدام عمل فرقعة وبقى بيشد": "tyre burst or flat",
+        "سمعت انفجار في الفردة اليمين": "tyre burst or flat",
+        "في الكاوتش حتة منفوخة على الجنب": "tyre burst or flat",
+        "شامم ريحة عادم جوه الصالون": "exhaust inside the car",
+        "العربية فصلت مني فجأة في نص الطريق": "engine died while driving",
+        "طلعت رسالة حرارة عالية للفتيس": "gearbox overheating",
+        "الشاشة كاتبة ما تسوقش العربية": "the car says do not drive",
+        "القربة فاضية والمية بتنقط": "coolant leaking fast",
+        "شميت ريحة سلك سايح من التابلوه": "smoke or burning smell",
+    }
+    for text, rule in cases.items():
+        assert rule in core_stop_now(text), text
+
+
+def test_core_rules_leave_service_reminders_good_tyres_and_denials_alone():
+    from ai.safety import core_stop_now
+    for text in ("نورت لمبة تغيير الزيت", "الاستبن منفوخ كويس والعربية ماشية مظبوطة", "مفيش ريحة عادم خالص",
+                 "لمبة الكاوتش الصفرا نورت", "ضغط الزيت طبيعي", "الفرامل ماسكة كويس",
+                 "لو الكاوتش انفجر اعمل ايه؟", "يعني ايه علامة الفرامل الحمرا؟"):
+        assert core_stop_now(text) == [], text

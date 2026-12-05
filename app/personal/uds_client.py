@@ -212,8 +212,11 @@ def parse_elm_can_lines(lines: list[str], expected_rx: str) -> bytes:
 
 
 ELM327_READ_SERVICES = frozenset({0x19, 0x22})
-# A plain ELM327 sends one CAN single frame per request, so at most 7 UDS bytes.
+# An ELM327 formats one CAN single frame per request, so at most 7 UDS bytes. A longer request is
+# sent frame by frame with auto-formatting off (Elm327Transport._send_long, ISO 15765-2 multi-frame).
 ELM327_MAX_REQUEST_BYTES = 7
+ISO_TP_PAD = 0xAA          # fills a frame we build to 8 bytes; ISO 15765-2 leaves the value free
+_FC_WAIT_LIMIT = 3         # flow-control "wait" frames accepted before giving up
 _SINGLE_USE_SERVICES = frozenset({0x11, 0x2E, 0x2F, 0x31})
 
 
@@ -344,10 +347,6 @@ class Elm327Transport:
             raise UdsTransportError("المنفذ غير مفتوح.")
         if not payload or len(payload) > 4095:
             raise ValueError("طول رسالة UDS غير صالح.")
-        if len(payload) > ELM327_MAX_REQUEST_BYTES:
-            raise UdsTransportError(
-                "محوّل ELM327 بيبعت لحد 7 بايت في الرسالة الواحدة، والأمر ده أطول. مفيش أمر اتبعت."
-            )
         if payload[0] not in ELM327_READ_SERVICES:
             permit = self.write_permit
             reason = (
@@ -358,10 +357,91 @@ class Elm327Transport:
                 raise UdsTransportError(reason)
             if payload[0] in _SINGLE_USE_SERVICES:
                 permit.used.add(payload)
+        if len(payload) > ELM327_MAX_REQUEST_BYTES:
+            return self._send_long(payload)
         self._ser.reset_input_buffer()
         self._ser.write((payload.hex().upper() + "\r").encode("ascii"))
         lines = self._read_until_prompt()
         return parse_elm_can_lines(lines, self._rx_id)
+
+    def _raw_frame(self, frame: bytes) -> list[str]:
+        """Send one CAN frame as given (auto-formatting off), padded to 8 bytes."""
+        self._ser.reset_input_buffer()
+        padded = frame + bytes([ISO_TP_PAD]) * (8 - len(frame))
+        self._ser.write((padded.hex().upper() + "\r").encode("ascii"))
+        lines = self._read_until_prompt()
+        joined = "".join("".join(lines).split()).upper()
+        if joined == "?" or any(err in joined for err in ("CANERROR", "BUFFERFULL", "BUSERROR", "STOPPED", "ERROR")):
+            raise UdsTransportError(f"ELM327 error: {' '.join(lines)}")
+        return lines
+
+    def _flow_control(self, lines: list[str]) -> tuple[int, float]:
+        """(block size, separation time in seconds) from the module's flow-control frame. "Wait" frames that the
+        adapter showed before it are skipped (up to _FC_WAIT_LIMIT); a module that only says wait is a failure."""
+        waits = 0
+        for line in lines:
+            tokens = "".join(line.split()).upper()
+            if not tokens.startswith(self._rx_id) or len(tokens) < len(self._rx_id) + 6:
+                continue
+            data = bytes.fromhex(tokens[len(self._rx_id):len(self._rx_id) + 6])
+            if data[0] >> 4 != 3:
+                continue
+            flag = data[0] & 0x0F
+            if flag == 1:
+                waits += 1
+                if waits > _FC_WAIT_LIMIT:
+                    break
+                continue
+            if flag != 0:
+                raise UdsTransportError("الوحدة رفضت طول الرسالة (overflow)، ومفيش أمر اتنفذ لأن الرسالة ما كملتش.")
+            st = data[2]
+            sep = st / 1000 if st <= 0x7F else (st - 0xF0) / 10000 if 0xF1 <= st <= 0xF9 else 0.127
+            return data[1], sep
+        if waits:
+            raise UdsTransportError("الوحدة فضلت تقول استنى، ومفيش أمر اتنفذ لأن الرسالة ما كملتش.")
+        raise UdsTransportError("الوحدة ما ردتش بإذن تكملة الرسالة الطويلة، ومفيش أمر اتنفذ لأن الرسالة ما كملتش.")
+
+    def _send_long(self, payload: bytes) -> bytes:
+        """A request longer than one frame (ISO 15765-2): the first frame, the module's flow control, then the
+        consecutive frames, with auto-formatting off. Only the frame that ends a block or the message waits for
+        an answer. Auto-formatting and answers are switched back on whatever happens. If the message stops
+        before its last frame, the module discards it; after the last frame the result is read from its answer."""
+        try:
+            self._at("ATCAF0")
+        except UdsTransportError as exc:
+            raise UdsTransportError("المحوّل ده ما بيقبلش إرسال رسالة طويلة (ATCAF0)، ومفيش أمر اتبعت.") from exc
+        answers_on = True
+        try:
+            n = len(payload)
+            lines = self._raw_frame(bytes([0x10 | (n >> 8), n & 0xFF]) + payload[:6])
+            control = self._flow_control(lines)
+            chunks = [payload[i:i + 7] for i in range(6, n, 7)]
+            index = 0
+            while True:
+                block, sep = control
+                sent = 0
+                while index < len(chunks):
+                    frame = bytes([0x20 | ((index + 1) % 16)]) + chunks[index]
+                    index += 1
+                    sent += 1
+                    ends = index == len(chunks) or (block and sent == block)
+                    if ends != answers_on:
+                        self._at("ATR1" if ends else "ATR0")
+                        answers_on = ends
+                    lines = self._raw_frame(frame)
+                    if index == len(chunks):
+                        return parse_elm_can_lines(lines, self._rx_id)
+                    if ends:
+                        control = self._flow_control(lines)
+                        break
+                    if sep:
+                        time.sleep(sep)
+        finally:
+            for cmd in (() if answers_on else ("ATR1",)) + ("ATCAF1",):
+                try:
+                    self._at(cmd)
+                except UdsTransportError:
+                    pass
 
     def read_voltage(self) -> float | None:
         """Read OBD pin-16 battery voltage via ATRV before any coding session."""
