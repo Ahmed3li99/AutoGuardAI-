@@ -25,10 +25,10 @@ from typing import Callable
 import pandas as pd
 
 from core.analytics.context import RUNNING_RPM
-from core.coverage import live_coverage
+from core.coverage import counter_coverage, live_coverage
 from core.data_sources.base import DataSourceError, Reading, SourceCapabilities, VehicleDataSource
 from core.data_sources.serial_connection import SerialConnectionError, discover_serial_ports, serial_port_lease
-from core.schema import TIME_COL, DataOrigin, NormalizedSession, SessionMetadata, TimeBasis
+from core.schema import LIVE_SNAPSHOT_NOTE, TIME_COL, DataOrigin, NormalizedSession, SessionMetadata, TimeBasis
 
 # python-OBD command name -> (canonical field, pint unit string for .to())
 READ_ONLY_PIDS: dict[str, tuple[str, str]] = {
@@ -44,6 +44,9 @@ READ_ONLY_PIDS: dict[str, tuple[str, str]] = {
     "CONTROL_MODULE_VOLTAGE": ("control_module_voltage", "volt"),
     "BAROMETRIC_PRESSURE": ("baro_pressure_kpa", "kilopascal"),
     "AMBIANT_AIR_TEMP": ("ambient_air_temp_c", "degC"),  # python-OBD spelling
+    # Mode 01 PIDs 06 and 07 (SAE J1979), bank 1: the guided fuel-mixture test (core/guided_tests.py) reads them.
+    "SHORT_FUEL_TRIM_1": ("short_fuel_trim_pct", "percent"),
+    "LONG_FUEL_TRIM_1": ("long_fuel_trim_pct", "percent"),
 }
 
 # T8b: distance counters, read once at connection. python-OBD command name -> counter key. Each keeps its
@@ -693,7 +696,24 @@ class OBDDataSource(VehicleDataSource):
 
     # ---- VehicleDataSource ------------------------------------------
     def read_session(self) -> NormalizedSession:
-        rows = [{TIME_COL: r.t_s, **r.values} for r in self.recorded]
+        return self._session_from(*self._snapshot())
+
+    def _snapshot(self) -> tuple[list[Reading], dict, dict]:
+        """Rows, request counts and raw samples copied together under the recording lock (REV-049): a save while
+        the reader thread polls never pairs rows from one moment with counts from another."""
+        with self._record_lock:
+            return list(self.recorded), deepcopy(self.pid_counts), deepcopy(self.pid_samples)
+
+    def live_snapshot(self) -> NormalizedSession:
+        """What the open connection has read so far, as a session that is never saved: the mechanic can be asked
+        while the car is still connected. The readings are copied under the recording lock, so the connection
+        and any recording go on untouched."""
+        session = self._session_from(*self._snapshot())
+        session.meta.notes.append(LIVE_SNAPSHOT_NOTE)
+        return session
+
+    def _session_from(self, readings: list[Reading], pid_counts: dict, pid_samples: dict) -> NormalizedSession:
+        rows = [{TIME_COL: r.t_s, **r.values} for r in readings]
         df = pd.DataFrame(rows, columns=[TIME_COL, *[f for f, _ in READ_ONLY_PIDS.values()]]
                           ).dropna(axis=1, how="all")
         if TIME_COL not in df:
@@ -709,10 +729,11 @@ class OBDDataSource(VehicleDataSource):
             origin, basis, name = DataOrigin.LIVE_OBD, TimeBasis.ABSOLUTE, self._source_name()
             # The session itself came from a real car: say so, and keep the reader's limits in the coverage record.
             notes = ["Live OBD-II recording from a real vehicle (ELM327-type adapter, generic OBD-II reads only)."]
-        with self._record_lock:
-            coverage = live_coverage({n: f for n, (f, _) in READ_ONLY_PIDS.items()}, list(self._commands),
-                                     self.pid_counts, self.vin_status)
-            coverage["raw_samples"] = {READ_ONLY_PIDS[n][0]: deepcopy(s) for n, s in self.pid_samples.items()}
+        coverage = live_coverage({n: f for n, (f, _) in READ_ONLY_PIDS.items()}, list(self._commands),
+                                 pid_counts, self.vin_status)
+        coverage["raw_samples"] = {READ_ONLY_PIDS[n][0]: s for n, s in pid_samples.items()}
+        coverage["counters"] = counter_coverage(
+            self.vehicle_counters, {key: f"PID {COUNTER_REQUESTS[name][0].decode()[2:]}" for name, key in COUNTER_PIDS.items()})
         if _stuck_at_zero(df, "fuel_level_pct"):
             # Kept as read, never replaced: the flag tells the reader this 0 % may be the car's way of not reporting.
             coverage["signals"]["fuel_level_pct"]["flag"] = "stuck_at_zero_while_running"

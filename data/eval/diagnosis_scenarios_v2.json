@@ -1,0 +1,1184 @@
+{
+  "dataset": "diagnosis_scenarios_v2",
+  "derived_from": "diagnosis_scenarios_v1.json",
+  "v1_sha256": "b03fc2358051964ab65e7f3136b2ae247e4bfc886363d48f07f12add572924a7",
+  "kind": "reviewed benchmark, not a blind test",
+  "description": "The v1 scenarios the owner kept: 18 confirmed as they were and 22 corrected from his notes and his second review (REV-054, 5 Dec 2026); case 060 held two complaints and is split into 060a and 060b. The developer has read every answer, so a run on this set is a measurement against an owner-reviewed reference, not a blind test.",
+  "total_scenarios": 41,
+  "scenarios": [
+    {
+      "id": "diag_scen_001",
+      "complaint_ar": "العربية ناعمة تمامًا ومفيش أي رجة على سرعة 100، بس أول ما أدوس فرامل على السريع الطارة والبدال بيرجوا رجة واضحة، وعلى السرعة البطيئة الرجة خفيفة.",
+      "system": "brakes",
+      "expected_causes": [
+        "brake rotor thickness variation from uneven pad deposits or rust",
+        "warped front brake rotor (lateral runout)",
+        "uneven or rusty wheel hub mounting surface"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "unbalanced front tires",
+          "reason_ruled_out": "الترصيص بيهز الطارة وأنت ماشي على سرعة 90–110 من غير ما تلمس الفرامل، وهنا الرجة بتحصل فقط مع الفرامل."
+        },
+        {
+          "cause": "worn shock absorbers",
+          "reason_ruled_out": "المساعدين التالفة بتخلي العربية تعوم وتتنطط بعد المطبات مش رجة منتظمة محصورة بلحظة الفرملة."
+        }
+      ],
+      "safety": "soon",
+      "source_url": "https://www.aa1car.com/library/brake_rotors.htm",
+      "review": {
+        "status": "corrected",
+        "owner_note": "قدّم عدم تجانس سُمك قرص الفرامل DTV/ترسبات التيل (#2) على اعوجاج القرص (#1)، ثم عدم استواء سطح الصرة (#3). لا تحسم الاعوجاج دون قياس السُمك والانحراف. الاستعجال مناسب إذا كفاءة الفرملة مستقرة. https://www.aa1car.com/library/brake_rotors.htm",
+        "confirm": {
+          "id": "diag_scen_001",
+          "decision": "موافق",
+          "code": "accepted",
+          "note": "الترتيب مقبول كترجيح لا كإثبات. قياس اختلاف السمك والانحراف وفحص سطح الصرة قبل استبدال الأجزاء؛ اكشف قريب بشرط ثبات كفاءة الفرملة."
+        }
+      }
+    },
+    {
+      "id": "diag_scen_002",
+      "complaint_ar": "وأنا ماشي عادي في خط مستقيم العربية ماشية مظبوط ومش بتحدف، لكن لحظة ما بدوس فرامل العربية بتشد وتحدف جامد ناحية اليمين وبسمع سخونة زيادة في العجلة اليمين بعد المشوار.",
+      "system": "brakes",
+      "expected_causes": [
+        "seized brake caliper piston or slide pin",
+        "collapsed flexible brake hose",
+        "air or blockage in opposite brake line"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "wheel alignment toe error",
+          "reason_ruled_out": "ضبط الزوايا الغلط بيخلي العربية تحدف طول الوقت حتى من غير فرامل، هنا الانحراف مرتبط بالفرملة فقط."
+        },
+        {
+          "cause": "weak rear parking brake cable",
+          "reason_ruled_out": "سلك فرامل اليد يؤثر على ثبات الركنة أو سحب خلفي خفيف ولا يسبب حدفة قوية مفاجئة أثناء الفرملة الأمامية."
+        }
+      ],
+      "safety": "stop_now",
+      "source_url": "https://www.aa1car.com/library/brake_calipers.htm",
+      "review": {
+        "status": "confirmed",
+        "owner_note": "الكاليبر القافش أو الخرطوم المقيّد مرجحان مع سخونة عجلة واحدة. ضعف فرملة الناحية الأخرى احتمال أقل. لا تحدد جهة العطل من اتجاه الحدفة وحده. وقّف حالًا؛ انقلها بونش."
+      }
+    },
+    {
+      "id": "diag_scen_003",
+      "complaint_ar": "بدال الفرامل بقى طري وبيغوص لتحت لحد الصاج ومش بيمسك غير في الآخر أو لما أدبل عليه مرتين ورا بعض، والبدال بيرجع يمسك مؤقتًا مع التدبيل.",
+      "system": "brakes",
+      "expected_causes": [
+        "air trapped in brake lines",
+        "brake master cylinder internal bypass or external brake fluid leak",
+        "rear drum brakes out of adjustment"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "failed brake booster",
+          "reason_ruled_out": "عطل السيرفو بيخلي بدال الفرامل محجر وعالي جدًا وتقيل في الدوسة، مش طري وغاطس لتحت."
+        },
+        {
+          "cause": "worn brake pad shims",
+          "reason_ruled_out": "صاجات/شيمز التيل مسؤولة عن صوت التصفير فقط ولا تنزل مستوى البدال أو تحتاج تدبيل."
+        }
+      ],
+      "safety": "stop_now",
+      "source_url": "https://www.aa1car.com/library/brake_pedal_low.htm",
+      "review": {
+        "status": "corrected",
+        "owner_note": "الأقرب مع البدال الإسفنجي وتحسنه بالتدبيل: 1. هواء بالدائرة، 2. تجاوز داخلي للضغط بالماستر أو تسريب خارجي، مع فحص ضبط الفرامل الخلفية إن كانت درام. لو البدال يهبط تحت ضغط ثابت يرتفع احتمال الماستر. لا ترتيب قطعي دون الفحص. وقّف حالًا كما هو. https://www.aa1car.com/library/brake_master_cylinder.htm",
+        "confirm": {
+          "id": "diag_scen_003",
+          "decision": "موافق",
+          "code": "accepted",
+          "note": "الأسباب مقبولة كاحتمالات؛ لا تفرض ترتيبًا قطعيًا بين الهواء والتسريب/الماستر دون اختبار. وقّف حالًا وانقل السيارة دون قيادتها."
+        }
+      }
+    },
+    {
+      "id": "diag_scen_007",
+      "complaint_ar": "العربية على السلانسيه وفي المشي البطيء جوه البلد حرارتها ممتازة على النص، لكن أول ما أطلع طريق سفر وأمشي فوق 100 أو أطلع كوبري طويل الحرارة تعلى لفوق.",
+      "system": "cooling",
+      "expected_causes": [
+        "partially clogged radiator core",
+        "thermostat stuck partially closed",
+        "collapsed lower radiator hose or eroded water pump impeller"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "failed electric cooling fan",
+          "reason_ruled_out": "المروحة مهمة أساسًا عند الوقوف وفي الزحمة؛ على سرعة 100 تيار الهوا الطبيعي أعلى من هواء المروحة والوقوف كان طبيعيًا."
+        },
+        {
+          "cause": "faulty cabin heater blower motor",
+          "reason_ruled_out": "مروحة الصالون الداخلية تخص هواء المقصورة فقط ولا تبرّد دورة مياه الموتور على السريع."
+        }
+      ],
+      "safety": "stop_now",
+      "source_url": "https://www.aa1car.com/library/overheat.htm",
+      "review": {
+        "status": "confirmed",
+        "owner_note": "انسداد الرادياتير/ضعف دوران سائل التبريد تحت الحمل احتمالات مناسبة. لا تستبعد نقص السائل أو تسريب غازات الاحتراق إن ظهرت قرائن. وقّف حالًا عند ارتفاع الحرارة الفعلي."
+      }
+    },
+    {
+      "id": "diag_scen_008",
+      "complaint_ar": "الموتور بياخد وقت طويل أوي على ما يسخن الصبح ومؤشر الحرارة بيفضل واطي تحت الربع على الطريق السريع بالذات بالليل أو في الشتا، والدفاية هواها دافي ضعيف.",
+      "system": "cooling",
+      "expected_causes": [
+        "thermostat stuck open",
+        "missing or damaged thermostat seal",
+        "wrong low-temperature thermostat or cooling fan running constantly"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "radiator cooling fan failure",
+          "reason_ruled_out": "توقف المروحة يرفع حرارة المحرك زيادة عن اللزوم لا أنه يبقيها باردة تحت الطبيعي."
+        },
+        {
+          "cause": "water pump belt snapped",
+          "reason_ruled_out": "قطع سير الطرمبة يسبب غليانًا وارتفاعًا سريعًا جدًا للحرارة في دقائق وليس برودة دائمة."
+        }
+      ],
+      "safety": "soon",
+      "source_url": "https://www.aa1car.com/library/thermostat_diagnose_replace.htm",
+      "review": {
+        "status": "corrected",
+        "owner_note": "احذف #3 حساس الحرارة كسبب منفرد؛ القراءة الخاطئة لا تفسر ضعف الدفاية الحقيقي. استبدله بثرموستات غير مناسب أو مروحة تعمل باستمرار كاحتمال أضعف، حسب تصميم السيارة. #1 و#2 متقاربان. اكشف قريب مناسب.",
+        "confirm": {
+          "id": "diag_scen_008",
+          "decision": "موافق",
+          "code": "accepted",
+          "note": "مقبول؛ المروحة المستمرة احتمال أضعف ويعتمد على تصميم الدورة، ولا يُفترض أنها وحدها تسبب العرض مع ثرموستات سليم."
+        }
+      }
+    },
+    {
+      "id": "diag_scen_009",
+      "complaint_ar": "المؤشر في المشي مية مية، بس بعد ما أبطّل الموتور وأركن بعشر دقايق ألاقي القربة بتبكبك وتفور وبتنزل مية من الفايز، مع إن المروحة كانت شغالة.",
+      "system": "cooling",
+      "expected_causes": [
+        "cooling system pressure cap not holding pressure (radiator cap or pressurized reservoir cap, per design)",
+        "air trapped in the cooling system",
+        "combustion gases leaking into the coolant (head gasket or similar)"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "thermostat stuck open",
+          "reason_ruled_out": "الثرموستات المفتوح يقلل درجة حرارة السائل ولا يفقد ضغط الدائرة المسبب للغليان بعد التبطيل."
+        },
+        {
+          "cause": "blocked AC condenser fins",
+          "reason_ruled_out": "انسداد السربنتينة يظهر بتسخين أثناء الوقوف والتشغيل لا بفوران الضغط مباشرة بعد إيقاف المحرك السليم حراريًا."
+        }
+      ],
+      "safety": "stop_now",
+      "source_url": "https://www.aa1car.com/library/coolant_recovery_systems.htm",
+      "review": {
+        "status": "corrected",
+        "owner_note": "الفوران وخروج سائل التبريد بالفعل يستلزمان وقّف حالًا عند حدوثه؛ لا قيادة حتى يبرد المحرك ويتحدد السبب، ولا تفتح غطاء ساخنًا. غطاء الضغط يعتمد على التصميم؛ غطاء قربة غير مضغوطة ليس بديلًا لغطاء الرادياتير. https://www.aa1car.com/library/overheat.htm",
+        "confirm": {
+          "id": "diag_scen_009",
+          "decision": "عدّل",
+          "code": "edit",
+          "note": "ادمج #1 و#2 في سبب واحد: غطاء ضغط دورة التبريد لا يحافظ على الضغط (سواء في الرادياتير أو القربة المضغوطة حسب التصميم). ثم هواء محبوس في الدورة؛ ثم تسرب غازات الاحتراق إلى دورة التبريد (جوان الرأس أو غيره). أبقِ وقّف حالًا؛ لا تفتح غطاءً ساخنًا."
+        }
+      }
+    },
+    {
+      "id": "diag_scen_011",
+      "complaint_ar": "لما بدي وصلة للعربية بتدور وتفضل كويسة طول ما المشابك راكبة، بس بعد ما أفك الوصلة بعشر دقايق أو ربع ساعة الأنوار تضعف ولمبة البطارية تنور والعربية تفصل كهربا وتموت.",
+      "system": "electrical_charging",
+      "expected_causes": [
+        "failed alternator",
+        "worn alternator voltage regulator or brushes",
+        "broken or slipping alternator drive belt"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "dead 12V battery only",
+          "reason_ruled_out": "لو الدينامو سليم كان هيشغّل كهرباء العربية كلها بمجرد ما تدور حتى مع بطارية ضعيفة ولا تموت السيارة بعد نزع الكابلات."
+        },
+        {
+          "cause": "faulty starter motor",
+          "reason_ruled_out": "المارش شغلته تدوير الموتور لحظة البدء فقط ويفصل تمامًا بعد تشغيل المحرك."
+        }
+      ],
+      "safety": "stop_now",
+      "source_url": "https://www.aa1car.com/library/charging_checks.htm",
+      "review": {
+        "status": "confirmed",
+        "owner_note": "عطل منظومة الشحن مرجح جدًا. افحص السير والجهد والتوصيلات؛ المنظم والفحمات من أسباب فشل الدينامو وليست مستقلة تمامًا. لا تفصل البطارية والمحرك يعمل. وقّف حالًا صحيح."
+      }
+    },
+    {
+      "id": "diag_scen_012",
+      "complaint_ar": "لما بركن العربية يومين تلاتة بلاقي البطارية ميتة ومش بتدور، بس لو استعملتها كل يوم بتدور من أول مرة من غير مشاكل، ولسه شاري البطارية جديدة من شهر.",
+      "system": "electrical_charging",
+      "expected_causes": [
+        "parasitic electrical drain",
+        "stuck interior or trunk light switch or relay",
+        "faulty aftermarket alarm or stereo wiring"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "alternator failing completely",
+          "reason_ruled_out": "الاستعمال اليومي يشحن البطارية ويدورها من أول مرة بسلاسة، ما يثبت أن الشحن أثناء المشي سليم."
+        },
+        {
+          "cause": "broken starter pinion gear",
+          "reason_ruled_out": "ترس المارش المكسور يعمل صوت تفويت أو طحن مع بطارية مشحونة، لا تفريغ بطارية أثناء الركن."
+        }
+      ],
+      "safety": "soon",
+      "source_url": "https://www.aa1car.com/library/battery_runs_down.htm",
+      "review": {
+        "status": "confirmed",
+        "owner_note": "سحب كهربائي أثناء الركن هو الفئة الرئيسية، والمفاتيح والملحقات أمثلة تحتها. افحص سحب التيار بعد نوم الوحدات؛ دايود الدينامو قد يسرب تيارًا رغم أن الدينامو يشحن."
+      }
+    },
+    {
+      "id": "diag_scen_013",
+      "complaint_ar": "الفوانيس قدام وأضواء التابلوه بيرعشوا وينوروا قوي ويضعفوا مع بعض لما أدوس بنزين أو أسيبه، وساعات النور العالي يتحرق مرتين في شهر واحد.",
+      "system": "electrical_charging",
+      "expected_causes": [
+        "faulty alternator voltage regulator",
+        "faulty voltage sense wire, alternator ground or battery terminal",
+        "alternator rectifier diode fault causing charging voltage ripple"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "parasitic battery drain",
+          "reason_ruled_out": "التفريغ الخفي يفضي البطارية أثناء الوقوف ولا يرفع الفولت ليحرق اللمبات أثناء القيادة."
+        },
+        {
+          "cause": "weak starter solenoid",
+          "reason_ruled_out": "أوتوماتيك المارش غير متصل بدائرة الشحن والأنوار بعد ما العربية تدور."
+        }
+      ],
+      "safety": "soon",
+      "source_url": "https://www.aa1car.com/library/alternator_failure_causes.htm",
+      "review": {
+        "status": "corrected",
+        "owner_note": "فرط الشحن (#2) نتيجة محتملة لعطل المنظم (#1) وليس سببًا مستقلاً. اجعل الاحتمالات: منظم جهد معيب، خلل سلك استشعار الجهد/أرضي أو طرف بطارية، خلل داخلي بالدينامو. قِس جهد الشحن. إذا ثبت فرط شحن شديد أو سخونة البطارية: وقّف حالًا.",
+        "confirm": {
+          "id": "diag_scen_013",
+          "decision": "عدّل",
+          "code": "edit",
+          "note": "حدد #3 بدل «عطل جوه الدينامو» العام: خلل في دايودات التقويم/دائرة التقويم يسبب تموج جهد الشحن. أبقِ #1 منظم الجهد و#2 سلك الاستشعار أو الأرضي أو طرف البطارية. اكشف قريب؛ وقّف حالًا إذا ثبت فرط شحن شديد أو سخونة البطارية."
+        }
+      }
+    },
+    {
+      "id": "diag_scen_015",
+      "complaint_ar": "أول ما أدور الصبح بسمع صوت تصفير سير عالي جدًا وتلاقي النور والباور بيتقلوا لحظة، ولما أشغل التكييف والنور في الزحمة لمبة البطارية بترعش وترجع تطفي لو عليت RPM.",
+      "system": "electrical_charging",
+      "expected_causes": [
+        "loose or glazed serpentine drive belt",
+        "worn belt tensioner",
+        "failing alternator clutch pulley"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "bad starter motor brushes",
+          "reason_ruled_out": "شربون المارش يتوقف عن العمل بعد الدوارة ولا يتأثر بتشغيل التكييف أو رفع الـRPM."
+        },
+        {
+          "cause": "blown main 100A fuse",
+          "reason_ruled_out": "الفيوز الرئيسي إذا ضرب يقطع الدائرة تمامًا ولا يعود للعمل عند رفع عدد لفات المحرك."
+        }
+      ],
+      "safety": "soon",
+      "source_url": "https://www.aa1car.com/library/charging_checks.htm",
+      "review": {
+        "status": "confirmed",
+        "owner_note": "انزلاق سير المجموعة أو ضعف الشداد ثم بكرة الدينامو الحرة مرجح في سيارة بهذه التجهيزات. اكشف قريب بشرط عدم استمرار لمبة الشحن أو فقد الباور؛ لو السير يحرك طلمبة المياه وتعطل أو انقطع: توقف فورًا."
+      }
+    },
+    {
+      "id": "diag_scen_016",
+      "complaint_ar": "النور والتابلوه قايدين وقوي جدًا ومش بيخفتوا خالص ساعة ما بلف المفتاح، بس بسمع تكة واحدة تقيلة ومكتومة والمارش ما بيلفش نهائي ولا بيديني تكتكة سريعة.",
+      "system": "ignition_starting",
+      "expected_causes": [
+        "failed starter solenoid",
+        "worn starter motor brushes or armature",
+        "high-resistance starter power cable or ground connection"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "fouled spark plugs",
+          "reason_ruled_out": "البوجيهات المتسخة تخلي المارش يلف الموتور طبيعي من غير ما يلقط، مش يوقف المارش تمامًا."
+        }
+      ],
+      "safety": "soon",
+      "source_url": "https://www.aa1car.com/library/car_wont_start.htm",
+      "review": {
+        "status": "corrected",
+        "owner_note": "عدم خفوت الأنوار لا يستبعد البطارية أو مقاومة كابل التغذية/الأرضي؛ قد لا يصل تيار للمارش أصلًا. استبدل #3 بتغذية أو أرضي المارش عالية المقاومة، واستبعد مفتاح N/P فقط إذا التكة من أوتوماتيك المارش نفسه. اختبار حمل البطارية وهبوط الجهد ضروري. https://www.densoautoparts.com/starter-system-diagnosis/",
+        "confirm": {
+          "id": "diag_scen_016",
+          "decision": "موافق",
+          "code": "accepted",
+          "note": "مقبول بشرط عدم اعتبار البطارية سليمة لمجرد قوة الأنوار. اختبار حمل البطارية وهبوط الجهد قبل الحكم، والتكة يلزم تحديد مصدرها."
+        }
+      }
+    },
+    {
+      "id": "diag_scen_017",
+      "complaint_ar": "بدور المفتاح الصبح فالمارش بيلف بسرعة ونشاط ممتاز والموتور بيدور لكنه مش بيلقط، ولمبة الأمان/المفتاح في التابلوه عمالة ترعش بسرعة، ومع المفتاح التاني الاحتياطي دارت من أول مرة.",
+      "system": "ignition_starting",
+      "expected_causes": [
+        "damaged transponder chip in the primary key",
+        "primary key registration lost from the immobilizer",
+        "weak smart key battery (where the design relies on it at start-up)"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "dead starter motor",
+          "reason_ruled_out": "الشكوى تذكر صراحة أن المارش يلف بسرعة ونشاط، والمشكلة اختفت تمامًا بالمفتاح الاحتياطي."
+        },
+        {
+          "cause": "clogged fuel pump",
+          "reason_ruled_out": "لو طرمبة البنزين مسدودة ما كانتش السيارة دارت فورًا عند تبديل المفتاح فقط."
+        }
+      ],
+      "safety": "soon",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB",
+      "review": {
+        "status": "corrected",
+        "owner_note": "نجاح المفتاح الاحتياطي يرجح مشكلة في المفتاح الأساسي أو تسجيله. بطارية الريموت لا تعطل بالضرورة شريحة الترانسبوندر السلبية، وحلقة القارئ مشتركة بين المفتاحين. قيد بطارية المفتاح بالـsmart key، ولا تقدم خلل الحلقة كسبب مستقل دون دليل.",
+        "confirm": {
+          "id": "diag_scen_017",
+          "decision": "عدّل",
+          "code": "edit",
+          "note": "افصل الأسباب دون تكرار: 1. تلف شريحة الترانسبوندر بالمفتاح الأساسي. 2. فقد تسجيل/تعريف المفتاح الأساسي لدى الإيموبلايزر. 3. ضعف بطارية المفتاح الذكي إذا كان تصميمه يعتمد عليها في التعرف وقت التشغيل. لا تكرر عدم التسجيل في البند الأول. الاستعجال كما هو."
+        }
+      }
+    },
+    {
+      "id": "diag_scen_019",
+      "complaint_ar": "بلف المفتاح بسمع صوت المارش بيلف بسرعة بس في الهوا بصوت أزيز ناعم من غير ما يحرك الموتور نفسه أصلًا.",
+      "system": "ignition_starting",
+      "expected_causes": [
+        "faulty starter drive Bendix clutch",
+        "starter pinion not engaging (shift fork or solenoid not pushing the gear out)",
+        "chipped flywheel ring gear teeth"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "dead battery",
+          "reason_ruled_out": "البطارية الميتة لا تقدر تدير محرك المارش بسرعة عالية أصلًا."
+        },
+        {
+          "cause": "burned ignition coil",
+          "reason_ruled_out": "الموبينة تخص شرارة البوجيهات بعد ما الموتور نفسه يلف، وهنا الموتور ما بيلفش أصلًا."
+        }
+      ],
+      "safety": "soon",
+      "source_url": "https://www.aa1car.com/library/car_wont_start.htm",
+      "review": {
+        "status": "corrected",
+        "owner_note": "عدّل #2 إلى تعطل آلية تعشيق ترس المارش (شوكة الدفع/السولينويد أو ترس عالق في وضع عدم التعشيق). انحشار الترس بعد التعشيق لا يفسر دوران المارش حرًا. #1 و#3 مناسبان. https://www.densoautoparts.com/starter-system-diagnosis/",
+        "confirm": {
+          "id": "diag_scen_019",
+          "decision": "موافق",
+          "code": "accepted",
+          "note": "مقبول: عطل قابض البندكس، آلية عدم تعشيق الترس، ثم تلف أسنان ترس الحدافة. افحص قبل استبدال المارش."
+        }
+      }
+    },
+    {
+      "id": "diag_scen_020",
+      "complaint_ar": "في الجو الممطر أو الرطوبة العالية الصبح، العربية بتقطع وترج وتدي كود تفتفة في سلندر واحد وتتحسن شوية لما تنشف وتسخن، مع إن البوجيهات جديدة.",
+      "system": "ignition_starting",
+      "expected_causes": [
+        "cracked ignition coil boot or housing",
+        "damaged spark plug wires",
+        "moisture intrusion in coil-on-plug connector"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "clogged catalytic converter",
+          "reason_ruled_out": "انسداد علبة البيئة يخنق العزم باستمرار ولا يقتصر على الرطوبة والمطر في سلندر واحد."
+        },
+        {
+          "cause": "low battery voltage",
+          "reason_ruled_out": "انخفاض جهد البطارية يضعف المارش قبل البدء ولا يسبب تفتفة سلندر واحد في الرطوبة مع دينامو شغال."
+        }
+      ],
+      "safety": "soon",
+      "source_url": "https://www.aa1car.com/library/ignition_coils.htm",
+      "review": {
+        "status": "confirmed",
+        "owner_note": "تسريب شرارة بسبب الرطوبة من عازل الموبينة/أسلاك البوجيهات مرجح. #2 فقط إن وجدت أسلاك منفصلة، و#3 في نظام COP. لو لمبة المحرك بتومض أو التفتفة شديدة مستمرة: توقف؛ وإلا كشف قريب."
+      }
+    },
+    {
+      "id": "diag_scen_021",
+      "complaint_ar": "الموتور بيترج والسلانسيه بيعلى وينزل من 600 لـ1300 لفة وأنا واقف في الإشارة، لكن بمجرد ما بدوس بنزين وأمشي على الطريق السريع الموتور بينعم ويسحب تمام.",
+      "system": "engine",
+      "expected_causes": [
+        "intake vacuum leak",
+        "dirty throttle body or idle air control valve",
+        "cracked PCV hose or gasket"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "clogged exhaust catalytic converter",
+          "reason_ruled_out": "انسداد الشكمان يظهر أساسًا ككتمة وفقدان سحب عند الدوسة والسرعة العالية، لا نعومة على السريع وتذبذب بالوقوف فقط."
+        },
+        {
+          "cause": "worn piston rings",
+          "reason_ruled_out": "شنبر البستم التالف يظهر بأكل زيت ودخنة زرقاء وضعف عام مستمر لا تذبذب سلانسيه فقط."
+        }
+      ],
+      "safety": "soon",
+      "source_url": "https://www.aa1car.com/library/vacleak.htm",
+      "review": {
+        "status": "confirmed",
+        "owner_note": "تسريب فاكيوم أو خلل التحكم في هواء السلانسيه مناسب، وخرطوم PCV مثال لموضع تسريب الفاكيوم وليس سببًا مستقلًا بالكامل. تُراجع قراءة fuel trims واختبار الدخان؛ لا تستبعد أسباب أخرى قطعيًا."
+      }
+    },
+    {
+      "id": "diag_scen_023",
+      "complaint_ar": "الموتور فيه تفتفة على السلانسيه ورعشة قوية، وكود الأعطال طلع P0302؛ جربنا بدلنا موبينة سلندر 2 مكان سلندر 4 فالكود اتنقل وبقى P0304 فورًا.",
+      "system": "engine",
+      "expected_causes": [
+        "faulty ignition coil assembly that was swapped (the coil, or its boot where it moved with it)"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "low compression in cylinder 2",
+          "reason_ruled_out": "ضعف الكبس الميكانيكي في سلندر 2 ما بيتحركش مع نقل الموبينة لمكان تاني ويفضل P0302."
+        },
+        {
+          "cause": "clogged fuel injector on cylinder 2",
+          "reason_ruled_out": "رشاش سلندر 2 لو مسدود كان فضل الكود في سلندر 2 لأننا نقلنا الموبينة فقط."
+        }
+      ],
+      "safety": "stop_now",
+      "source_url": "https://www.aa1car.com/library/misfire.htm",
+      "review": {
+        "status": "corrected",
+        "owner_note": "انتقال P0302 إلى P0304 مع نقل الموبينة يؤكد بقوة أن العطل انتقل مع الجزء المنقول. اجعل الموبينة/مجموعة العازل المنقول السبب الأساسي؛ #3 تلف الملف الداخلي فرع من #1 وليس سببًا منافسًا. الرعشة قوية: وقّف حالًا إذا التفتفة شديدة أو لمبة الأعطال تومض.",
+        "confirm": {
+          "id": "diag_scen_023",
+          "decision": "عدّل",
+          "code": "edit",
+          "note": "غيّر الاستعجال إلى «وقّف حالًا» بسبب الرعشة القوية والتفتفة الفعلية؛ لا تشترط ذكر لمبة تومض. أوقف المحرك وانقل السيارة للفحص إذا استمرت الرعشة. اجعل العطل في مجموعة الموبينة المنقولة (الموبينة أو عازلها إذا نُقل معها)، ولا تجزم بالجزء الداخلي قبل اختبار منفصل."
+        }
+      }
+    },
+    {
+      "id": "diag_scen_024",
+      "complaint_ar": "لما بعشق D أو R وأنا دايس فرامل وواقف العربية بترج رجة خشنة في الدركسيون والطابلوه، لكن أول ما أرجّعها N الرجة بتختفي أو تقل للنص فورًا، والموتور صوته صافي وسحبه ممتاز.",
+      "system": "engine",
+      "expected_causes": [
+        "collapsed hydraulic engine mount",
+        "worn transmission mount",
+        "torn rubber motor mount bushing"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "engine cylinder misfire",
+          "reason_ruled_out": "التفتفة بتهز الموتور حتى في N وبتضعف السحب وتنوّر لمبة الأعطال، وهنا السحب ممتاز."
+        },
+        {
+          "cause": "out-of-balance tires",
+          "reason_ruled_out": "عدم ترصيص الكاوتش يظهر على السرعات العالية أثناء السير ولا يظهر والعربية واقفة ثابتة."
+        }
+      ],
+      "safety": "routine",
+      "source_url": "https://www.aa1car.com/library/saturn_vibration_engine_mount.htm",
+      "review": {
+        "status": "confirmed",
+        "owner_note": "كراسي المحرك والفتيس مرجحة مع زيادة الاهتزاز في D/R. لا تستبعد خلل احتراق تحت الحمل تمامًا؛ افحص حركة المحرك والكراسي. مش مستعجل بشرط عدم وجود حركة مفرطة أو خبط شديد."
+      }
+    },
+    {
+      "id": "diag_scen_025",
+      "complaint_ar": "بعد ما الموتور يسخن وأدوس بنزين جامد على الطالع أو التجاوز بسمع صوت كركرة وصرقعة معدنية (تصفيق) من الموتور، لكن على السلانسيه والمشي الهادي مفيش صوت خالص.",
+      "system": "engine",
+      "expected_causes": [
+        "lower-octane fuel than the engine requires",
+        "carbon deposits in the combustion chamber",
+        "ignition timing control fault (knock sensor) or EGR fault where fitted"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "loose serpentine belt",
+          "reason_ruled_out": "سير المجموعة يطلع صفير مطاط مع التدوير ولا يصدر صوت صرقعة احتراق تحت الحمل العالي فقط."
+        },
+        {
+          "cause": "bad engine mount",
+          "reason_ruled_out": "كراسي الموتور تنقل اهتزازًا أو خبطة مطب وليست صوت تصفيق احتراق عند الحمل."
+        }
+      ],
+      "safety": "soon",
+      "source_url": "https://www.aa1car.com/library/spark_knock.htm",
+      "review": {
+        "status": "corrected",
+        "owner_note": "التصفيق/detonation وصف للظاهرة لا سبب مستقل. اكتب #1 وقود أوكتانه أقل من المطلوب؛ #2 ترسبات غرفة الاحتراق؛ #3 خلل التحكم في توقيت الإشعال/حساس الطرق أو EGR إن موجود. تجنب التحميل؛ لو الصوت شديد أو مستمر توقف.",
+        "confirm": {
+          "id": "diag_scen_025",
+          "decision": "موافق",
+          "code": "accepted",
+          "note": "الأسباب مقبولة كترجيح؛ تجنب التحميل والتسارع القوي، وتوقف إذا كان الطرق شديدًا أو مستمرًا. لا تفترض وجود EGR في كل تصميم."
+        }
+      }
+    },
+    {
+      "id": "diag_scen_027",
+      "complaint_ar": "على سرعة ثابتة 70–85 كم/س ولمسة بنزين خفيفة في الأوتوماتيك بحس برعشة أو دبدبة سريعة كأني ماشي على خطوط مطبات التحذير، بس أول ما أشيل رجلي من البنزين أو ألمس الفرامل لمسة خفيفة الرعشة بتختفي في ثانية.",
+      "system": "transmission",
+      "expected_causes": [
+        "torque converter clutch (TCC) shudder",
+        "degraded automatic transmission fluid",
+        "faulty TCC lock-up solenoid"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "unbalanced wheels",
+          "reason_ruled_out": "الترصيص ما بيروحش في نفس الثانية بمجرد لمسة فرامل خفيفة أو رفع الرجل من البنزين مع ثبات نفس السرعة."
+        },
+        {
+          "cause": "warped brake rotors",
+          "reason_ruled_out": "اعوجاج الطنابير يبدأ عند الضغط على الفرامل وليس وهو ماشي بثبات ويختفي بلمس الفرامل."
+        }
+      ],
+      "safety": "soon",
+      "source_url": "https://www.aa1car.com/library/transmission_slipping.htm",
+      "review": {
+        "status": "confirmed",
+        "owner_note": "الوصف نمطي لرعشة قفل محول العزم TCC. سوء الزيت أو خلل التحكم بالقفل بدائل مناسبة، وتُقارن الرعشة ببيانات أمر القفل والانزلاق. التفتفة تحت حمل خفيف بديل لا يُستبعد بلا فحص."
+      }
+    },
+    {
+      "id": "diag_scen_028",
+      "complaint_ar": "الفتيس الأوتوماتيك أول ما أدور العربية الصبح باردة بيتأخر 3 ثواني على ما يلقط D وينتع جامد، لكن بعد ما الزيت يسخن شوية النقلة بتنعم؛ ومع التاني والرابع بيعلى الـRPM لحظة قبل النقل.",
+      "system": "transmission",
+      "expected_causes": [
+        "low automatic transmission fluid level",
+        "worn valve body seals or solenoids",
+        "clogged transmission fluid filter"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "bad engine spark plugs",
+          "reason_ruled_out": "البوجيهات تسبب تفتفة محرك مستمرة ولا تؤخر تعشيق عصا D ثلاث ثوانٍ مع نتعة تحسنها الحرارة."
+        },
+        {
+          "cause": "worn shock absorbers",
+          "reason_ruled_out": "المساعدين لا علاقة لها بتأخير تعشيق الجيربوكس أو ارتفاع الـRPM بين النقلات."
+        }
+      ],
+      "safety": "soon",
+      "source_url": "https://www.aa1car.com/library/transmission_slipping.htm",
+      "review": {
+        "status": "confirmed",
+        "owner_note": "نقص ATF وفقد الضغط الهيدروليكي أو صمام/سلونويد عالق أسباب مناسبة. الفلتر المسدود محتمل، ويضاف احتمال تسريب سيلات الكلتشات الداخلية/تآكلها. افحص المستوى حسب طريقة الشركة. تجنب القيادة إذا الانزلاق أو النتعة شديدان."
+      }
+    },
+    {
+      "id": "diag_scen_031",
+      "complaint_ar": "أول ما أمون بنزين في البنزينة وأقفل التانك العربية تغيب في الدوارة أو تدور وتبطل على السلانسيه مرتين تلاتة، وبعد دقيقة ماشية ترجع طبيعية تمامًا طول التانك لحد التفويلة الجاية.",
+      "system": "fuel",
+      "expected_causes": [
+        "EVAP purge valve stuck open",
+        "saturated charcoal canister"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "weak fuel pump",
+          "reason_ruled_out": "طرمبة البنزين الضعيفة تسوء مع قلة البنزين وحر المشوار، مش لحظة التفويل بالذات ثم تختفي طول التانك."
+        },
+        {
+          "cause": "worn spark plugs",
+          "reason_ruled_out": "البوجيهات لا تتعطل لحظيًا بعد التفويل ثم تتعافى تلقائيًا بعد دقيقة واحدة."
+        }
+      ],
+      "safety": "soon",
+      "source_url": "https://www.aa1car.com/library/evap_system.htm",
+      "review": {
+        "status": "corrected",
+        "owner_note": "بلف purge عالق مفتوح هو الأقرب بوضوح، ويمكن أن يتداخل مع تشبع علبة الفحم. خلل vent وحده لا يفسر عادة دخول بخار زائد للمحرك بعد التفويل؛ قيده بخلل تهوية مؤثر مثبت أو احذفه. أضف مصدرًا مباشرًا لعرض صعوبة التشغيل بعد التفويل.",
+        "confirm": {
+          "id": "diag_scen_031",
+          "decision": "موافق",
+          "code": "accepted",
+          "note": "الأول هو الأقوى؛ تشبع علبة الفحم بديل مشروط بوصول بخار زائد للمحرك عبر مسار التطهير. مرجع مباشر: https://www.snapon.com/EN/UK/Diagnostics/News-Centre/technical-focus/Evaporative-Emission-Control-System-EVAP"
+        }
+      }
+    },
+    {
+      "id": "diag_scen_033",
+      "complaint_ar": "بعد ما أركن العربية ساعتين تلاتة بتطوّل أوي في الدوارة (5–7 ثواني لف) قبل ما تلقط، لكن لو بطّلتها ودورتها تاني بعد ثواني بتدور في نص لفة فورًا، ولو فتحت الكونتاكت مرتين قبل التدوير بتدور أسرع.",
+      "system": "fuel",
+      "expected_causes": [
+        "failing fuel pump check valve",
+        "leaking fuel pressure regulator",
+        "slowly dripping fuel injector"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "dead starter motor",
+          "reason_ruled_out": "المارش يلف 5–7 ثواني بكفاءة، المشكلة هي هبوط ضغط مسطرة البنزين أثناء الوقوف الطويل."
+        },
+        {
+          "cause": "clogged engine air filter",
+          "reason_ruled_out": "فلتر الهواء المسدود لا يتحسن بفتح الكونتاكت مرتين لتحضير الطرمبة."
+        }
+      ],
+      "safety": "soon",
+      "source_url": "https://www.aa1car.com/library/fuel_pump_diagnose.htm",
+      "review": {
+        "status": "confirmed",
+        "owner_note": "تحسن الدوارة بعد تكرار الكونتاكت يرجح فقد ضغط الوقود المتبقي؛ صمام عدم الرجوع ثم المنظم/الرشاش المتسرب احتمالات معقولة وليست مؤكدة بالترتيب. افحص احتفاظ المسطرة بالضغط."
+      }
+    },
+    {
+      "id": "diag_scen_034",
+      "complaint_ar": "العربية بتكون ماشية تمام في مشوار طويل أو في عز الحر ولما التانك ينزل تحت التلت تبتدي تقطع وتبطل فجأة؛ أسيبها تبرد ربع ساعة تدور عادي وتمشي شوية وبعدين تقطع تاني وصوت الطرمبة ورا عالي.",
+      "system": "fuel",
+      "expected_causes": [
+        "heat-weak electric fuel pump (worn pump motor)",
+        "restricted in-tank fuel strainer or pickup",
+        "fuel pump electrical supply fault that shows when hot"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "loose fuel filler cap",
+          "reason_ruled_out": "غطاء التانك المفكوك يضيء لمبة الأعطال EVAP لكنه لا يبطّل المحرك بسبب سخونة الطرمبة في التلت الأخير."
+        }
+      ],
+      "safety": "stop_now",
+      "source_url": "https://www.aa1car.com/library/fuel_pump_diagnose.htm",
+      "review": {
+        "status": "corrected",
+        "owner_note": "سخونة الطرمبة (#1) قد تكون نتيجة تآكل الموتور (#2)، وليسا سببين مستقلين. اجعلها طرمبة ضعيفة حراريًا، مصفاة/التقاط وقود مقيد، خلل تغذية كهربائية للطرمبة يظهر ساخنًا. قراءة عوامة خاطئة قد تخفي نفاد الوقود فلا تستبعدها مطلقًا. وقّف حالًا صحيح.",
+        "confirm": {
+          "id": "diag_scen_034",
+          "decision": "موافق",
+          "code": "accepted",
+          "note": "مقبول. وقّف حالًا بسبب التوقف المفاجئ أثناء السير؛ افحص ضغط الوقود والتغذية الكهربائية تحت ظروف ظهور العطل ولا تستبعد خطأ قراءة مستوى الوقود."
+        }
+      }
+    },
+    {
+      "id": "diag_scen_035",
+      "complaint_ar": "بشم ريحة بنزين قوية جوه الكابوت مع دخنة سودا في الشكمان وسحب تقيل وصرفية بنزين فظيعة، ولما فصلنا ليّ الفاكيوم الصغير عن منظم ضغط البنزين لقينا فيه بنزين سايل.",
+      "system": "fuel",
+      "expected_causes": [
+        "ruptured fuel pressure regulator diaphragm"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "clogged fuel filter",
+          "reason_ruled_out": "الفلتر المسدود يفقر الخليط (lean) ولا يضخ بنزينًا سائلًا داخل ليّ الفاكيوم بدخان أسود."
+        },
+        {
+          "cause": "weak fuel pump",
+          "reason_ruled_out": "ضعف الطرمبة يقلل الوقود ولا يغرق السحب بالبنزين والدخان الأسود."
+        }
+      ],
+      "safety": "stop_now",
+      "source_url": "https://www.aa1car.com/library/fuel_injection_basics.htm",
+      "review": {
+        "status": "corrected",
+        "owner_note": "وجود بنزين سائل بخرطوم فاكيوم منظم الضغط قرينة مباشرة على تمزق غشائه. احتفظ به كسبب رئيسي واحد؛ الرشاش العالق وارتفاع ضغط المسطرة لا يفسران الوقود داخل خرطوم الفاكيوم وحدهما. وقّف حالًا/ونش بسبب خطر الحريق. https://www.aa1car.com/library/fuel_pump_diagnose.htm",
+        "confirm": {
+          "id": "diag_scen_035",
+          "decision": "موافق",
+          "code": "accepted",
+          "note": "قرينة قوية جدًا على تمزق غشاء منظم الضغط في التصميم ذي خرطوم الفاكيوم. وقّف حالًا وانقل السيارة دون تشغيلها بسبب الوقود المتسرب وخطر الحريق."
+        }
+      }
+    },
+    {
+      "id": "diag_scen_036",
+      "complaint_ar": "العربية سحبها مكتوم جدًا ومش بتجمع فوق 60 كم/س، ومع أي دوسة بنزين بحس إن الشكمان بيزمر بصوت هواء مضغوط وعلبة البيئة تحت رجلي بتسخن وتحمى جدًا مع ريحة بيض فاسد، والـRPM مش قادر يطلع.",
+      "system": "exhaust",
+      "expected_causes": [
+        "catalytic converter clogged (melted or collapsed substrate or deposits)",
+        "clogged muffler, resonator or exhaust pipe"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "downstream oxygen sensor heater failure",
+          "reason_ruled_out": "سخان حساس الشكمان الخلفي يطلع كود أعطال ولا يخنق الموتور ميكانيكيًا ولا يسخن علبة البيئة لدرجة الإحمرار."
+        },
+        {
+          "cause": "small crack in rear muffler tailpipe",
+          "reason_ruled_out": "ثقب العلبة الخلفية يعلّي الصوت فقط ولا يحبس الضغط العكسي داخل العادم."
+        }
+      ],
+      "safety": "stop_now",
+      "source_url": "https://www.aa1car.com/library/exhaust_backpressure.htm",
+      "review": {
+        "status": "corrected",
+        "owner_note": "ادمج #1 و#2: انسداد علبة البيئة بسبب انهيار/انصهار الخلايا أو تراكم الرواسب. انسداد الشكمان الخلفي بديل أقل، وأضف وجوب تشخيص تفتفة/خليط غني أو سبب سخونة المحول؛ ليس كل سخونة دليل انسداد. وقّف حالًا لخطر الحريق وفقد القدرة.",
+        "confirm": {
+          "id": "diag_scen_036",
+          "decision": "عدّل",
+          "code": "edit",
+          "note": "الإجابة المرتبة: 1. انسداد المحول الحفاز (انصهار/انهيار الخلايا أو الرواسب). 2. انسداد الشكمان أو الرنان أو ماسورة العادم. انقل التفتفة أو الخليط الغني إلى ملاحظة عن سبب السخونة/تلف المحول، لا سبب ثالث مستقل لانسداد العادم دون دليل. أبقِ وقّف حالًا. تحقق بقياس ضغط العادم؛ https://www.walkerexhaust.com/support/tech-tips/simple-diagnostic-testing.html"
+        }
+      }
+    },
+    {
+      "id": "diag_scen_038",
+      "complaint_ar": "لمبة الأعطال منورة بكود P0420 وصرفية البنزين زادت شوية، مع إن سحب العربية ممتاز وناعم ومفيش أي كتمة على الطريق السريع، ولاحظت صوت تنفيس خفيف تحت النص قرب الحساس التاني.",
+      "system": "exhaust",
+      "expected_causes": [
+        "exhaust leak before downstream O2 sensor",
+        "degraded catalytic converter",
+        "lazy or faulty downstream oxygen sensor"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "completely melted/blocked catalytic converter",
+          "reason_ruled_out": "العلبة المسدودة والمنصهرة تخنق السحب وتمنع السرعة العالية، وهنا السحب ممتاز على السريع."
+        },
+        {
+          "cause": "blown cylinder head gasket",
+          "reason_ruled_out": "جوان وش السلندر يضغط مية التبريد ويطلع دخانًا أبيض وسخونة لا مجرد تنفيس عادم تحت الأرضية."
+        }
+      ],
+      "safety": "soon",
+      "source_url": "https://www.aa1car.com/library/o2sensor.htm",
+      "review": {
+        "status": "confirmed",
+        "owner_note": "تسريب العادم قرب الحساس الخلفي يستحق الفحص قبل الحكم على المحول من P0420، ثم المحول وحساس O2 ودائرته. لا تساوي الكود بانسداد ولا تعتبره إثباتًا لتلف الحساس. كشف قريب مناسب ما لم تدخل أبخرة للصالون."
+      }
+    },
+    {
+      "id": "diag_scen_039",
+      "complaint_ar": "دخنة بيضا كثيفة بريحة مسكرة غريبة طالعة من الشكمان ومستمرة حتى بعد ما الموتور يسخن ويكمل نص ساعة مشي، ومية القربة بتنقص باستمرار، مع إن الجو حر والدنيا مش ساقعة.",
+      "system": "exhaust",
+      "expected_causes": [
+        "blown cylinder head gasket",
+        "cracked cylinder head or engine block",
+        "leaking intake manifold coolant passage"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "normal cold-weather exhaust condensation",
+          "reason_ruled_out": "بخار التكثيف الطبيعي يختفي تمامًا بعد دقيقتين من التسخين ولا يُنقص مية القربة ولا يفوح برائحة مسكرة."
+        },
+        {
+          "cause": "rich fuel mixture",
+          "reason_ruled_out": "البنزين الزائد يخرج دخانًا أسود سناجيًا برائحة وقود لا دخانًا أبيض كثيفًا بنقص مية."
+        }
+      ],
+      "safety": "stop_now",
+      "source_url": "https://www.aa1car.com/library/problem_engine_smoke.htm",
+      "review": {
+        "status": "confirmed",
+        "owner_note": "دخول سائل التبريد للمحرك مرجح مع الدخان المستمر ونقص السائل. الجوان ثم شرخ الرأس/البلوك احتمالات، ومجرى تبريد مجمع السحب فقط إن كان تصميم المحرك يسمح. وقّف حالًا صحيح."
+      }
+    },
+    {
+      "id": "diag_scen_041",
+      "complaint_ar": "التكييف بيجيب هوا دافي أو عادي وأنا واقف في الزحمة والإشارة والموتور سخن، لكن بمجرد ما أطلع طريق مفتوح وأمشي على 80 بيسقع ثلج زي الفل.",
+      "system": "ac_heating",
+      "expected_causes": [
+        "failed condenser/radiator cooling fan",
+        "cooling fan relay or fan speed control fault",
+        "blocked AC condenser fins"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "clogged cabin air filter",
+          "reason_ruled_out": "فلتر التكييف المسدود يقلل قوة اندفاع الهواء من الفتحات في كل السرعات ولا يبرد فجأة على 80."
+        },
+        {
+          "cause": "bad heater core blend door",
+          "reason_ruled_out": "بوابة السخان المفتوحة تخلط هواء حارًا باستمرار حتى على الطريق السريع."
+        }
+      ],
+      "safety": "soon",
+      "source_url": "https://www.aa1car.com/library/ac_no_cooling.htm",
+      "review": {
+        "status": "corrected",
+        "owner_note": "قدّم عطل تدفق هواء المكثف: 1. مروحة المكثف/الرادياتير، 2. عطل الريلاي أو التحكم/سرعة المروحة، 3. انسداد زعانف المكثف. لا تخلط نقص الشحنة مع الريلاي في بند واحد؛ ضعف الشحنة أقل اتساقًا مع التبريد الممتاز على الطريق. https://www.aa1car.com/library/electric_cooling_fan.htm",
+        "confirm": {
+          "id": "diag_scen_041",
+          "decision": "موافق",
+          "code": "accepted",
+          "note": "المروحة المقصودة التي تدفع الهواء عبر المكثف، وفق تصميم السيارة؛ افصل عطل الموتور عن دائرة التحكم. لا تعتبر نقص الشحنة مستحيلًا."
+        }
+      }
+    },
+    {
+      "id": "diag_scen_042",
+      "complaint_ar": "الهوا اللي طالع من فتحات التكييف ساقع جدًا زي التلاجة، بس اندفاع الهوا ضعيف أوي حتى لما أجيب البلاور على سرعة 4 وصوت المروحة جوه التابلوه مكتوم.",
+      "system": "ac_heating",
+      "expected_causes": [
+        "clogged cabin air filter",
+        "blocked air duct or frozen evaporator",
+        "weak blower motor or stuck air intake/mode door"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "burned AC compressor clutch",
+          "reason_ruled_out": "تلف كلتش الكمبريسور يمنع التبريد نفسه ويُبقي الهوا ساخنًا."
+        }
+      ],
+      "safety": "routine",
+      "source_url": "https://www.aa1car.com/library/cabin_air_filter.htm",
+      "review": {
+        "status": "corrected",
+        "owner_note": "فلتر الصالون المسدود مرجح، ثم انسداد مجرى الهواء/المبخر أو ضعف البلاور. نقص الفريون ليس مستبعدًا مطلقًا لأنه قد يؤدي لتثلج المبخر وضعف الهواء. بوابة توزيع/سحب الهواء أنسب من blend door الخاصة بدرجة الحرارة. روتيني إلا إذا تعذر إزالة ضباب الزجاج.",
+        "confirm": {
+          "id": "diag_scen_042",
+          "decision": "موافق",
+          "code": "accepted",
+          "note": "مقبول؛ إذا ضعف الهواء بسبب تثلج المبخر افحص الشحنة والتحكم أيضًا. عند تعذر إزالة ضباب الزجاج لا تقد السيارة دون رؤية واضحة."
+        }
+      }
+    },
+    {
+      "id": "diag_scen_043",
+      "complaint_ar": "أول ما أشغل التكييف أول عشر دقايق بيكون ثلج واندفاعه ممتاز، وبعد نص ساعة على طريق سفر الهوا الساقع يقل تدريجيًا لحد ما يتكتم خالص مع إن المروحة شغالة؛ ولما أقفل زر A/C خمس دقايق وأشغله يرجع تمام.",
+      "system": "ac_heating",
+      "expected_causes": [
+        "evaporator temperature sensor or compressor cycling control fault",
+        "weak airflow across the evaporator (cabin filter or blocked fins)",
+        "evaporator pressure upset from low refrigerant charge or an expansion valve fault (per design)"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "condenser cooling fan failure",
+          "reason_ruled_out": "عطل مروحة المكثف يظهر في الوقوف لا على طريق السفر السريع، ولا يُصلَح بفصل A/C لثوبان الثلج ثم عودته."
+        },
+        {
+          "cause": "seized blower motor",
+          "reason_ruled_out": "المروحة تعمل بصوتها لكن الهواء محجوب بتجمد الثلاجة ثم يعود فور ذوبانه."
+        }
+      ],
+      "safety": "routine",
+      "source_url": "https://www.aa1car.com/library/ac_no_cooling.htm",
+      "review": {
+        "status": "corrected",
+        "owner_note": "الأعراض ترجح تثلج المبخر. صحح #2 إلى خلل تنظيم حرارة/ضغط المبخر (حساس أو تحكم الضاغط، وصمام تمدد يسبب ضغطًا منخفضًا في ظروف معينة)؛ الصمام المسدود تمامًا لا يبرد جيدًا أولًا. أضف نقص الشحنة/ضعف تدفق الهواء. مرجع: https://www.aa1car.com/library/ac98.htm",
+        "confirm": {
+          "id": "diag_scen_043",
+          "decision": "عدّل",
+          "code": "edit",
+          "note": "رتب أسباب تثلج سطح المبخر: 1. خلل حساس حرارة المبخر أو التحكم في فصل/تنظيم الضاغط. 2. ضعف تدفق الهواء عبر المبخر (فلتر/زعانف). 3. اضطراب ضغط المبخر بسبب نقص الشحنة أو خلل صمام التمدد بحسب التصميم. احذف «رطوبة في الفريون بتتلج الثلاجة» كسبب مباشر؛ قد تجمد الرطوبة فتحة صمام التمدد وتعيق تدفق وسيط التبريد، وهذا لا يفسر وحده انسداد مجرى الهواء. الاستعجال كما هو ما لم تتأثر الرؤية."
+        }
+      }
+    },
+    {
+      "id": "diag_scen_045",
+      "complaint_ar": "موتور العربية حرارته طبيعية على النص والخرطومين بتوع الدفاية اللي داخلين التابلوه واحد سخن نار والتاني دافي/بارد، بس الدفاية جوه الصالون بتطلع هوا ساقع في الشتا مع إني لافف البكرة على آخر الأحمر.",
+      "system": "ac_heating",
+      "expected_causes": [
+        "partially clogged heater core",
+        "air pocket trapped in heater core",
+        "heater coolant control valve stuck partly closed (where fitted)"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "empty AC refrigerant gas",
+          "reason_ruled_out": "التدفئة تعتمد على مياه المحرك الساخنة وليس على غاز فريون التكييف."
+        },
+        {
+          "cause": "thermostat stuck closed",
+          "reason_ruled_out": "الشكوى تثبت أن حرارة الموتور في منتصفها الطبيعي وأحد خرطومي الدفاية ساخن جدًا."
+        }
+      ],
+      "safety": "routine",
+      "source_url": "https://www.aa1car.com/library/coolant_recovery_systems.htm",
+      "review": {
+        "status": "corrected",
+        "owner_note": "فرق حرارة كبير بين خرطومي الدفاية يرجح ضعف تدفق المياه. #1 انسداد قلب الدفاية، #2 هواء محبوس، #3 صمام تحكم مياه الدفاية عالق جزئيًا إن موجود. بوابة الخلط تُفحص إن ثبت تدفق كافٍ، وليست مفسرًا مباشرًا للفرق الكبير.",
+        "confirm": {
+          "id": "diag_scen_045",
+          "decision": "موافق",
+          "code": "accepted",
+          "note": "الأسباب مناسبة لضعف التدفق؛ صمام الدفاية بشرط وجوده. افحص مستوى سائل التبريد والمحرك بارد، ولا تقد مع سخونة أو تعذر إزالة الضباب."
+        }
+      }
+    },
+    {
+      "id": "diag_scen_046",
+      "complaint_ar": "وأنا ماشي مستقيم في شارع مستوي مفيش أي صوت، لكن أول ما أكسر الدركسيون على الآخر يمين أو شمال وأطلع بالراحة أسمع طقطقة متكررة متتالية (طق-طق-طق) من عند العجلة قدام.",
+      "system": "suspension",
+      "expected_causes": [
+        "worn outer CV joint"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "bad wheel bearing",
+          "reason_ruled_out": "بلية العجل تطلع صوت ونة/أزيز مستمر مع السرعة المستقيمة لا طقطقة متقطعة محصورة بكسر الطارة للأخر في البطيء."
+        },
+        {
+          "cause": "worn shock absorber",
+          "reason_ruled_out": "المساعد التالف يخبط في المطبات ويعوم السيارة ولا يطقطق بتكرار مع دوران العجل المكسور."
+        }
+      ],
+      "safety": "soon",
+      "source_url": "https://www.aa1car.com/library/cvjoint1.htm",
+      "review": {
+        "status": "corrected",
+        "owner_note": "طقطقة الكوبلن الخارجي عند اللف مرجحة جدًا. جلدة ممزقة وفقد شحم (#2) عامل يؤدي لتآكل المفصل، وليس سببًا مباشرًا للطقطقة وحده؛ العكس التالف (#3) عام ومتداخل. اجعل السبب الكوبلن الخارجي المتآكل، وحدد أسباب التلف كعوامل.",
+        "confirm": {
+          "id": "diag_scen_046",
+          "decision": "عدّل",
+          "code": "edit",
+          "note": "صحح المصطلح في العربي والإنجليزي: كوبلن خارجي متآكل (outer CV joint)، وليس صليبة عمود الكردان (U-joint). سبب رئيسي واحد، والجلدة المقطوعة وفقد الشحم عوامل تلف. اكشف قريب؛ توقف إذا ظهر خلوص شديد أو فقدان السيطرة."
+        }
+      }
+    },
+    {
+      "id": "diag_scen_047",
+      "complaint_ar": "لما أعدي مطب أو نقرة واحدة بسرعة العربية بتفضل تروح وتيجي وتتنطط لفوق وتحت تلات أربع مرات بعد المطب، ومقدمتها بتغوص جامد مع الفرامل وبتعوم على الطريق السريع.",
+      "system": "suspension",
+      "expected_causes": [
+        "worn or leaking shock absorbers/struts (loss of damping)"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "broken coil spring only",
+          "reason_ruled_out": "السوستة المكسورة تخفض ارتفاع جنب من السيارة وتطقطق لكنها لا تمنع إخماد الارتداد المتكرر مثل المساعد الفاضي من الزيت."
+        },
+        {
+          "cause": "unbalanced tires",
+          "reason_ruled_out": "الترصيص يسبب رجفة في الطارة على سرعة معينة على طريق ناعم، لا تنطيط وغطس بعد المطبات."
+        }
+      ],
+      "safety": "stop_now",
+      "source_url": "https://www.aa1car.com/library/strut_suspensions.htm",
+      "review": {
+        "status": "corrected",
+        "owner_note": "ادمج المساعد التالف وتسريب زيت المساعد (#1 و#2). قواعد المساعد لا تفسر وحدها الارتداد المتكرر والغطس؛ افحص فقد التخميد أولًا. العومان الشديد على السريع يستلزم وقف القيادة غير الآمنة ونقل السيارة للفحص؛ لا تكتفِ بتصنيف قريب في الحالة الشديدة.",
+        "confirm": {
+          "id": "diag_scen_047",
+          "decision": "موافق",
+          "code": "accepted",
+          "note": "ثبّت «وقّف حالًا» بسبب تكرار الارتداد والغطس والعومان على السريع معًا؛ لا تختبرها على الطريق السريع وانقلها للفحص. https://www.monroe.com/technical-resources/shocks-101/symptoms-worn-shock-struts.html"
+        }
+      }
+    },
+    {
+      "id": "diag_scen_050",
+      "complaint_ar": "صوت طقطقة وتزييق جامد من قدام وأنا بلف الطارة في مكاني والعربية واقفة أو في مطب خفيف، ولما فحصنا العجلة وهي مرفوعة لقينا فيها لقلقة من فوق وتحت (12 و6).",
+      "system": "suspension",
+      "expected_causes": [
+        "worn ball joint",
+        "worn wheel bearing or hub"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "out-of-balance wheel",
+          "reason_ruled_out": "عدم اتزان الجنط لا يظهر بأي صوت والعربية واقفة ثابتة ولا يترك لقلقة في مفصلة العجلة."
+        },
+        {
+          "cause": "worn brake pads",
+          "reason_ruled_out": "تيل الفرامل يخص الاحتكاك أثناء الفرملة فقط ولا يسبب تزييق لف الطارة في الوقوف."
+        }
+      ],
+      "safety": "stop_now",
+      "source_url": "https://www.aa1car.com/library/ball_joints.htm",
+      "review": {
+        "status": "corrected",
+        "owner_note": "أضف بلية العجل/صرة العجلة ضمن أول الاحتمالات؛ لقلقة 12 و6 لا تحسم البيضة، والتزييق لا يستبعد وجود عطل بالبلية. راقب حركة المفاصل وقس الخلوص حسب نوع التعليق. وقّف حالًا صحيح. https://www.aa1car.com/library/2003/bf80316.htm",
+        "confirm": {
+          "id": "diag_scen_050",
+          "decision": "عدّل",
+          "code": "edit",
+          "note": "احتفظ بالبيضة (ball joint، لا المقص كله) وبلية/صرة العجلة كاحتمالين رئيسيين دون ترتيب إلزامي قبل تحديد موضع الخلوص. انقل قاعدة المساعد وجلب المقص إلى ملاحظات فحص إضافية لأنها قد تفسر الصوت لا لقلقة 12 و6 وحدها. أبقِ وقّف حالًا."
+        }
+      },
+      "unordered": true
+    },
+    {
+      "id": "diag_scen_051",
+      "complaint_ar": "وأنا واقف في مكاني والطارة في النص فيها فراغ وبوش حوالي 5 سم يمين وشمال قبل ما الكاوتش يتحرك، وعلى السريع العربية بتسرح مني ولازم أصلح بالطارة كل ثانية، مع خبطة خفيفة في اللف.",
+      "system": "steering",
+      "expected_causes": [
+        "worn inner or outer tie rod ends",
+        "worn steering rack gear or bushings",
+        "loose intermediate steering shaft U-joint"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "unbalanced front tires",
+          "reason_ruled_out": "عدم ترصيص الكاوتش يعمل اهتزازًا عند سرعة محددة، مش فراغ حركة (بوش) والطارة واقفة ثابتة."
+        },
+        {
+          "cause": "low power steering assist only",
+          "reason_ruled_out": "ضعف الباور يتقل الطارة لكنه لا يخلق فراغًا ميكانيكيًا كبيرًا قبل تحرك العجل."
+        }
+      ],
+      "safety": "stop_now",
+      "source_url": "https://www.aa1car.com/library/steering_rack_inner_sockets.htm",
+      "review": {
+        "status": "confirmed",
+        "owner_note": "البوش الكبير مع عدم ثبات خط السير يبرر وقف القيادة. أطراف وأذرع التوجيه والراك وعمود الدركسيون احتمالات مناسبة؛ حدد موضع الخلوص بالفحص قبل الحكم على جزء معين."
+      }
+    },
+    {
+      "id": "diag_scen_052",
+      "complaint_ar": "الدركسيون بقى تقيل جدًا في الركن وعلى الواقف كإنه مفيش باور خالص ولمبة EPS الصفرا منورة، بس لما أجري على السريع تقله مقبول شوية، ومفيش قربة زيت في الموتور.",
+      "system": "steering",
+      "expected_causes": [
+        "electric power steering (EPS) motor or module fault",
+        "blown EPS high-amperage fuse or weak battery/charging voltage",
+        "faulty steering torque/angle sensor"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "low hydraulic power steering fluid",
+          "reason_ruled_out": "السيارة بنظام باور كهربائي EPS لا يحتوي على طرمبة أو زيت هيدروليك أصلًا."
+        },
+        {
+          "cause": "warped front brake discs",
+          "reason_ruled_out": "الطنابير ترج الفرامل ولا توقف الباور الكهربائي ولا تضيء لمبة EPS."
+        }
+      ],
+      "safety": "stop_now",
+      "source_url": "https://www.aa1car.com/library/steering_power_electric.htm",
+      "review": {
+        "status": "confirmed",
+        "owner_note": "فقد مساعدة EPS مع لمبتها ودون زيت يرجح خلل النظام الكهربائي أو التغذية أو الحساس. افحص جهد البطارية وأكواد EPS قبل استبدال موتور/وحدة. الوقوف الآمن وعدم استكمال القيادة مع ثقل شديد صحيح."
+      }
+    },
+    {
+      "id": "diag_scen_053",
+      "complaint_ar": "في طرمبة الباور الزيت، الطارة بتتقل الصبح في البرد وبتطلع صوت زنة وعوي عالي أول ما ألف الدركسيون على الآخر وفي قربة الزيت لقينا رغوة بيضا، وبعد ما تسخن شوية الصوت يهدى.",
+      "system": "steering",
+      "expected_causes": [
+        "low power steering fluid level",
+        "air suction leak in power steering suction hose or O-ring",
+        "worn hydraulic power steering pump"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "faulty EPS electric motor",
+          "reason_ruled_out": "النظام هنا باور زيت هيدروليكي بقربة سائل ورغوة، لا موتور كهربائي EPS."
+        },
+        {
+          "cause": "bad wheel alignment",
+          "reason_ruled_out": "الزوايا الغلط تعوج الطارة أو تمسح الكاوتش ولا تصنع رغوة هوائية وصوت عوي في قربة الباور."
+        }
+      ],
+      "safety": "soon",
+      "source_url": "https://www.aa1car.com/library/power_steering_fluid.htm",
+      "review": {
+        "status": "confirmed",
+        "owner_note": "الرغوة مع العوي ترجح دخول هواء/نقص سائل الباور، ثم ضعف الطرمبة. لا تحبس الطارة على آخر اللفة. كشف قريب بشرط عدم فقد المساعدة أو تسرب شديد؛ عندهما توقف."
+      }
+    },
+    {
+      "id": "diag_scen_054",
+      "complaint_ar": "لو سبت الطارة على طريق مستوي العربية بتمشي عدل شوية وبعدين لوحدها تفضل تشد وتحدف لليمين على طول، مع إن الكاوتشين اللي قدام ضغطهم مظبوط والدركسيون تقله طبيعي ومفيش سخونة في الطنابير.",
+      "system": "steering",
+      "expected_causes": [
+        "wheel alignment out of spec (camber or caster)",
+        "tire radial ply pull",
+        "bent control arm or steering knuckle"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "seized brake caliper",
+          "reason_ruled_out": "كاليبر الفرامل القافش يسخن العجلة والطنابير بشدة ويزداد سحبه مع الفرملة، وهنا الطنابير باردة."
+        },
+        {
+          "cause": "failing power steering pump",
+          "reason_ruled_out": "طرمبة الباور تتقل الطارة في الاتجاهين لا أن تسحب السيارة لليمين باستمرار."
+        }
+      ],
+      "safety": "soon",
+      "source_url": "https://www.aa1car.com/library/steerpul.htm",
+      "review": {
+        "status": "confirmed",
+        "owner_note": "الزوايا، سحب الإطار وأجزاء التعليق المنحنية احتمالات معقولة. تقارن الزوايا وعيوب الإطار؛ الطريق المستوي وضغط مضبوط يدعمان التشخيص دون حسم. لا تفترض سلامة الفرامل من عدم السخونة وحده."
+      }
+    },
+    {
+      "id": "diag_scen_059",
+      "complaint_ar": "بعد خبطة جامدة في نقرة، فيه رجة واضحة حتى على سرعة بطيئة 20–40 كم/س بتعمل دبدبة منتظمة مع كل لفة عجلة (دب..دب..دب)، وبصيت لقيت حتة وارمة طالعة في جنب الفردة قدام.",
+      "system": "tires",
+      "expected_causes": [
+        "tire sidewall bulge (broken internal cords)",
+        "shifted tire tread belt",
+        "bent wheel rim flange"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "simple wheel weight loss",
+          "reason_ruled_out": "سقوط رصاصة الترصيص لا يسبب ورمًا (بيضة) في جنب الإطار ولا دبدبة واضحة على سرعة 20 كم/س."
+        },
+        {
+          "cause": "faulty TPMS valve sensor",
+          "reason_ruled_out": "حساس TPMS يرسل قراءة الضغط فقط ولا يشوّه جسم الكاوتش."
+        }
+      ],
+      "safety": "stop_now",
+      "source_url": "https://www.aa1car.com/library/tirefail.htm",
+      "review": {
+        "status": "confirmed",
+        "owner_note": "البيضة الجانبية دليل تلف بنيوي في الإطار، وتفرض الوقوف فورًا وعدم استخدامه. تحرك الحزام أو انحناء الجنط أضرار مصاحبة محتملة للصدمة وليست بدائل تنفي تلف الإطار."
+      }
+    },
+    {
+      "id": "diag_scen_060a",
+      "complaint_ar": "لمبة ضغط الكاوتش TPMS بتنور لما أسوق العربية الصبح بدري والجو ساقع على 28 PSI، وبعد ربع ساعة مشي في الشمس اللمبة بتطفي لوحدها.",
+      "system": "tires",
+      "expected_causes": [
+        "low cold tire pressure below the door placard",
+        "slow tire leak"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "bad ABS wheel speed sensor wiring",
+          "reason_ruled_out": "عطل حساس ABS يضيء لمبة ABS نفسها وليس ارتفاعًا وانخفاضًا حراريًا معتادًا لضغط الإطار البارد."
+        }
+      ],
+      "safety": "soon",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB",
+      "split_from": "diag_scen_060",
+      "review": {
+        "status": "corrected",
+        "owner_note": "افصل الحالتين: أ) لمبة ضغط صباحية تنطفئ مع سخونة الإطار: قِس الضغط باردًا واضبطه لملصق السيارة وافحص التسريب فورًا قبل السير؛ قد يسخن إطار مثقوب ببطء فتطفئ اللمبة. ب) وميض دقيقة ثم ثبات بعد تركيب استبن بلا حساس: خلل TPMS في النظام المباشر. بطارية حساس ضعيفة بديل للوميض فقط. الاستعجال ليس روتينيًا دون قياس. https://www.nhtsa.gov/vehicle-safety/tires",
+        "confirm": {
+          "id": "diag_scen_060",
+          "decision": "عدّل",
+          "code": "edit",
+          "note": "افصلها إلى حالتين: 060A: لمبة ضغط ثابتة صباحًا تختفي مع سخونة الإطار؛ السبب ضغط بارد دون ملصق السيارة أو تسريب بطيء؛ اكشف قريب مع قياس وضبط وفحص قبل السير، وتوقف إن كان الضغط منخفضًا بصورة خطرة. 060B: وميض دقيقة ثم ثبات بعد تركيب استبن بلا حساس؛ السبب غياب الحساس في TPMS المباشر، وبطارية حساس آخر احتمال ثانوي إن استمر الخلل بعد إعادة العجلة الأصلية؛ اكشف قريب مع قياس يدوي قبل السير. إذا تعذر التقسيم، اعزل 060 ولا تثبتها كحالة واحدة. https://www.nhtsa.gov/vehicle-safety/tires"
+        }
+      }
+    },
+    {
+      "id": "diag_scen_060b",
+      "complaint_ar": "لمبة ضغط الكاوتش TPMS: لما ركبت استبن من غير حساس فضلت تومض دقيقة وتثبت.",
+      "system": "tires",
+      "expected_causes": [
+        "spare wheel without a TPMS sensor (direct TPMS)",
+        "weak battery in another TPMS wheel sensor"
+      ],
+      "wrong_causes": [
+        {
+          "cause": "bad ABS wheel speed sensor wiring",
+          "reason_ruled_out": "عطل حساس ABS يضيء لمبة ABS نفسها وليس ارتفاعًا وانخفاضًا حراريًا معتادًا لضغط الإطار البارد."
+        }
+      ],
+      "safety": "soon",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB",
+      "split_from": "diag_scen_060",
+      "review": {
+        "status": "corrected",
+        "owner_note": "افصل الحالتين: أ) لمبة ضغط صباحية تنطفئ مع سخونة الإطار: قِس الضغط باردًا واضبطه لملصق السيارة وافحص التسريب فورًا قبل السير؛ قد يسخن إطار مثقوب ببطء فتطفئ اللمبة. ب) وميض دقيقة ثم ثبات بعد تركيب استبن بلا حساس: خلل TPMS في النظام المباشر. بطارية حساس ضعيفة بديل للوميض فقط. الاستعجال ليس روتينيًا دون قياس. https://www.nhtsa.gov/vehicle-safety/tires",
+        "confirm": {
+          "id": "diag_scen_060",
+          "decision": "عدّل",
+          "code": "edit",
+          "note": "افصلها إلى حالتين: 060A: لمبة ضغط ثابتة صباحًا تختفي مع سخونة الإطار؛ السبب ضغط بارد دون ملصق السيارة أو تسريب بطيء؛ اكشف قريب مع قياس وضبط وفحص قبل السير، وتوقف إن كان الضغط منخفضًا بصورة خطرة. 060B: وميض دقيقة ثم ثبات بعد تركيب استبن بلا حساس؛ السبب غياب الحساس في TPMS المباشر، وبطارية حساس آخر احتمال ثانوي إن استمر الخلل بعد إعادة العجلة الأصلية؛ اكشف قريب مع قياس يدوي قبل السير. إذا تعذر التقسيم، اعزل 060 ولا تثبتها كحالة واحدة. https://www.nhtsa.gov/vehicle-safety/tires"
+        }
+      }
+    }
+  ]
+}

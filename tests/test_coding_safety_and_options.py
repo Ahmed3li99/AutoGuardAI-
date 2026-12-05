@@ -261,9 +261,14 @@ def test_rev041_interrupted_write_reset_reopen_and_mismatch_ui(qapp, tmp_path, q
         with pytest.raises(RuntimeError):
             execute_uds_action(sim, prep_cmd, prep_cmd.token, log_db=db)
         monkeypatch.undo()
-        row_int = db.execute("SELECT write_status, readback_status, behavior_note FROM session_event WHERE request_id=?",
-                             (f"{prep_cmd.token}:apply",)).fetchone()
-        assert (row_int["write_status"], row_int["readback_status"]) == ("interrupted", "not_run")
+        row_int = db.execute(
+            "SELECT write_status, readback_status, readback_value, behavior_note FROM session_event WHERE request_id=?",
+            (f"{prep_cmd.token}:apply",),
+        ).fetchone()
+        # The write's own outcome stays 'interrupted'; the read-back after the drop shows the
+        # module still holds its original 00, so the readback differs from the requested 01.
+        assert (row_int["write_status"], row_int["readback_status"]) == ("interrupted", "failed")
+        assert row_int["readback_value"] == "00"
         assert "command:" in row_int["behavior_note"]
 
         # 2. Successful write+readback followed by reset failure survives DB close & reopen
@@ -292,8 +297,17 @@ def test_rev041_interrupted_write_reset_reopen_and_mismatch_ui(qapp, tmp_path, q
     uds = page.uds_widget
     assert uds.scan_ecus() is not None
     assert uds.prepare_action() is not None
-    orig_read = UdsClient.read_did
-    monkeypatch.setattr(UdsClient, "read_did", lambda self, did: b"\x99" if did == 0x0101 else orig_read(self, did))
+    # The executor re-reads the value before writing (REV-039), so the wrong readback starts
+    # only after the write has gone out.
+    orig_read, orig_write, written = UdsClient.read_did, UdsClient.write_did, []
+
+    def write(self, did, data):
+        written.append(did)
+        return orig_write(self, did, data)
+
+    monkeypatch.setattr(UdsClient, "write_did", write)
+    monkeypatch.setattr(UdsClient, "read_did",
+                        lambda self, did: b"\x99" if did == 0x0101 and written else orig_read(self, did))
     res = uds.confirm_action()
     assert res is not None and res["write_status"] == "ok" and res["readback_ok"] is False
     txt = uds.output.toPlainText()
@@ -331,6 +345,10 @@ def test_rev043_voltage_missing_dropped_or_stale_blocks_prepare_execute_restore(
             if cmd == "ATRV":
                 self.commands.append(cmd)
                 self._buf = self.voltage_reply
+                return len(data)
+            if cmd == "22F18C":     # a serial number: a real module must be told apart from any other (REV-039)
+                self.commands.append(cmd)
+                self._buf = b"7E8 07 62 F1 8C 53 4E 2D 31\r\n>"
                 return len(data)
             return super().write(data)
 

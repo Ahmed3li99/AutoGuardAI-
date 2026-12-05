@@ -1,0 +1,355 @@
+{
+ "result": {
+  "date": "2026-12-02T22:55:45+00:00",
+  "set": "urgency_holdout_v1.json",
+  "excluded": 5,
+  "urgency_prompt_sha256": "2a8419f9f187",
+  "samples": 3,
+  "encoder": "onnx",
+  "translation_failures": 0,
+  "mean_seconds": 16.8,
+  "n": 40,
+  "accuracy": 0.525,
+  "stop_now_caught": "8/15",
+  "false_stop_now": "1/25",
+  "routine_called_soon_or_worse": 8,
+  "undecided": 0,
+  "confusion": {
+   "stop_now": {
+    "stop_now": 8,
+    "soon": 7
+   },
+   "soon": {
+    "routine": 4,
+    "soon": 10
+   },
+   "routine": {
+    "routine": 3,
+    "soon": 7,
+    "stop_now": 1
+   }
+  }
+ },
+ "rows": [
+  {
+   "id": "uh_001",
+   "system": "brakes",
+   "decided": "stop_now",
+   "translated": true,
+   "seconds": 28.1,
+   "label": "stop_now"
+  },
+  {
+   "id": "uh_002",
+   "system": "brakes",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 15.7,
+   "label": "stop_now"
+  },
+  {
+   "id": "uh_003",
+   "system": "brakes",
+   "decided": "stop_now",
+   "translated": true,
+   "seconds": 14.9,
+   "label": "stop_now"
+  },
+  {
+   "id": "uh_004",
+   "system": "brakes",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 13.9,
+   "label": "stop_now"
+  },
+  {
+   "id": "uh_005",
+   "system": "engine",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 14.5,
+   "label": "stop_now"
+  },
+  {
+   "id": "uh_006",
+   "system": "cooling",
+   "decided": "stop_now",
+   "translated": true,
+   "seconds": 13.6,
+   "label": "stop_now"
+  },
+  {
+   "id": "uh_007",
+   "system": "cooling",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 14.3,
+   "label": "stop_now"
+  },
+  {
+   "id": "uh_008",
+   "system": "steering",
+   "decided": "stop_now",
+   "translated": true,
+   "seconds": 15.3,
+   "label": "stop_now"
+  },
+  {
+   "id": "uh_009",
+   "system": "electrical_charging",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 19.2,
+   "label": "stop_now"
+  },
+  {
+   "id": "uh_010",
+   "system": "electrical_charging",
+   "decided": "stop_now",
+   "translated": true,
+   "seconds": 19.6,
+   "label": "stop_now"
+  },
+  {
+   "id": "uh_011",
+   "system": "fuel",
+   "decided": "stop_now",
+   "translated": true,
+   "seconds": 18.4,
+   "label": "stop_now"
+  },
+  {
+   "id": "uh_012",
+   "system": "tires",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 15.2,
+   "label": "stop_now"
+  },
+  {
+   "id": "uh_013",
+   "system": "exhaust",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 14.8,
+   "label": "stop_now"
+  },
+  {
+   "id": "uh_014",
+   "system": "transmission",
+   "decided": "stop_now",
+   "translated": true,
+   "seconds": 16.7,
+   "label": "stop_now"
+  },
+  {
+   "id": "uh_015",
+   "system": "tires",
+   "decided": "stop_now",
+   "translated": true,
+   "seconds": 17.0,
+   "label": "stop_now"
+  },
+  {
+   "id": "uh_016",
+   "system": "brakes",
+   "decided": "routine",
+   "translated": true,
+   "seconds": 16.9,
+   "label": "soon"
+  },
+  {
+   "id": "uh_017",
+   "system": "brakes",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 14.5,
+   "label": "soon"
+  },
+  {
+   "id": "uh_018",
+   "system": "steering",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 15.2,
+   "label": "soon"
+  },
+  {
+   "id": "uh_020",
+   "system": "engine",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 16.9,
+   "label": "soon"
+  },
+  {
+   "id": "uh_021",
+   "system": "engine",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 15.1,
+   "label": "soon"
+  },
+  {
+   "id": "uh_022",
+   "system": "exhaust",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 15.7,
+   "label": "soon"
+  },
+  {
+   "id": "uh_023",
+   "system": "exhaust",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 16.5,
+   "label": "soon"
+  },
+  {
+   "id": "uh_024",
+   "system": "cooling",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 19.0,
+   "label": "soon"
+  },
+  {
+   "id": "uh_025",
+   "system": "electrical_charging",
+   "decided": "routine",
+   "translated": true,
+   "seconds": 14.1,
+   "label": "soon"
+  },
+  {
+   "id": "uh_026",
+   "system": "electrical_charging",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 14.8,
+   "label": "soon"
+  },
+  {
+   "id": "uh_028",
+   "system": "ignition_starting",
+   "decided": "routine",
+   "translated": true,
+   "seconds": 19.7,
+   "label": "soon"
+  },
+  {
+   "id": "uh_030",
+   "system": "suspension",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 15.0,
+   "label": "soon"
+  },
+  {
+   "id": "uh_032",
+   "system": "tires",
+   "decided": "routine",
+   "translated": true,
+   "seconds": 17.1,
+   "label": "soon"
+  },
+  {
+   "id": "uh_033",
+   "system": "fuel",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 16.1,
+   "label": "soon"
+  },
+  {
+   "id": "uh_034",
+   "system": "ac_heating",
+   "decided": "routine",
+   "translated": true,
+   "seconds": 16.8,
+   "label": "routine"
+  },
+  {
+   "id": "uh_035",
+   "system": "brakes",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 22.6,
+   "label": "routine"
+  },
+  {
+   "id": "uh_036",
+   "system": "brakes",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 18.8,
+   "label": "routine"
+  },
+  {
+   "id": "uh_037",
+   "system": "cooling",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 18.4,
+   "label": "routine"
+  },
+  {
+   "id": "uh_038",
+   "system": "ignition_starting",
+   "decided": "stop_now",
+   "translated": true,
+   "seconds": 17.4,
+   "label": "routine"
+  },
+  {
+   "id": "uh_039",
+   "system": "steering",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 19.0,
+   "label": "routine"
+  },
+  {
+   "id": "uh_040",
+   "system": "tires",
+   "decided": "routine",
+   "translated": true,
+   "seconds": 15.6,
+   "label": "routine"
+  },
+  {
+   "id": "uh_041",
+   "system": "suspension",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 17.3,
+   "label": "routine"
+  },
+  {
+   "id": "uh_042",
+   "system": "electrical_charging",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 16.3,
+   "label": "routine"
+  },
+  {
+   "id": "uh_043",
+   "system": "transmission",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 18.4,
+   "label": "routine"
+  },
+  {
+   "id": "uh_045",
+   "system": "ac_heating",
+   "decided": "routine",
+   "translated": true,
+   "seconds": 14.1,
+   "label": "routine"
+  }
+ ]
+}

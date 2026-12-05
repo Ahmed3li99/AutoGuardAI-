@@ -188,6 +188,8 @@ SIGNAL_LABELS = {
     "baro_pressure_kpa": ("الضغط الجوي", "Barometric pressure"),
     "mass_air_flow_g_per_s": ("كمية الهوا الداخلة (MAF)", "Mass air flow"),
     "ambient_air_temp_c": ("حرارة الجو", "Ambient temperature"),
+    "short_fuel_trim_pct": ("تصحيح البنزين اللحظي", "Short-term fuel trim"),
+    "long_fuel_trim_pct": ("تصحيح البنزين الطويل", "Long-term fuel trim"),
 }
 
 

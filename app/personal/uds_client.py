@@ -94,6 +94,14 @@ class UdsNegativeResponse(RuntimeError):
         super().__init__(f"UDS 0x7F for SID 0x{service_id:02X}: NRC 0x{nrc:02X} ({en} — {ar})")
 
 
+class UdsResponsePending(UdsTransportError):
+    """The module said 0x7F <sid> 0x78 (still working) and no final answer arrived in time.
+
+    The request may or may not have taken effect. Callers read the state back before deciding
+    anything and never resend the request on this error.
+    """
+
+
 class UdsTransport(Protocol):
     def open(self) -> None: ...
     def close(self) -> None: ...
@@ -118,6 +126,15 @@ def _mask_vin(raw: str) -> str:
 def _decode_ascii_did(data: bytes) -> str:
     text = data.replace(b"\x00", b"").decode("ascii", errors="replace").strip()
     return text or data.hex().upper()
+
+
+def decode_ascii_did(data: bytes) -> str:
+    """Decode an identity DID (F187, F195 and the like) exactly as the module scan does."""
+    return _decode_ascii_did(data)
+
+
+def _is_response_pending(frame: bytes) -> bool:
+    return len(frame) >= 4 and frame[0] == 0x03 and frame[1] == 0x7F and frame[3] == 0x78
 
 
 def decode_dtc_bytes(raw3: bytes) -> str:
@@ -167,6 +184,12 @@ def parse_elm_can_lines(lines: list[str], expected_rx: str) -> bytes:
 
     if not frames:
         raise UdsTransportError(f"لا يوجد رد من الوحدة {rx} (NO DATA).")
+    final = [frame for frame in frames if not _is_response_pending(frame)]
+    if not final:
+        raise UdsResponsePending(
+            f"الوحدة {rx} ردت إنها لسه بتنفذ (0x78) ومفيش رد نهائي وصل. النتيجة مش معروفة لحد ما تتقري."
+        )
+    frames = final
 
     first = frames[0]
     pci_type = (first[0] >> 4) & 0x0F
@@ -188,11 +211,59 @@ def parse_elm_can_lines(lines: list[str], expected_rx: str) -> bytes:
     raise UdsTransportError(f"إطار ISO-TP غير متوقع: 0x{first[0]:02X}")
 
 
+ELM327_READ_SERVICES = frozenset({0x19, 0x22})
+# A plain ELM327 sends one CAN single frame per request, so at most 7 UDS bytes.
+ELM327_MAX_REQUEST_BYTES = 7
+_SINGLE_USE_SERVICES = frozenset({0x11, 0x2E, 0x2F, 0x31})
+
+
+@dataclass
+class LiveWritePermit:
+    """A short window, opened by the coding executor, in which a real adapter may send changes.
+
+    Outside a permit the adapter only reads (0x19, 0x22). Inside one, only the frames the executor
+    listed may pass: the session frame, the exact write frame, an optional reset, a 0x27 seed or key
+    for the listed security level, and tester-present. Write, routine, output-control and reset
+    frames pass once each, so a command is never repeated without a fresh read and check.
+    """
+
+    port: str
+    tx_id: str
+    rx_id: str
+    frames: frozenset[bytes]
+    security_level: int | None = None
+    expires_at: float = 0.0
+    used: set[bytes] = field(default_factory=set)
+
+    def refusal(self, port: str, tx_id: str, rx_id: str, payload: bytes) -> str | None:
+        """Why this payload may not be sent now, or None when it may."""
+        if time.monotonic() > self.expires_at:
+            return "انتهت مهلة إذن الكتابة، ومفيش أمر اتبعت. اعمل معاينة جديدة."
+        if (port, tx_id, rx_id) != (self.port, self.tx_id, self.rx_id):
+            return "إذن الكتابة ده لوحدة تانية أو منفذ تاني، ومفيش أمر اتبعت."
+        sid = payload[0]
+        if sid == 0x3E:
+            return None
+        if (sid == 0x27 and self.security_level is not None and len(payload) >= 2
+                and payload[1] in (self.security_level, self.security_level + 1)):
+            return None
+        if payload not in self.frames:
+            return f"الأمر 0x{sid:02X} مش من الإجراء اللي اتعمله معاينة، ومفيش أمر اتبعت."
+        if sid in _SINGLE_USE_SERVICES and payload in self.used:
+            return "الأمر ده اتبعت مرة في نفس الإذن. مفيش تكرار من غير قراءة وتحقق جديد."
+        return None
+
+
 class Elm327Transport:
-    """Real pyserial ELM327 CAN/UDS transport (uses pyserial directly for 0x10/0x22/0x2E/0x31/0x2F)."""
+    """Real pyserial ELM327 CAN/UDS transport.
+
+    It reads freely (0x19, 0x22). Anything that changes the module goes out only inside a
+    LiveWritePermit that the coding executor opens after checking the module and its value.
+    """
 
     def __init__(self, port: str, baudrate: int = 38400, timeout_s: float = 1.5, serial_factory=None):
         self.checkpoint = lambda: None
+        self.write_permit: LiveWritePermit | None = None
         self.port = port
         self.baudrate = baudrate
         self.timeout_s = timeout_s
@@ -273,9 +344,20 @@ class Elm327Transport:
             raise UdsTransportError("المنفذ غير مفتوح.")
         if not payload or len(payload) > 4095:
             raise ValueError("طول رسالة UDS غير صالح.")
-        # Live coding requires a separately approved manufacturer integration.
-        if payload[0] not in (0x19, 0x22):
-            raise UdsTransportError("اتصال ELM327 الحالي مخصص لقراءة الهوية والبيانات والأكواد.")
+        if len(payload) > ELM327_MAX_REQUEST_BYTES:
+            raise UdsTransportError(
+                "محوّل ELM327 بيبعت لحد 7 بايت في الرسالة الواحدة، والأمر ده أطول. مفيش أمر اتبعت."
+            )
+        if payload[0] not in ELM327_READ_SERVICES:
+            permit = self.write_permit
+            reason = (
+                "اتصال ELM327 الحالي مخصص لقراءة الهوية والبيانات والأكواد، إلا جوه إذن كتابة من معاينة مؤكدة."
+                if permit is None else permit.refusal(self.port, self._tx_id, self._rx_id, payload)
+            )
+            if reason:
+                raise UdsTransportError(reason)
+            if payload[0] in _SINGLE_USE_SERVICES:
+                permit.used.add(payload)
         self._ser.reset_input_buffer()
         self._ser.write((payload.hex().upper() + "\r").encode("ascii"))
         lines = self._read_until_prompt()
@@ -761,6 +843,12 @@ def _format_session_byte(raw: bytes) -> str:
     return names.get(code, f"0x{code:02X}")
 
 
+def standard_obd_targets() -> tuple[dict[str, str], ...]:
+    """Standard 11-bit physical OBD response addresses 7E8..7EF; an address alone cannot name an ECU."""
+    return tuple({"module_id": f"ECU-{rx:X}", "name": f"ECU {rx:X}", "tx_id": f"{rx-8:X}",
+                  "rx_id": f"{rx:X}", "bus": "CAN"} for rx in range(0x7E8, 0x7F0))
+
+
 def scan_modules_uds(
     transport: UdsTransport,
     targets: tuple[dict[str, str], ...] = DEFAULT_ECU_TARGETS,
@@ -777,9 +865,7 @@ def scan_modules_uds(
     if isinstance(transport, SimulatedUdsTransport):
         mode = "uds_simulator"
     elif isinstance(transport, Elm327Transport) and targets is DEFAULT_ECU_TARGETS:
-        # Standard 11-bit physical OBD response addresses; an address alone cannot name an ECU.
-        targets = tuple({"module_id": f"ECU-{rx:X}", "name": f"ECU {rx:X}", "tx_id": f"{rx-8:X}",
-                         "rx_id": f"{rx:X}", "bus": "CAN"} for rx in range(0x7E8, 0x7F0))
+        targets = standard_obd_targets()
     modules: list[dict] = []
     module_details: dict[str, dict] = {}
     trace_log: list[dict] = []

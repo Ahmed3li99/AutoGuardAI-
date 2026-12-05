@@ -1,0 +1,170 @@
+{
+ "experiment": "T12 tuning on calibration cars, 5 Dec 2026",
+ "split_sha256": "1548ad1223f26a8f1d2f264b50ed0d61d30797476d5a2a3fd7d9018e2b7d2237",
+ "model_sha256": {
+  "speed_only": "5885839783a3bff6509e1c44432892755be3213e88ba91a2d51d084c958a7075",
+  "trip_history": "044681ba0f93ce075dbff1b076e1e3cfeecaf6bc593e6019a3b09dbe400c7d50"
+ },
+ "calibration_cars": 25,
+ "rule": "evaluation/expected_range_tuning.py: choose (no more alarms than the baseline in either context, M1 >= 0.90, highest M3, ties to the smaller widening)",
+ "grid": {
+  "stationary_rpm": [
+   0,
+   50,
+   100,
+   150,
+   200,
+   300
+  ],
+  "moving_rpm": [
+   0,
+   100,
+   200,
+   300,
+   400
+  ],
+  "alarm_s": [
+   10,
+   20,
+   30
+  ]
+ },
+ "main": {
+  "alarm_s": 10,
+  "speed_only": {
+   "offsets": {
+    "stationary": 50.0,
+    "moving": 100.0
+   },
+   "M1": 0.9857545807884509,
+   "M2": 1.0,
+   "M3": 0.1809927817878956,
+   "false_alarms_per_hour": 0.20788450860632982,
+   "false_alarms_per_hour_stationary": 0.0,
+   "false_alarms_per_hour_moving": 0.2876282957408887,
+   "M3_stationary": 0.22850276375871184,
+   "M3_moving": 0.1627681150513183
+  },
+  "trip_history": {
+   "offsets": {
+    "stationary": 50.0,
+    "moving": 100.0
+   },
+   "M1": 0.9830760688506386,
+   "M2": 1.0,
+   "M3": 0.266811771238201,
+   "false_alarms_per_hour": 0.36779566907273736,
+   "false_alarms_per_hour_stationary": 0.17303532804614277,
+   "false_alarms_per_hour_moving": 0.442505070370598,
+   "M3_stationary": 0.17510213890891613,
+   "M3_moving": 0.3019912728166677
+  },
+  "baseline": {
+   "offsets": {
+    "stationary": 0.0,
+    "moving": 0.0
+   },
+   "M1": 0.9616343841273934,
+   "M2": 0.92,
+   "M3": 0.20889477685259691,
+   "false_alarms_per_hour": 0.9274847307051638,
+   "false_alarms_per_hour_stationary": 0.8074981975486663,
+   "false_alarms_per_hour_moving": 0.9735111548153156,
+   "M3_stationary": 0.0,
+   "M3_moving": 0.2888413520939753
+  }
+ },
+ "alarm_length_variant": {
+  "10": {
+   "speed_only": {
+    "offsets": {
+     "stationary": 50.0,
+     "moving": 100.0
+    },
+    "M1": 0.9857545807884509,
+    "M2": 1.0,
+    "M3": 0.1809927817878956,
+    "false_alarms_per_hour": 0.20788450860632982,
+    "false_alarms_per_hour_stationary": 0.0,
+    "false_alarms_per_hour_moving": 0.2876282957408887,
+    "M3_stationary": 0.22850276375871184,
+    "M3_moving": 0.1627681150513183
+   },
+   "trip_history": {
+    "offsets": {
+     "stationary": 50.0,
+     "moving": 100.0
+    },
+    "M1": 0.9830760688506386,
+    "M2": 1.0,
+    "M3": 0.266811771238201,
+    "false_alarms_per_hour": 0.36779566907273736,
+    "false_alarms_per_hour_stationary": 0.17303532804614277,
+    "false_alarms_per_hour_moving": 0.442505070370598,
+    "M3_stationary": 0.17510213890891613,
+    "M3_moving": 0.3019912728166677
+   }
+  },
+  "20": {
+   "speed_only": {
+    "offsets": {
+     "stationary": 50.0,
+     "moving": 100.0
+    },
+    "M1": 0.9857545807884509,
+    "M2": 1.0,
+    "M3": 0.1809927817878956,
+    "false_alarms_per_hour": 0.031982232093281514,
+    "false_alarms_per_hour_stationary": 0.0,
+    "false_alarms_per_hour_moving": 0.0442505070370598,
+    "M3_stationary": 0.22850276375871184,
+    "M3_moving": 0.1627681150513183
+   },
+   "trip_history": {
+    "offsets": {
+     "stationary": 50.0,
+     "moving": 200.0
+    },
+    "M1": 0.9891482509716824,
+    "M2": 1.0,
+    "M3": 0.12991449194891727,
+    "false_alarms_per_hour": 0.015991116046640757,
+    "false_alarms_per_hour_stationary": 0.05767844268204759,
+    "false_alarms_per_hour_moving": 0.0,
+    "M3_stationary": 0.17510213890891613,
+    "M3_moving": 0.1125806649867863
+   }
+  },
+  "30": {
+   "speed_only": {
+    "offsets": {
+     "stationary": 50.0,
+     "moving": 0.0
+    },
+    "M1": 0.9688972792892837,
+    "M2": 1.0,
+    "M3": 0.37714602998334257,
+    "false_alarms_per_hour": 0.0,
+    "false_alarms_per_hour_stationary": 0.0,
+    "false_alarms_per_hour_moving": 0.0,
+    "M3_stationary": 0.22850276375871184,
+    "M3_moving": 0.43416507897486323
+   },
+   "trip_history": {
+    "offsets": {
+     "stationary": 50.0,
+     "moving": 100.0
+    },
+    "M1": 0.9830760688506386,
+    "M2": 1.0,
+    "M3": 0.266811771238201,
+    "false_alarms_per_hour": 0.015991116046640757,
+    "false_alarms_per_hour_stationary": 0.05767844268204759,
+    "false_alarms_per_hour_moving": 0.0,
+    "M3_stationary": 0.17510213890891613,
+    "M3_moving": 0.3019912728166677
+   }
+  }
+ },
+ "status": "frozen before the final measurement; the calibration numbers are in-sample for this choice"
+}

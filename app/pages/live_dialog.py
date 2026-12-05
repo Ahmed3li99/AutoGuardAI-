@@ -103,6 +103,7 @@ class LiveDialog(QDialog):
         self.recording = False
         self._save_after_stop = False
         self._supported: set[str] | None = None    # unknown until the car answers
+        self._live_on = False                      # the car answered and the connection is still open
         outer = QVBoxLayout(self)
         outer.setContentsMargins(24, 20, 24, 20)
         outer.setSpacing(12)
@@ -165,14 +166,23 @@ class LiveDialog(QDialog):
             grid.addWidget(self.cards[s], i // 3, i % 3)
         self.cards_box.hide()
         lay.addWidget(self.cards_box)
+        # Guided tests with the car parked (owner, 5 Dec 2026): shown once the car answers.
+        from app.pages.guided_panel import GuidedPanel
+        self.guided = GuidedPanel()
+        self.guided.hide()
+        lay.addWidget(self.guided)
         lay.addStretch()
 
         rec = QHBoxLayout()
         self.b_rec = button(tr("record"), "primary", self.toggle_record)
         self.b_rec.hide()                    # no recording control before a car is connected (check 6)
+        # The mechanic reads what this open connection has read so far, without stopping it (owner, 4 Dec 2026).
+        self.b_mechanic = button(pick("اسأل الميكانيكي", "Ask the mechanic"), "", self.ask_mechanic)
+        self.b_mechanic.hide()
         self.rec_lbl = muted("")
         self.b_close = button(tr("close"), "", self.close)
         rec.addWidget(self.b_rec)
+        rec.addWidget(self.b_mechanic)
         rec.addWidget(self.rec_lbl, 1)
         rec.addWidget(self.b_close)
         outer.addLayout(rec)
@@ -200,13 +210,16 @@ class LiveDialog(QDialog):
         if self.worker is not None:
             return
         if simulated:
-            from core.data_sources.obd_simulator import simulated_obd_module
-            mod = simulated_obd_module(speedup=1.0)
+            from core.data_sources.obd_simulator import ParkedCar, simulated_obd_module
+            parked = ParkedCar()                   # stands in for a parked car during the guided tests
+            mod = simulated_obd_module(speedup=1.0, parked=parked)
+            self.guided.set_demo(parked)
         else:
             mod = load_obd_module()
             if mod is None:
                 self._fail(tr("obd_missing"))
                 return
+            self.guided.set_demo(None)
         port = None if simulated else self.ports.currentData()
         self.source = OBDDataSource(port, enabled=True, obd_module=mod, simulated=simulated)
         self.worker = _LiveWorker(self.source)
@@ -218,6 +231,7 @@ class LiveDialog(QDialog):
         self.info_lbl.clear()
         self.error_lbl.hide()
         self._supported = None
+        self._live_on = False
         self.cards_box.hide()
         self.status.set(tr("searching"), theme.ATTENTION, theme.ATTENTION_SOFT)
         self.b_connect.setEnabled(False)
@@ -277,8 +291,13 @@ class LiveDialog(QDialog):
         self.cards_box.show()
         self.b_rec.show()
         self.b_rec.setEnabled(True)
+        self._live_on = True
+        self.b_mechanic.show()
+        self.b_mechanic.setEnabled(True)
+        self.guided.show()
 
     def _reading(self, r: Reading) -> None:
+        self.guided.feed(r.t_s, r.values)
         for s, c in self.cards.items():
             if s in r.values:
                 c.update_value(r.values[s])
@@ -298,6 +317,9 @@ class LiveDialog(QDialog):
 
     def _stopped(self) -> None:
         self.worker = None
+        self._live_on = False
+        self.b_mechanic.hide()
+        self.guided.connection_lost()
         if self.recording:
             self.recording = False
             self._save_after_stop = True  # Preserve partial recordings after a lost connection.
@@ -328,6 +350,38 @@ class LiveDialog(QDialog):
             self.accept()
             if self.parent() is not None:
                 self.parent().navigate("results")
+
+    # ---- the mechanic on the open connection ------------------------------
+    def live_snapshot(self):
+        """What the open connection has read so far, or None when no car is connected."""
+        if not self._live_on or self.source is None or not hasattr(self.source, "live_snapshot"):
+            return None
+        session = self.source.live_snapshot()
+        # The parked tests finished on this connection go to the mechanic with the readings. The snapshot is never
+        # saved, so these lines never reach a stored session.
+        from app.pages.guided_panel import verdict_lines
+        session.meta.notes.extend(verdict_lines(self.guided.results))
+        return session
+
+    def mechanic_page(self):
+        from app.pages.mechanic_page import MechanicPage
+        return MechanicPage(self.state, live=self.live_snapshot)
+
+    def ask_mechanic(self) -> None:
+        """The mechanic over this screen: each question takes the readings so far; the connection keeps going."""
+        from PySide6.QtCore import Qt
+        dialog = QDialog(self)
+        dialog.setAttribute(Qt.WA_DeleteOnClose)
+        dialog.setWindowTitle(pick("اسأل الميكانيكي", "Ask the mechanic"))
+        fit_to_screen(dialog, 900, 720)
+        lay = QVBoxLayout(dialog)
+        lay.setContentsMargins(16, 12, 16, 12)
+        lay.addWidget(self.mechanic_page(), 1)
+        row = QHBoxLayout()
+        row.addStretch()
+        row.addWidget(button(tr("close"), "", dialog.close))
+        lay.addLayout(row)
+        dialog.exec()
 
     # ---- recording ---------------------------------------------------------
     def toggle_record(self) -> None:

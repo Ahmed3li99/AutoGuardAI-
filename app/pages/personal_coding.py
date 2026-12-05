@@ -9,9 +9,10 @@ import sys
 from html import escape
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QUrl
+from PySide6.QtCore import QEvent, QObject, Qt, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
+    QBoxLayout,
     QCheckBox,
     QComboBox,
     QDialog,
@@ -21,9 +22,11 @@ from PySide6.QtWidgets import (
     QGridLayout,
     QHBoxLayout,
     QHeaderView,
+    QInputDialog,
     QLabel,
     QLineEdit,
     QMenu,
+    QMessageBox,
     QPushButton,
     QScrollArea,
     QTableWidget,
@@ -37,7 +40,6 @@ from PySide6.QtWidgets import (
 from app import icons, theme
 from app.i18n import pick
 from app.pages.live_dialog import LiveDialog
-from app.personal.scan_worker import run_reader
 from app.personal import session_log
 from app.personal.access import password_matches
 from app.personal.bench import BenchWidget
@@ -54,6 +56,7 @@ from app.personal.coding_executor import (
     DEMO_UDS_CAPABILITIES,
     CapabilitySpec,
     PreparedAction,
+    WriteOutcomeError,
     execute_uds_action,
     matching_capabilities,
     prepare_uds_action,
@@ -61,10 +64,15 @@ from app.personal.coding_executor import (
 )
 from app.personal.coding_packs import (
     PUBLIC_READONLY_DID_SETS,
+    approval_problem,
+    approve_for_live,
     discover_supported_dids,
     export_pack_template,
     install_coding_pack,
+    live_capabilities,
+    live_scan_targets,
     load_installed_packs,
+    load_live_approvals,
 )
 from app.personal.companion_tools import (
     COMPANION_CATALOG,
@@ -76,6 +84,7 @@ from app.personal.companion_tools import (
     run_preflight_and_release_port,
 )
 from app.personal.module_inventory import load_inventory, parse_inventory
+from app.personal.scan_worker import run_reader
 from app.personal.security_providers import (
     compute_key,
     find_security_records,
@@ -126,6 +135,45 @@ def _known_manual_vehicles() -> list[tuple[str, str, int, str]]:
         if key not in seen:
             seen.append(key)
     return seen
+
+
+
+def _origin_words(origin: str) -> str:
+    """Where a coding command ran, in words (the record keeps the internal name)."""
+    return {"live_uds": pick("على العربية", "on the car"),
+            "uds_simulator": pick("في المحاكي", "in the simulator")}.get(origin, origin)
+
+
+def _no_overflow(box: QComboBox) -> None:
+    """T17: a combo sized to its longest item pushed the first tab wider than its window (horizontal scroll)."""
+    box.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+    box.setMinimumContentsLength(16)
+
+
+
+class _StackWhenNarrow(QObject):
+    """T17: side-by-side columns that do not fit (larger font, small screen) go one under the other instead of scrolling sideways."""
+
+    def __init__(self, layout: QBoxLayout, viewport: QWidget):
+        super().__init__(viewport)
+        self._layout = layout
+        viewport.installEventFilter(self)
+
+    def needed_width(self) -> int:
+        lay = self._layout
+        margins = lay.contentsMargins()
+        widths = [lay.itemAt(i).minimumSize().width() for i in range(lay.count())]
+        return sum(widths) + lay.spacing() * max(len(widths) - 1, 0) + margins.left() + margins.right()
+
+    def eventFilter(self, obj, event):
+        # REV-070: Resize when the window changes; LayoutRequest (sent to the viewport when the columns' size
+        # changes, e.g. a larger font) when what the columns need changes and the window does not.
+        if event.type() in (QEvent.Resize, QEvent.LayoutRequest):
+            fits = obj.width() >= self.needed_width()
+            want = QBoxLayout.LeftToRight if fits else QBoxLayout.TopToBottom
+            if self._layout.direction() != want:
+                self._layout.setDirection(want)
+        return False
 
 
 class AccessDialog(QDialog):
@@ -207,10 +255,13 @@ class UdsCodingWidget(QWidget):
         self.log_path = Path(log_path) if log_path else base_dir / "personal_uds_log.db"
         self.backup_dir = Path(backup_dir) if backup_dir else base_dir / "ecu_backups"
         self.packs_dir = Path(packs_dir) if packs_dir else base_dir / "coding_packs"
+        # The owner's (or reviewer's) approvals that let a pack function write to the real car.
+        self.live_approvals_path = self.packs_dir.parent / "coding_live_approvals.json"
         self.log_db = session_log.open_log(self.log_path)
         self._sim_transport = SimulatedUdsTransport()
         self._last_inventory: dict | None = None
         self._matched_specs: list[CapabilitySpec] = []
+        self._approval_candidates: list[CapabilitySpec] = []
         self._installed_specs: list[CapabilitySpec] = load_installed_packs(self.packs_dir)
         self._unlock_records: list[dict] = load_installed_unlockecu_db(self.packs_dir)
         self._prepared: PreparedAction | None = None
@@ -261,7 +312,7 @@ class UdsCodingWidget(QWidget):
 
         right_col = QVBoxLayout()
         right_col.setSpacing(8)
-        self.scan_btn = button(pick("فحص وحدات السيارة", "Scan ECUs & DTCs"), "connectAction", self.scan_ecus)
+        self.scan_btn = button(pick("فحص وحدات السيارة", "Scan ECUs and DTCs"), "connectAction", self.scan_ecus)
         self.probe_btn = button(pick("فحص المحول والبطارية", "Pre-flight check"), "onNavy", self.probe_connection)
         right_col.addWidget(self.scan_btn)
         right_col.addWidget(self.probe_btn)
@@ -281,7 +332,7 @@ class UdsCodingWidget(QWidget):
         status_strip.addWidget(self.canfd_pill)
         status_strip.addWidget(self.pack_pill)
         status_strip.addStretch(1)
-        self.mode_toggle = QPushButton(pick("أدوات الخبير (Byte/Bit و 0x27)", "Expert Tools (Byte/Bit & 0x27)"))
+        self.mode_toggle = QPushButton(pick("أدوات الخبير (Byte/Bit و 0x27)", "Expert tools (byte/bit and 0x27)"))
         self.mode_toggle.setCheckable(True)
         self.mode_toggle.setCursor(Qt.PointingHandCursor)
         self.mode_toggle.toggled.connect(self._toggle_expert_mode)
@@ -346,14 +397,19 @@ class UdsCodingWidget(QWidget):
         btn_row = QHBoxLayout(btn_row_w)
         btn_row.setContentsMargins(0, 4, 0, 0)
         btn_row.setSpacing(10)
-        self.prepare_btn = button(pick("1. معاينة وحفظ نسخة أصلية", "1. Preview & backup"), "", self.prepare_action)
-        self.apply_btn = button(pick("2. تأكيد التنفيذ والتحقق", "2. Confirm & verify"), "primary", self.confirm_action)
+        self.prepare_btn = button(pick("1. معاينة وحفظ نسخة أصلية", "1. Preview and back up"), "", self.prepare_action)
+        self.apply_btn = button(pick("2. تأكيد التنفيذ والتحقق", "2. Confirm and verify"), "primary", self.confirm_action)
         self.restore_btn = button(pick("استرجاع النسخة الأصلية", "Restore original"), "", self.restore_action)
+        self.approve_btn = button(
+            pick("اعتماد وظيفة من الحزمة لعربيتي", "Approve a pack function for my car"), "", self.approve_for_car
+        )
         self.apply_btn.setEnabled(False)
         self.restore_btn.setEnabled(False)
+        self.approve_btn.setEnabled(False)
         btn_row.addWidget(self.prepare_btn)
         btn_row.addWidget(self.apply_btn)
         btn_row.addStretch(1)
+        btn_row.addWidget(self.approve_btn)
         btn_row.addWidget(self.restore_btn)
         action_card.lay.addWidget(btn_row_w)
         root.addWidget(action_card)
@@ -459,7 +515,7 @@ class UdsCodingWidget(QWidget):
         self.output = QTextBrowser()
         self.trace_view = QTextBrowser()
         self.backups_view = QTextBrowser()
-        self.inspector_tabs.addTab(self.output, pick("الملخص والفرق", "Summary & Diff"))
+        self.inspector_tabs.addTab(self.output, pick("الملخص والفرق", "Summary and diff"))
         self.inspector_tabs.addTab(self.trace_view, pick("تتبع UDS الحي", "Live UDS Trace"))
         self.inspector_tabs.addTab(self.backups_view, pick("النسخ الاحتياطية", "Auto Backups"))
         out_card.lay.addWidget(self.inspector_tabs)
@@ -705,7 +761,7 @@ class UdsCodingWidget(QWidget):
         for s in snaps[:20]:
             lines.append(
                 f"- {s['filename']} | {s['module_id']} DID {s['did']} | "
-                f"{s['original_hex']} -> {s['requested_hex']} ({s['origin']})"
+                f"{s['original_hex']} -> {s['requested_hex']} ({_origin_words(s['origin'])})"
             )
         self.backups_view.setPlainText("\n".join(lines))
 
@@ -758,7 +814,9 @@ class UdsCodingWidget(QWidget):
             control.setEnabled(simulated)
         self._last_inventory = None
         self._last_executed = None
+        self._approval_candidates = []
         self.restore_btn.setEnabled(False)
+        self.approve_btn.setEnabled(False)
         self.export_inventory_btn.setEnabled(False)
         self.cap_box.clear()
         self.ecu_table.setRowCount(0)
@@ -766,8 +824,8 @@ class UdsCodingWidget(QWidget):
         self._trace_entries.clear()
         self._render_trace()
         self.output.setPlainText("" if simulated else pick(
-            "اتصال للقراءة. لا يوجد مسار تعديل معتمد لهذه الوصلة.",
-            "Read-only connection. No approved coding integration for this adapter.",
+            "اتصال بالعربية. افحص الوحدات الأول، والتعديل متاح بس للوظايف اللي انت اعتمدتها من حزمة موثقة.",
+            "Car connection. Scan first; changes are offered only for pack functions you approved.",
         ))
 
     def _invalidate_prepared(self) -> None:
@@ -904,18 +962,32 @@ class UdsCodingWidget(QWidget):
     def _populate_matched_specs(self, inv: dict) -> list[CapabilitySpec]:
         self.cap_box.clear()
         _, is_live = self._transport()
-        pool = [] if is_live else [*DEMO_UDS_CAPABILITIES, *self._installed_specs]
+        if is_live:
+            pool = live_capabilities(self._installed_specs, load_live_approvals(self.live_approvals_path))
+        else:
+            pool = [*DEMO_UDS_CAPABILITIES, *self._installed_specs]
         self._matched_specs = matching_capabilities(inv, pool, is_live_hardware=is_live)
         for spec in self._matched_specs:
             self.cap_box.addItem(pick(spec.title_ar, spec.title_en), spec)
+        approved_ids = {spec.id for spec in self._matched_specs}
+        self._approval_candidates = [
+            spec for spec in matching_capabilities(inv, self._installed_specs, is_live_hardware=False)
+            if is_live and spec.id not in approved_ids and approval_problem(spec) is None
+        ]
+        self.approve_btn.setEnabled(bool(self._approval_candidates))
+        if is_live:
+            self.prepare_btn.setEnabled(bool(self._matched_specs))
         return self._matched_specs
 
     def scan_ecus(self) -> dict | None:
         self._connection_changed()
         transport, is_live = self._transport()
+        # On the car: the standard OBD addresses plus the module addresses installed packs document.
+        targets = live_scan_targets(self._installed_specs) if is_live else DEFAULT_ECU_TARGETS
         try:
             inv = self._read_operation(transport, lambda: scan_modules_uds(
                 transport,
+                targets,
                 mode="live_elm327" if is_live else "uds_simulator",
                 trace_hook=self._append_trace,
             ))
@@ -963,10 +1035,21 @@ class UdsCodingWidget(QWidget):
                     f"SW: {mod.get('software_version') or '—'} · PN: {mod.get('part_number') or '—'}"
                 )
         self._populate_matched_specs(inv)
+        if self._approval_candidates:
+            lines.append(pick(
+                f"\nفيه {len(self._approval_candidates)} وظيفة من الحزم المتثبتة مطابقة لوحدات عربيتك ومستنية اعتمادك "
+                "(زرار «اعتماد وظيفة من الحزمة لعربيتي»).",
+                f"\n{len(self._approval_candidates)} installed pack function(s) match your car's modules and await "
+                "your approval (\"Approve a pack function for my car\").",
+            ))
         if not self._matched_specs:
             lines.append(pick(
-                "\nلا يوجد تعديل معتمد لهذا الاتصال. الاتصال الحقيقي للقراءة حاليًا، والحزم المستوردة للتجربة في المحاكي.",
-                "\nNo approved change for this connection. Live access currently supports reading. Imported packs are for simulation.",
+                "\nمفيش وظيفة معتمدة للوحدات دي. على العربية التعديل بيكون بس لوظيفة من حزمة موثقة انت اعتمدتها.",
+                "\nNo approved function for these modules. On the car, changes come only from a documented pack "
+                "function you approved.",
+            ) if self._transport()[1] else pick(
+                "\nلا يوجد تعديل معتمد لهذا الاتصال.",
+                "\nNo approved change for this connection.",
             ))
         self.output.setPlainText("\n".join(lines))
         return inv
@@ -1023,10 +1106,41 @@ class UdsCodingWidget(QWidget):
         ))
         return prep
 
+    def _ask_yes(self, title: str, text: str) -> bool:
+        """Ask a yes/no question with No as the default; tests replace this method."""
+        answer = QMessageBox.question(self, title, text, QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+        return answer == QMessageBox.Yes
+
+    def _ask_choice(self, title: str, items: list[str]) -> int | None:
+        """Ask the user to pick one item; returns its index or None. Tests replace this method."""
+        chosen, ok = QInputDialog.getItem(self, title, title, items, 0, False)
+        return items.index(chosen) if ok and chosen in items else None
+
+    def _live_write_text(self, prep: PreparedAction) -> str:
+        spec = prep.spec
+        orig = bytes_to_hex(prep.original_bytes) if prep.original_bytes is not None else "n/a"
+        return pick(
+            f"الأمر ده هيكتب في وحدة {spec.module_id} في عربيتك (برنامجها {spec.software_version}).\n"
+            f"المعرّف: 0x{spec.identifier:04X}\nدلوقتي: {orig}\nهيبقى: {bytes_to_hex(prep.payload_bytes)}\n"
+            f"المصدر: {spec.source}\n\nقبل الكتابة البرنامج هيتأكد إن الوحدة والقيمة هما نفسهم، "
+            f"وهيحفظ نسخة احتياطية في {self.backup_dir}، وبعدها هيقرا القيمة تاني. "
+            "لو حبيت ترجع، فيه زرار الاسترجاع.\n\nالعربية واقفة والبطارية كويسة؟ أكمّل؟",
+            f"This will write to module {spec.module_id} in your car (software {spec.software_version}).\n"
+            f"Identifier: 0x{spec.identifier:04X}\nNow: {orig}\nWill be: {bytes_to_hex(prep.payload_bytes)}\n"
+            f"Source: {spec.source}\n\nBefore writing, the app checks the module and value are unchanged, saves a "
+            f"backup in {self.backup_dir}, then reads the value back. Restore is available.\n\n"
+            "Car parked and battery healthy? Continue?",
+        )
+
     def confirm_action(self) -> dict | None:
         if self._prepared is None:
             return None
-        transport, _ = self._transport()
+        transport, is_live = self._transport()
+        if self._prepared.is_live_hardware and not self._ask_yes(
+            pick("كتابة على العربية", "Write to the car"), self._live_write_text(self._prepared)
+        ):
+            self.output.setPlainText(pick("اتلغى. مفيش أمر اتبعت للعربية.", "Cancelled. Nothing was sent to the car."))
+            return None
         try:
             res = execute_uds_action(
                 transport,
@@ -1034,9 +1148,20 @@ class UdsCodingWidget(QWidget):
                 self._prepared.token,
                 log_db=self.log_db,
                 backup_dir=self.backup_dir,
-                perform_ecu_reset=self.reset_check.isChecked(),
+                # On the car the approved pack decides the reset; the checkbox is for the simulator.
+                perform_ecu_reset=None if is_live else self.reset_check.isChecked(),
                 trace_hook=self._append_trace,
             )
+        except WriteOutcomeError as exc:
+            self._render_trace()
+            self._refresh_backups_view()
+            if exc.module_changed is not False:
+                # The module may hold the new value: keep the restore path open.
+                self._last_executed = self._prepared
+                self.restore_btn.setEnabled(self._prepared.spec.restore_supported)
+            self.output.setPlainText(pick("فشل تنفيذ UDS:", "UDS execution failed:") + f" {exc}")
+            self._invalidate_prepared()
+            return None
         except (OSError, ValueError, RuntimeError, UdsTransportError, UdsNegativeResponse) as exc:
             self._render_trace()
             self.output.setPlainText(pick("فشل تنفيذ UDS:", "UDS execution failed:") + f" {exc}")
@@ -1062,13 +1187,15 @@ class UdsCodingWidget(QWidget):
                                           "Readback differs from the requested change.")
                                      + f"  {res['after_hex']} / {res['readback_hex']}")
             return res
+        where = _origin_words(res["origin"])
+        reset = pick("اتعملت", "done") if res["ecu_reset_done"] else pick("ما اتعملتش", "not done")
         self.output.setPlainText(pick(
-            f"تم التنفيذ ({res['origin']}): قبل={res['before_hex']} · بعد={res['after_hex']} · "
-            f"إعادة القراءة={res['readback_hex']} (سليمة={res['readback_ok']}) · "
-            f"إعادة ضبط 0x11={res['ecu_reset_done']}\nالنسخة الاحتياطية: {res.get('backup_path') or '—'}\nالسلوك الفعلي: غير مُختبر",
-            f"Executed ({res['origin']}): before={res['before_hex']} · after={res['after_hex']} · "
-            f"readback={res['readback_hex']} (ok={res['readback_ok']}) · "
-            f"0x11 reset={res['ecu_reset_done']}\nBackup: {res.get('backup_path') or '—'}\nPhysical behavior: untested",
+            f"تم التنفيذ ({where}): قبل={res['before_hex']} · بعد={res['after_hex']} · "
+            f"إعادة القراءة={res['readback_hex']} (مطابقة) · "
+            f"إعادة تشغيل الوحدة (0x11): {reset}\nالنسخة الاحتياطية: {res.get('backup_path') or '—'}\nالسلوك الفعلي: غير مُختبر",
+            f"Executed ({where}): before={res['before_hex']} · after={res['after_hex']} · "
+            f"readback={res['readback_hex']} (matches) · "
+            f"module reset (0x11): {reset}\nBackup: {res.get('backup_path') or '—'}\nPhysical behavior: untested",
         ))
         return res
 
@@ -1089,15 +1216,66 @@ class UdsCodingWidget(QWidget):
             return None
         self._render_trace()
         self.restore_btn.setEnabled(False)
+        if res["write_status"] == "not_needed":
+            self.output.setPlainText(pick(
+                f"الوحدة أصلًا على القيمة الأصلية ({res['restored_hex']})، فمفيش أمر اتبعت.",
+                f"The module already holds the original value ({res['restored_hex']}); nothing was sent.",
+            ))
+            return res
         if res["readback_ok"] is not True:
             self.output.setPlainText(pick("الاسترجاع غير مؤكد بإعادة قراءة مطابقة.",
                                           "Restoration has not been verified by a matching readback."))
             return res
         self.output.setPlainText(pick(
-            f"تم استرجاع الأصل: {res['restored_hex']} (إعادة القراءة={res['readback_ok']})\nالسلوك الفعلي: غير مُختبر",
-            f"Restored original: {res['restored_hex']} (readback_ok={res['readback_ok']})\nPhysical behavior: untested",
+            f"تم استرجاع الأصل: {res['restored_hex']} (إعادة القراءة مطابقة)\nالسلوك الفعلي: غير مُختبر",
+            f"Restored original: {res['restored_hex']} (readback matches)\nPhysical behavior: untested",
         ))
         return res
+
+    def approve_for_car(self) -> dict | None:
+        """The owner approves one installed pack function for this car, after reading its details."""
+        candidates = list(self._approval_candidates)
+        if not candidates:
+            self.output.setPlainText(pick(
+                "مفيش وظيفة من الحزم مطابقة ومستنية اعتماد. افحص الوحدات الأول.",
+                "No matching pack function awaits approval. Scan the modules first.",
+            ))
+            return None
+        titles = [f"{pick(s.title_ar, s.title_en)} · {s.module_id} · 0x{s.identifier:04X}" for s in candidates]
+        index = 0 if len(candidates) == 1 else self._ask_choice(pick("اختار الوظيفة", "Choose the function"), titles)
+        if index is None:
+            return None
+        spec = candidates[index]
+        values = "\n".join(f"  {name}: {bytes_to_hex(value)}" for name, value in spec.options.items())
+        text = pick(
+            f"{spec.title_ar}\nالوحدة: {spec.module_id} (برنامج {spec.software_version})\n"
+            f"المعرّف: 0x{spec.identifier:04X}\nالقيم:\n{values}\nالمصدر: {spec.source}\n"
+            f"بصمة الحزمة: {spec.pack_sha256[:16]}\n\n"
+            "بالاعتماد ده انت بتقول إن المصدر ده موثوق، وإن الإجراء معمول لوحدة عربيتك بالإصدار ده. "
+            "بعده تقدر تعمل معاينة وتنفيذ على العربية، وكل تنفيذ ليه نسخة احتياطية واسترجاع. أعتمد؟",
+            f"{spec.title_en}\nModule: {spec.module_id} (software {spec.software_version})\n"
+            f"Identifier: 0x{spec.identifier:04X}\nValues:\n{values}\nSource: {spec.source}\n"
+            f"Pack fingerprint: {spec.pack_sha256[:16]}\n\n"
+            "Approving says you trust this source and that the procedure is for your module at this version. "
+            "You can then preview and write on the car; every write has a backup and a restore. Approve?",
+        )
+        if not self._ask_yes(pick("اعتماد للعربية", "Approve for the car"), text):
+            return None
+        try:
+            entry = approve_for_live(
+                self.live_approvals_path, spec, approved_by="owner",
+                evidence=f"approved in the coding page after reviewing the pack source: {spec.source}",
+            )
+        except (OSError, ValueError) as exc:
+            self.output.setPlainText(pick("الاعتماد ما اتسجلش:", "Approval not saved:") + f" {exc}")
+            return None
+        if self._last_inventory is not None:
+            self._populate_matched_specs(self._last_inventory)
+        self.output.setPlainText(pick(
+            f"اتعتمدت «{spec.title_ar}» لعربيتك. اختارها من القايمة واعمل معاينة.",
+            f"Approved \"{spec.title_en}\" for your car. Choose it and preview.",
+        ))
+        return entry
 
     def _close_log(self, *_args) -> None:
         if self.log_db is not None:
@@ -1128,8 +1306,9 @@ class CodingPage(QWidget):
         layout.addWidget(eyebrow)
         layout.addWidget(h1(pick("مركز تكويد السيارة", "Vehicle Coding Center")))
         layout.addWidget(muted(pick(
-            "دليل مجاني من شاشة عربيتك · إشراف على الأدوات المتخصصة · فحص UDS آمن",
-            "Free owner-menu guide · External tool safety supervisor · Safe UDS scan",
+            "الإعدادات اللي تتغير من شاشة العربية نفسها · فحص قبل وبعد الأداة الخارجية · قراءة وحدات العربية (UDS)",
+            "Settings you change from the car's own screen · checks before and after an external tool · "
+            "reading the car's modules (UDS)",
         )))
 
         self.tabs = QTabWidget()
@@ -1137,7 +1316,7 @@ class CodingPage(QWidget):
 
         # ---- Tab 0: Two-column balanced workspace (My Vehicle + Companion Tools Hub) ----
         inventory = QWidget()
-        self.tabs.addTab(inventory, pick("1. دليل عربيتي والأدوات المساعدة", "1. My Vehicle & Companion Tools"))
+        self.tabs.addTab(inventory, pick("1. دليل عربيتي والأدوات المساعدة", "1. My car and external tools"))
         tab0_scroll = QScrollArea()
         tab0_scroll.setWidgetResizable(True)
         tab0_body = QWidget()
@@ -1168,6 +1347,7 @@ class CodingPage(QWidget):
         quick_row = QHBoxLayout()
         quick_row.addWidget(wrap(pick("اختيار سريع:", "Quick pick:"), bold=True))
         self.quick_pick = QComboBox()
+        _no_overflow(self.quick_pick)
         self.quick_pick.addItem(pick("— اختر عربية موثقة أو اكتب بالأسفل —", "— Pick a documented vehicle —"), None)
         for make, model, year, market in _known_manual_vehicles():
             self.quick_pick.addItem(f"{make} {model} {year} ({market})", (make, model, year, market))
@@ -1217,16 +1397,20 @@ class CodingPage(QWidget):
         left_card.lay.addWidget(hline())
         files_w = QWidget()
         files_w.setObjectName("cardRow")
-        files_row = QHBoxLayout(files_w)
+        # T17: five buttons in one row pushed the first tab wider than a 1080 window; two per row fit.
+        files_row = QGridLayout(files_w)
         files_row.setContentsMargins(0, 0, 0, 0)
         files_row.setSpacing(8)
-        files_row.addWidget(button(pick("قراءة OBD حية", "Live OBD"), "link", self.connect_reader))
-        files_row.addWidget(button(pick("فحص تسجيل CSV", "Inspect CSV"), "link", self.open_recording))
-        files_row.addWidget(button(pick("جرد وحدات JSON", "Inspect JSON"), "link", self.open_inventory))
-        files_row.addWidget(button(pick("ملف Ford .abt", "Inspect .abt"), "link", self.open_abt))
         self.quick_files_btn = button(pick("ملفات جاهزة / المحفوظة", "Quick / Saved files"), "link", self._show_quick_files_menu)
-        files_row.addWidget(self.quick_files_btn)
-        files_row.addStretch(1)
+        for i, b in enumerate((
+            button(pick("قراءة OBD حية", "Live OBD"), "link", self.connect_reader),
+            button(pick("فحص تسجيل CSV", "Inspect CSV"), "link", self.open_recording),
+            button(pick("جرد وحدات JSON", "Inspect JSON"), "link", self.open_inventory),
+            button(pick("ملف Ford .abt", "Inspect .abt"), "link", self.open_abt),
+            self.quick_files_btn,
+        )):
+            files_row.addWidget(b, i // 2, i % 2)
+        files_row.setColumnStretch(2, 1)
         left_card.lay.addWidget(files_w)
         cols.addWidget(left_card, 3)
 
@@ -1245,15 +1429,16 @@ class CodingPage(QWidget):
         hc_head.addWidget(icons.tile("plug", theme.ON_CHROME, theme.CHROME_2, size=40))
         hc_titles = QVBoxLayout()
         hc_titles.setSpacing(2)
-        hc_titles.addWidget(h2(pick("مساعد الأدوات المتخصصة", "Companion Tools Hub")))
+        hc_titles.addWidget(h2(pick("مساعد الأدوات المتخصصة", "External specialist tools")))
         hc_titles.addWidget(wrap(pick(
-            "أدوات خارجية مستقلة (FORScan / VCDS / BimmerCode / KDS) بإشراف AutoGuard قبل وبعد الشغل.",
-            "External specialist tools supervised by AutoGuard pre-flight and post-audit.",
+            "برامج خارجية زي FORScan وVCDS وBimmerCode وKDS. البرنامج بيفحص العربية قبلها وبعدها.",
+            "Outside programs such as FORScan, VCDS, BimmerCode and KDS. AutoGuard checks the car before and after.",
         )))
         hc_head.addLayout(hc_titles, 1)
         hc_lay.addLayout(hc_head)
 
         self.companion_box = QComboBox()
+        _no_overflow(self.companion_box)
         for tool in COMPANION_CATALOG:
             self.companion_box.addItem(f"{tool.tool_name} — {pick(tool.brand_label_ar, tool.brand_label_en)}", tool.id)
         self.companion_box.currentIndexChanged.connect(self._update_companion_details)
@@ -1271,7 +1456,7 @@ class CodingPage(QWidget):
         hc_lay.addLayout(comp_btns1)
 
         self.companion_preflight_btn = button(
-            pick("1. فحص الأمان وتحرير منفذ COM قبل الفتح", "1. Pre-flight check & release COM port"),
+            pick("1. فحص الأمان وتحرير منفذ COM قبل الفتح", "1. Check, then free the COM port"),
             "onNavy",
             self.companion_preflight,
         )
@@ -1279,14 +1464,14 @@ class CodingPage(QWidget):
         right_col.addWidget(hero_comp)
 
         audit_card = Card(margins=18)
-        audit_card.lay.addWidget(h2(pick("2. المراجعة بعد التعديل بالأداة الخارجية", "2. Post-Change Audit & Diff")))
+        audit_card.lay.addWidget(h2(pick("2. المراجعة بعد التعديل بالأداة الخارجية", "2. Check after the change")))
         audit_card.lay.addWidget(muted(pick(
             "قارن ملفين .abt (قبل/بعد) لاكتشاف البتّات المتغيرة، أو افحص ظهور أي عطل جديد بعد التعديل.",
             "Compare Before vs After .abt files bit-by-bit, or audit ECUs for newly triggered DTCs.",
         )))
         audit_btns = QWidget()
         audit_btns.setObjectName("cardRow")
-        ab_lay = QHBoxLayout(audit_btns)
+        ab_lay = QVBoxLayout(audit_btns)  # T17: side by side they made the first tab scroll sideways
         ab_lay.setContentsMargins(0, 2, 0, 2)
         ab_lay.setSpacing(8)
         self.companion_diff_btn = button(pick("مقارنة قبل/بعد (.abt)", "Diff .abt files"), "primary", self._pick_and_compare_abt)
@@ -1301,6 +1486,8 @@ class CodingPage(QWidget):
         right_col.addWidget(audit_card, 1)
 
         cols.addLayout(right_col, 2)
+        self.tab0_cols = cols
+        self._tab0_stack = _StackWhenNarrow(cols, tab0_scroll.viewport())
 
         # ---- Tab 1: Offline Sandbox ----
         try:
@@ -1314,7 +1501,7 @@ class CodingPage(QWidget):
             self.uds_widget = UdsCodingWidget()
         except (OSError, sqlite3.Error):
             self.uds_widget = QLabel(pick("تعذر تهيئة سجل UDS.", "Unable to initialize the UDS log."))
-        self.tabs.addTab(self.uds_widget, pick("3. فاحص الوحدات (UDS Pro)", "3. ECU & UDS Pro"))
+        self.tabs.addTab(self.uds_widget, pick("3. فاحص الوحدات (UDS Pro)", "3. ECU scanner (UDS Pro)"))
 
         self._sync_companion_from_make()
         self._update_companion_details()
@@ -1459,7 +1646,7 @@ class CodingPage(QWidget):
         if self._companion_baseline is None:
             self.companion_output.setPlainText(pick(
                 "شغّل «1. فحص الأمان وتحرير منفذ COM» قبل التعديل أولًا للمقارنة.",
-                "Run '1. Pre-flight check & release COM port' before modifying to capture a baseline.",
+                "Run '1. Check, then free the COM port' before modifying to capture a baseline.",
             ))
             return None
         transport, _ = self.uds_widget._transport()
@@ -1501,7 +1688,7 @@ class CodingPage(QWidget):
 
         user_files = found["user_files"]
         if user_files:
-            header = menu.addAction(pick("ملفاتك المحفوظة والمصدّرة:", "Saved & exported files:"))
+            header = menu.addAction(pick("ملفاتك المحفوظة والمصدّرة:", "Saved and exported files:"))
             header.setEnabled(False)
             for p in user_files:
                 act = menu.addAction(f"{p.name}  ({p.parent.name})")

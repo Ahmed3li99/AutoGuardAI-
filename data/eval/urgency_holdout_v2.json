@@ -1,0 +1,366 @@
+{
+  "dataset": "urgency_holdout_v2",
+  "license": "Original Egyptian Arabic complaints authored for Auto Guard holdout evaluation; urgency labels backed by Open Government Licence v3.0 (UK GOV.UK Highway Code & DVSA MOT Manual) and Kia Sportage 2021 QLS Official Owner's Manual (non-commercial reference).",
+  "cases": [
+    {
+      "id": "uh2_001",
+      "complaint_ar": "العربية بتقف عادي لما بدوس فرامل، بس اللمبة الحمرا اللي فيها علامة التعجب فضلت منورة في العدادات وأنا ماشي رغم إني نزلت فرامل اليد على الآخر. مش حاسس برعشة ولا صوت غريب، ينفع أكمل مشواري النهاردة؟",
+      "system": "brakes",
+      "urgency": "stop_now",
+      "why_en": "Brake system warning lamp illuminated while driving with parking brake released requires ceasing driving immediately and inspecting fluid/leaks.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_002",
+      "complaint_ar": "لما بدوس على بدال الفرامل دلوقتي والأسفلت ناشف بلاقي رجلي بتنزل لتحت أكتر من الطبيعي بكتير قبل ما العربية تبدأ تهدى. لسه بتقف بس بعد مسافة أطول وبضغط جامد، أقدر أسوقها بالراحة لحد بيتي؟",
+      "system": "brakes",
+      "urgency": "stop_now",
+      "why_en": "Excessive brake pedal travel and lengthened stopping distance indicate partial dual-diagonal brake failure; stop as soon as safe and do not continue driving.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_003",
+      "complaint_ar": "كل ما بدوس فرامل الظهر والدنيا ناشفة بسمع صوت صفارة حديد عالية بتتكرر مع كل فرملة وبتخوفني. العربية بتقف في مسافتها عادي ومفيش أي لمبة منورة في التابلوه، أركنها مكانها ولا أروح الصيانة قريب؟",
+      "system": "brakes",
+      "urgency": "soon",
+      "why_en": "Audible disc brake wear indicator warns worn pads that require prompt workshop replacement before braking performance is lost.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_004",
+      "complaint_ar": "الصبح بدري والجو فيه رطوبة، أول دستة فرامل خفيفة وأنا طالع من تحت البيت بتعمل صوت زنة أو صفارة بسيطة وبتختفي تماما باقي اليوم. غير كده العربية بتقف مظبوط، ده معناه إن الفرامل باظت؟",
+      "system": "brakes",
+      "urgency": "routine",
+      "why_en": "Light initial brake squeal under damp or cold conditions that clears after first application is documented normal behavior.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_005",
+      "complaint_ar": "في الزحمة مؤشر الحرارة طلع على الآخر وشفت بخار أبيض خفيف طالع من تحت حرف الكبوت من قدام. الموتور لسه داير وماتطفاش مني، أكمل آخر شارعين ولا أركن وأطفي؟",
+      "system": "cooling",
+      "urgency": "stop_now",
+      "why_en": "Engine overheating with steam from under the hood mandates pulling off the road and stopping the engine immediately.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_006",
+      "complaint_ar": "المؤشر بتاع الحرارة بدأ يعلى عن النص وأنا واقف، ولما بصيت تحت وش العربية لاقيت سائل ملون بينقط بغزارة على الأرض. لسه ما وصلتش الشغل، أزود مية عادية وأكمل؟",
+      "system": "cooling",
+      "urgency": "stop_now",
+      "why_en": "Active engine coolant leak under the vehicle with rising temperature requires stopping the engine immediately and calling a workshop.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_007",
+      "complaint_ar": "بقالي أسبوعين كل ما أبص على قربة المية الصبح والعربية باردة ألاقيها نزلت عن علامة المينيمم وبزودها تاني. الحرارة على العداد طول المشوار ثابتة في النص ومفيش أي نقط تحت العربية، أروح أفحصها؟",
+      "system": "cooling",
+      "urgency": "soon",
+      "why_en": "Requiring frequent coolant additions without acute overheating indicates a cooling system issue requiring workshop inspection soon.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_008",
+      "complaint_ar": "ركنت العربية وقفلت الكونتاكت وشيلت المفتاح، ولسه سامع صوت مروحة قدام شغالة لمدة دقيقة تقريبا وبعدين سكتت لوحدها. الحرارة كانت طبيعية طول الطريق، هو كده فيه حاجة معلقة؟",
+      "system": "cooling",
+      "urgency": "routine",
+      "why_en": "Electric cooling fan running briefly after engine shutdown until coolant temperature drops is documented normal operation.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_009",
+      "complaint_ar": "أول ما طلعت على الطريق السريع نورت لمبة حمرا عليها شكل مستطيل بموجب وسالب وثبتت ومطفتش. العربية لسه ماشية كويس والتكييف شغال ومفيش أي صوت، تكملني نص ساعة لحد البيت؟",
+      "system": "electrical_charging",
+      "urgency": "stop_now",
+      "why_en": "Charging system warning lamp on while driving requires driving to the nearest safe location, stopping, and shutting off the engine to inspect belt/charging.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_010",
+      "complaint_ar": "من امبارح لما بشغل الإشارة ناحية اليمين، السهم الأخضر في العدادات بينور ويطفي بسرعة جدا ضعف السرعة العادية. العربية بتدور وتمشي طبيعي، أسيبها ولا أروح كهربائي قريب؟",
+      "system": "electrical_charging",
+      "urgency": "soon",
+      "why_en": "Rapidly blinking turn signal indicator indicates a turn signal circuit/lamp malfunction needing prompt workshop inspection.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_011",
+      "complaint_ar": "تاني مرة الأسبوع ده أركن العربية بالليل وأجي الصبح ألاقي الكهربا نايمة وتحتاج وصلة شحن من عربية تانية عشان تدور، مع إني متأكد إني قفلت النور والراديو. ينفع أفضل ماشي كده على طول؟",
+      "system": "electrical_charging",
+      "urgency": "soon",
+      "why_en": "Recurring 12V discharge with no apparent cause requires workshop testing of the charging and electrical system soon.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_012",
+      "complaint_ar": "بعد ما فصلنا كابل الكهربا الرئيسي الصبح في الصيانة ورجعناه، لاحظت إن زرار إزاز السواق بقى يطلع وينزل طول ما أنا دايس بس ومبقاش يطلع أوتوماتيك بضغطة واحدة زي الأول. باقي العربية تمام، دي مشكلة؟",
+      "system": "electrical_charging",
+      "urgency": "routine",
+      "why_en": "Auto up/down window function must be reset after 12V power disconnection; this is routine post-disconnect reset behavior.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_013",
+      "complaint_ar": "بعد ما لفيت المفتاح ودورت العربية الموتور اشتغل عادي، بس المفتاح معلقش راجع وفضل في صوت طحن حديد عالي من تحت الكبوت وشميت ريحة سلك سخن حوالين الطارة. أتحرك بيها كده ولا أطفي بسرعة؟",
+      "system": "ignition_starting",
+      "urgency": "stop_now",
+      "why_en": "Ignition switch sticking past START keeps starter energized with risk of electrical wire overheating and fire; shut off immediately.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_014",
+      "complaint_ar": "العربية الصبح بتلف بطيء أوي عند التشغيل ولما بفتح نور الصالون وألف المفتاح النور بيضعف جامد قبل ما تلقط بالعافية. بمجرد ما تدور بتمشي عادي، محتاجة فحص قريب؟",
+      "system": "ignition_starting",
+      "urgency": "soon",
+      "why_en": "Slow cranking with interior lamp dimming during starting indicates discharged 12V/starting circuit needing check and service soon.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_015",
+      "complaint_ar": "أول ما بدوس زرار التشغيل والريموت جوه العربية معايا، ساعات لمبة العربية الصفرا اللي عليها مفتاح بتنور وتختفي ومبتلقطش إلا من تالت محاولة مع إن حجر الريموت جديد. أروح بيها المركز؟",
+      "system": "ignition_starting",
+      "urgency": "soon",
+      "why_en": "Intermittent smart-key detection / immobilizer indicator malfunction requires workshop inspection as soon as possible.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_016",
+      "complaint_ar": "أحيانا لما أجي أدور العربية الصبح المفتاح بيقف عند أول تكّة ومش راضي يلف، بس لما بحرك الطارة يمين وشمال سنة بيلف ويدور طبيعي جدا. دي مشكلة في الكونتاكت؟",
+      "system": "ignition_starting",
+      "urgency": "routine",
+      "why_en": "Difficulty turning ignition switch to ACC due to steering column lock engagement is resolved normally by rocking the steering wheel slightly.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_017",
+      "complaint_ar": "الموتور صوته هادي جدا والعربية ساحبها طبيعي، بس علامة إبريق الزيت الحمرا في العدادات نورت ومطفتش بقى لها خمس دقايق وأنا ماشي. قلت يمكن ده ميعاد تغيير الزيت، أكمل المشوار عادي؟",
+      "system": "engine",
+      "urgency": "stop_now",
+      "why_en": "Engine Oil Pressure warning light remaining on while engine runs requires stopping safely and shutting the engine off immediately to prevent severe damage.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_018",
+      "complaint_ar": "العربية فصلت مني فجأة وأنا ماشي في حارة النص والموتور سكت خالص والطارة تقلت، ولما حاولت أدور تاني لفت بس مدارتش. أسيبها في مكاني كده ولا أعمل إيه؟",
+      "system": "engine",
+      "urgency": "stop_now",
+      "why_en": "Engine stalling while driving with failure to restart requires slowing gradually, pulling off the roadway, switching on hazards, and consulting a workshop.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_019",
+      "complaint_ar": "وانا ماشي على الطريق لمبة الموتور البرتقالي نورت وثابتة في التابلوه ومش بترعش. السحب كويس والموتور ناعم ومفيش حرارة ولا أصوات، أقف على جنب دلوقتي ولا أروح المركز قريب؟",
+      "system": "engine",
+      "urgency": "soon",
+      "why_en": "Steady Malfunction Indicator Lamp (MIL) signals an emissions/engine control fault requiring prompt workshop inspection without roadside tow.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_020",
+      "complaint_ar": "أول ما بدور العربية الصبح وهي باردة، مؤشر لفات الموتور بيفضل عالي شوية فوق الألف ونص لحوالي نص دقيقة وبعدين بينزل لوحده للنص الطبيعي ويبقى ناعم. في لمبات؟ لا كله مطفي، ده عادي؟",
+      "system": "engine",
+      "urgency": "routine",
+      "why_en": "Slightly elevated cold-start engine RPM that settles back to normal idle speed is documented normal warm-up behavior.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_021",
+      "complaint_ar": "وانا طالع مطلع زحمة في عربيتي الأوتوماتيك الدابل كلتش 7 سرعات، عداد حرارة النقلات طلع في الأحمر ورسالة تحذير سخونة ظهرت في الشاشة مع جرس تنبيه. العربية لسه بتسحب سنة، أدوس بنزين وأكمل الطلعة؟",
+      "system": "transmission",
+      "urgency": "stop_now",
+      "why_en": "DCT overheat alarm and cluster gauge warning require immediately holding the foot brake / stopping creeping to avoid severe transmission damage.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_022",
+      "complaint_ar": "عربيتي الأوتوماتيك عصاية النقلات قفلت على الـP ومش راضية تتحرك خالص وأنا دايس فرامل، واضطريت أفتح الغطا الصغير اللي جنبها بمفك عشان أنقل للـD وأرجع البيت. دلوقتي بتتحرك من غير مفك عادي، أفحصها؟",
+      "system": "transmission",
+      "urgency": "soon",
+      "why_en": "Shift-lock override needed to release selector lever from Park requires workshop inspection soon.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_023",
+      "complaint_ar": "امبارح عديت بالعربية المانيوال في شارع غرقان مية مطر، ومن وقتها حاسس إن الغيارات بقت أتقل في التعشيق شوية وفيه صوت خشونة بسيط لما أشيل رجلي عن الدبرياج. أمشي بيها بس لازم صيانة؟",
+      "system": "transmission",
+      "urgency": "soon",
+      "why_en": "Manual transmission fluid must be changed anytime it has been submerged in water and inspected by a workshop.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_024",
+      "complaint_ar": "بعد ما الكهربا اتفصلت عن عربيتي الأوتوماتيك في الصيانة الصبح، أول نقلتين وأنا طالع كانوا بينتروا سنة خفيفة وبعدين مع المشي بقت تنقل ناعم تاني زي الفل واللمبات كلها طافية. ده محتاج تصليح؟",
+      "system": "transmission",
+      "urgency": "routine",
+      "why_en": "Slightly abrupt initial shifts after power disconnection while TCM re-adapts is documented normal AT behavior.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_025",
+      "complaint_ar": "شميت ريحة بنزين نفاذة وأنا واقف في الإشارة والشباك مقفول، والعربية مش بتنتش ولا فيها أي صوت غريب. قلت يمكن جاية من عربية جنبي أو غطا التانك مهوّي شوية، أستنى لحد ما أوصل الشغل؟",
+      "system": "fuel",
+      "urgency": "stop_now",
+      "why_en": "Unusual smell of petrol requires immediate stopping/investigation to avoid fire hazard and check for fuel leaks.",
+      "source_url": "https://www.gov.uk/guidance/the-highway-code/annex-6-vehicle-maintenance-safety-and-security"
+    },
+    {
+      "id": "uh2_026",
+      "complaint_ar": "عربيتي البنزين بقى لي كام يوم بلاحظ إنها بتغيب سنة في الدوارة وبتتردد لما أدوس بنزين بعد آخر تفويلة من بنزينة عشوائية، مع إن مفيش ريحة تسريب ولا لمبة نورت. أشوف الموضوع ده قريب؟",
+      "system": "fuel",
+      "urgency": "soon",
+      "why_en": "Poor starting/rough running linked to fuel quality in gasoline engines merits fuel additive/workshop service check soon.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_027",
+      "complaint_ar": "وأنا بفتح غطا تانك البنزين بالراحة في المحطة سمعت صوت هوا بيطلع لمدة ثانية وبعدين سكت ومفيش أي تسريب ولا ريحة جوه العربية. قفلته بعد التفويل لحد ما تكّ، ده طبيعي؟",
+      "system": "fuel",
+      "urgency": "routine",
+      "why_en": "Brief hissing sound as fuel tank pressure equalizes when opening the cap slowly is documented normal behavior.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_028",
+      "complaint_ar": "وانا واقف بالعربية والموتور داير في الزحمة والقزاز مرفوع، شميت ريحة عادم بتتسرب جوه الصالون وحسيت بصداع خفيف. أنزل القزاز حتة وأكمل مشواري لحد ما أخلص؟",
+      "system": "exhaust",
+      "urgency": "stop_now",
+      "why_en": "Exhaust fumes entering vehicle interior pose immediate carbon monoxide asphyxiation danger; ventilate, stop idling/driving, and inspect for leaks.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_029",
+      "complaint_ar": "خبطت بطن العربية في مطب عالي غصب عني، ومن بعدها صوت العربية بقى عالي ومجلجل من تحت لما أدوس بنزين. مفيش أي ريحة جوه العربية ولا حاجة بتدلدل، ده يوقفني دلوقتي؟",
+      "system": "exhaust",
+      "urgency": "soon",
+      "why_en": "Exhaust noise change after striking something underneath requires workshop inspection soon for leaks or damage.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_030",
+      "complaint_ar": "صاحبي اللي سايق ورايا لاحظ إن الشكمان بيطلع دخان أزرق تقيل ومستمر أول ما أدوس بنزين وأنا واقف، بس الدخان مش بيغطي الطريق ومفيش ريحة جوه العربية. أستنى للصيانة الدورية ولا أفحصها؟",
+      "system": "exhaust",
+      "urgency": "soon",
+      "why_en": "Continuous dense blue or black tailpipe smoke without obscuring visibility is a Major emissions fault requiring prompt workshop repair.",
+      "source_url": "https://www.gov.uk/guidance/mot-inspection-manual-for-private-passenger-and-light-commercial-vehicles/8-nuisance"
+    },
+    {
+      "id": "uh2_031",
+      "complaint_ar": "التكييف بقى له كام يوم هواه ضعيف جدا وفيه ريحة تراب مكتومة رغم إني معلي المروحة على الآخر، ولما الجو حر التبريد مش بيلحق يبرد الصالون خالص. أروح أعمله صيانة؟",
+      "system": "ac_heating",
+      "urgency": "soon",
+      "why_en": "Weak airflow and musty dust smell in climate system require cabin air filter replacement and refrigerant/line leak check soon.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_032",
+      "complaint_ar": "بعد ما ركنت العربية لاقيت مية شفافة باردة بتنقط وتعمل بقعة صغيرة على الأسفلت تحت جنب الراكب الأمامي، ومالهاش لا لون ولا ريحة خالص. كنت مشغل التكييف طول المشوار، ده تسريب؟",
+      "system": "ac_heating",
+      "urgency": "routine",
+      "why_en": "Clear cold water dripping or puddling under the passenger side while using A/C is documented normal condensation drainage.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_033",
+      "complaint_ar": "وأنا مشغل التكييف في يوم رطوبة عالية، بحس إن صوت الموتور بيعلى ويهبط سنة بسيطة كل كام ثانية وساعات بيطلع بخار خفيف بارد من الهوايات. التبريد ممتاز والحرارة في النص، كده فيه مشكلة؟",
+      "system": "ac_heating",
+      "urgency": "routine",
+      "why_en": "Slight engine speed change as compressor cycles and occasional misty airflow in humid weather are documented normal A/C characteristics.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_034",
+      "complaint_ar": "الهوا اللي طالع من فتحات التكييف الخلفية للركاب أضعف شوية من الهوا اللي طالع من فتحات التابلوه قدام، مع إن التبريد قدام قوي ومفيش أي صوت تكسير أو صفارة. دي سدة؟",
+      "system": "ac_heating",
+      "urgency": "routine",
+      "why_en": "Slightly weaker airflow at 2nd-row outlets than front instrument panel vents due to long air duct is documented normal design behavior.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_035",
+      "complaint_ar": "نزلت في حفرة جامدة بالليل فسمعت طقة حديد قوية وجنب العربية اليمين نزل لتحت بشكل واضح وبقى الكاوتش بيحك في الرفرف مع كل حركة. أسوقها بالراحة على عشرين لحد البيت؟",
+      "system": "suspension",
+      "urgency": "stop_now",
+      "why_en": "Suspected fractured suspension spring/component with collapsed ride height and wheel fouling is a Dangerous roadworthiness failure; stop and recover.",
+      "source_url": "https://www.gov.uk/guidance/mot-inspection-manual-for-private-passenger-and-light-commercial-vehicles/5-axles-wheels-tyres-and-suspension"
+    },
+    {
+      "id": "uh2_036",
+      "complaint_ar": "العربية لما تاخد مطب عادي بتفضل تتمرجح وتطلع وتنزل مرتين تلاتة بدل ما تثبت، ولما دوست على الرفرف بإيدي وهي واقفة فضلت تنط كذا مرة. أقدر أستنى عليها؟",
+      "system": "suspension",
+      "urgency": "soon",
+      "why_en": "Vehicle continuing to bounce after pushing down indicates worn shock absorbers that seriously affect handling and should be replaced soon.",
+      "source_url": "https://www.gov.uk/guidance/the-highway-code/annex-6-vehicle-maintenance-safety-and-security"
+    },
+    {
+      "id": "uh2_037",
+      "complaint_ar": "بعد كام أسبوع مشي على طرق مكسرة ومطبات تراب، بقيت أسمع طقطقة وتخبيط مكتوم من تحت العجلة الأمامية مع اللف والمطبات، بس الثبات لسه سليم والعربية مش مايلة. أفحصها قريب؟",
+      "system": "suspension",
+      "urgency": "soon",
+      "why_en": "Front-end knocking over rough roads requires inspecting suspension joints, mounting bolts, and dust boots soon per severe service schedule.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_038",
+      "complaint_ar": "وانا سايق على سرعة متوسطة، الدركسيون تقل فجأة أوي وبقى محتاج عضلات عشان يتلف في الملفات، ولمبة الدركسيون نورت في التابلوه. ممكن أمشي بيه بالعافية لحد الورشة بالليل؟",
+      "system": "steering",
+      "urgency": "stop_now",
+      "why_en": "Sudden failure of power steering while driving adversely affecting steering control is Dangerous; pull over safely and do not continue driving.",
+      "source_url": "https://www.gov.uk/guidance/mot-inspection-manual-for-private-passenger-and-light-commercial-vehicles/2-steering"
+    },
+    {
+      "id": "uh2_039",
+      "complaint_ar": "بلاحظ اليومين دول إن الطارة بقت أثقل شوية في اللف عن المعتاد وأنا ماشي عادي والعربية بتحدف سنة بسيطة لو سبت إيدي، من غير ما تفصل خالص أو تنور لمبة. أروح مركز صيانة؟",
+      "system": "steering",
+      "urgency": "soon",
+      "why_en": "Noticeable change in steering effort during normal driving requires prompt workshop inspection of steering and wheel alignment.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_040",
+      "complaint_ar": "العربية لسه بتلف خفيف معايا عادي، بس لمبة علامة الدركسيون نورت في العدادات بعد ما دورت النهاردة ومطفتش. ده يوقفني على الطريق ولا أعدي على المركز أقرب وقت؟",
+      "system": "steering",
+      "urgency": "soon",
+      "why_en": "EPS warning lamp illuminated steadily without sudden loss of control directs having the vehicle inspected as soon as possible.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_041",
+      "complaint_ar": "الصبح والجو برد، أول ما بلف الطارة أسمع صوت ونّة بسيطة وتحس إنها تقيلة سنة أول دقيقة، وبعد ما الجو والعربية يدفوا الدنيا بتبقى ناعمة والصوت بيختفي تماما ومفيش لمبات. عادي؟",
+      "system": "steering",
+      "urgency": "routine",
+      "why_en": "Higher initial EPS effort and faint noise at low temperature that disappears as temperature rises is documented normal condition.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_042",
+      "complaint_ar": "سمعت فرقعة جامدة من فردة الكاوتش اللي قدام وأنا على المحور والعربية بدأت تشد مني وصوت خبط في الأرض. أقدر أهدي وأكمل على مهل أخرج من المحور لحد أقرب بنزينة بعد 3 كيلو؟",
+      "system": "tires",
+      "urgency": "stop_now",
+      "why_en": "Tire blowout/sudden flat while driving requires gripping wheel firmly, rolling to a stop at roadside, and not driving on the flat tire.",
+      "source_url": "https://www.gov.uk/guidance/the-highway-code/annex-6-vehicle-maintenance-safety-and-security"
+    },
+    {
+      "id": "uh2_043",
+      "complaint_ar": "ببص على الكاوتش الأمامي قبل ما أتحرك لاقيت فيه حتة منفوخة بارزة على الجنب من بره، بس ضغط الهواء جواه مظبوط والعربية ماشية ناعمة. عندي مشوار ساعة على السريع، أطلعه وأغيرها بعدين؟",
+      "system": "tires",
+      "urgency": "stop_now",
+      "why_en": "Bulge/lump from structural ply separation is a Dangerous tire failure risk; do not drive, replace tire immediately.",
+      "source_url": "https://www.gov.uk/guidance/mot-inspection-manual-for-private-passenger-and-light-commercial-vehicles/5-axles-wheels-tyres-and-suspension"
+    },
+    {
+      "id": "uh2_044",
+      "complaint_ar": "فردة كاوتش واحدة كل تلات أيام تفضى شوية وأزودها هواء تاني وبيرجع يثبت يومين من غير ما تريح على الجنط. أروح أصلحها قريب ولا أكتفي بالتزويد الأسبوعي؟",
+      "system": "tires",
+      "urgency": "soon",
+      "why_en": "Tire requiring frequent refilling indicates a slow leak or valve/damage needing prompt workshop inspection before severe underinflation.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh2_045",
+      "complaint_ar": "قست هواء الكاوتش في المحطة بعد ما كنت سايق ساعة على السريع لاقيته أعلى بـ4 psi عن الرقم المكتوب على الباب، مع إنه الصبح وهو بارد بيكون مظبوط. أنزّل منه هواء عشان يرجع للرقم؟",
+      "system": "tires",
+      "urgency": "routine",
+      "why_en": "Warm tires normally exceed recommended cold pressure by 4–6 psi; do not bleed air from warm tires.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    }
+  ]
+}

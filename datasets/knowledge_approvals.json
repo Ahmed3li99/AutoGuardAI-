@@ -6,28 +6,78 @@
       "status": "research",
       "delivered": "Gemini MSG-020, 2026-12-02",
       "checked": "fingerprint, 264 unique ids, 22 per system, no forum sources, no pattern within 0.85 (BGE-M3) of any scenario complaint",
-      "not_checked": "each technical claim; permission to redistribute AA1Car-derived wording (REV-057)"
+      "not_checked": "each technical claim; permission to redistribute AA1Car-derived wording (REV-057)",
+      "review_decision_2026_12_03": "بعض إحالات الأنماط لا تثبت السبب أو نطاق التجهيز. مكسب التطوير لا يحسم حقوق التوزيع أو سلامة إجراءات المالك."
     },
     "data/raw/symptom_patterns/patterns_v2.json": {
       "sha256": "ec024a4c307f46e31855c9372612f19a0bd8dbc6dba3801ae1188c259104eaaf",
       "status": "research",
       "delivered": "Gemini MSG-021, 2026-12-02",
-      "checked": "fingerprint only",
-      "not_checked": "everything else; not used by any measurement yet"
+      "checked": "fingerprint; 400 records all complete (pattern_problem), 33-34 per system over 12 systems; sources aa1car.com 389, ownersmanual.kia.com 10, wagnerbrake.com 1; no id shared with patterns.json; max BGE-M3 cosine of any pattern text (English or Arabic) to the 60 scenario complaints 0.809, none at 0.85 or above (Claude, 2026-12-02 23:58)",
+      "not_checked": "each technical claim against its source; permission to reuse the source text",
+      "measured": "dev only, cause ranking, same day and setup (2026-12-03 00:30): v2 alone top1_any 0.375 / top1_first 0.208 / top3_first 0.333, v1+v2 0.50 / 0.375 / 0.625, against v1 alone 0.708 / 0.583 / 0.708 (an earlier v1 run: 0.625 / 0.583 / 0.667). v2 lowers the ranking; not recommended for approval as it is",
+      "review_decision_2026_12_03": "تراجع ترتيب الأسباب في تجربة التطوير المبلغ عنها، وتوجد إحالات خاصة بطراز استعملت خارج نطاقها."
     },
     "data/raw/sportage_2021/warning_lights.json": {
       "sha256": "91f97bd9c5d9bf84dfb1f391eff147c2519238a473ecba283d865f9625d27566",
       "status": "research",
       "delivered": "Gemini MSG-017, 2026-12-02",
       "checked": "fingerprint, 42 lights with manual page numbers",
-      "not_checked": "each entry against the Kia Sportage 2021 Kuwait manual page; applies to that car only (REV-059)"
+      "not_checked": "each entry against the Kia Sportage 2021 Kuwait manual page; applies to that car only (REV-059)",
+      "review_decision_2026_12_03": "تدقيق 42 مؤشرًا كشف نواقص في شروط السوق والتجهيز ودلالة الوميض وإجراء المالك؛ لم تُسلّم نسخة مصححة."
     },
     "data/raw/owner_checks/owner_checks.json": {
       "sha256": "4549f5910c82edd0dd23efa81b0e944bda318eb1ae614af0084a738ece3f9c19",
       "status": "research",
       "delivered": "Gemini MSG-017, 2026-12-02",
       "checked": "fingerprint, 47 checks with conditions, stop sign and page",
-      "not_checked": "each check against its manual page"
+      "not_checked": "each check against its manual page",
+      "review_decision_2026_12_03": "تحتاج إجراءات المالك إلى إسناد كل فحص وشروط التوقف للصفحة والتجهيز المطابقين بعد الملاحظات على النسخة الحالية."
+    },
+    "data/raw/safety/red_flags_ar.json": {
+      "sha256": "c154f76fe636a63baac73aa32891082e29ed4fbc4e8680d76c8fd54b3c5e1980",
+      "status": "research",
+      "delivered": "Gemini MSG-024, 2026-12-02",
+      "checked": "fingerprint, 84 phrases (48 stop_now, 36 soon), sources Kia manual / gov.uk / Transport Canada; no phrase within 0.85 of a scenario; wording-only matching",
+      "not_checked": "each phrase's urgency against its source; used only to RAISE urgency",
+      "review_decision_2026_12_03": "توجد إحالات لفحص صلاحية المركبة لا تثبت وحدها أمر توقف للسائق، ومواطن خلاف بشأن نطاق التجهيز والاستعجال."
+    },
+    "data/raw/safety/red_flags_ar_v2.json": {
+      "sha256": "d22d1abf1f42f0c256d36b972de522f2d06b96653b26e9e57fde60c125a2cf19",
+      "status": "research",
+      "delivered": "Gemini MSG-026, 2026-12-02",
+      "checked": "fingerprint, 17,731 bytes, 40 unique ids (all stop_now, each with an http source: gov.uk Highway Code OGL v3.0, Kia Sportage 2021 manual), no id clash with v1; max BGE-M3 cosine to any of the 60 scenario complaints 0.626, none literally inside one; on the 24 dev scenarios v1+v2 wording caught 0 of 7 stop_now and raised no false stop_now",
+      "not_checked": "each phrase's urgency and vehicle scope against its source (the MSG-027 audit covered v1 only); used only to RAISE urgency",
+      "review_decision_2026_12_03": "البصمة والتغطية مثبتتان، لكن صيغ التحذير الإضافية لم تُعتمد فنيًا عبارة بعبارة في سياق النفي وزوال العرض."
+    },
+    "data/raw/symptom_patterns/patterns_v3.json": {
+      "status": "research",
+      "sha256": "8bae07cf041bb1f4707da8a71e2e433ebd4cf654e512aec0c6051ef2f62c9e1f",
+      "delivered": "MSG-033",
+      "checked": "Fingerprint and 257 records verified independently",
+      "not_checked": "Independent record-by-record technical validation, redistribution rights and effect on known vehicles remain unresolved. Scope filtering works in covered tests; its contribution to ranking differences is unknown.",
+      "review_decision_2026_12_05": "MSG-038: يبقى بحثيًا. على نفس 17 حالة تطوير، أول سبب مقبول 5 و6 مع v3 مقابل 7 و8 بلا جدول و9 و10 مع v1. تشغيلان عشوائيان لكل إعداد؛ لا دليل كافٍ على فائدة للمستخدم."
+    },
+    "data/raw/sportage_2021/warning_lights_v2.json": {
+      "status": "research",
+      "sha256": "7c89e6b46e9d8e42940800352dca786f817f6e9ddd6939ed647bcca73547f42f",
+      "delivered": "MSG-033",
+      "checked": "Fingerprint and 42 records verified independently",
+      "not_checked": "Exact manual text included; page-by-page applicability, UI handling of blink conditions and permission for redistribution pending."
+    },
+    "data/raw/owner_checks/owner_checks_v2.json": {
+      "status": "research",
+      "sha256": "798cee64000cc0f7c21531e2706b5baab24caf02591bcb429c4a3e659a9e4833",
+      "delivered": "MSG-033",
+      "checked": "Fingerprint and 47 records verified independently",
+      "not_checked": "Exact manual text included; independent per-check review of equipment, stop conditions and redistribution pending."
+    },
+    "data/raw/safety/red_flags_ar_v3.json": {
+      "status": "research",
+      "sha256": "3019d2cd1e95c90a50e8ac95e180fbe7a468eaf0858c0780c603e7bf75990836",
+      "delivered": "MSG-033",
+      "checked": "Fingerprint and 70 records verified independently",
+      "not_checked": "Driver-source revisions received; per-phrase urgency, vehicle applicability and overlap evaluation pending."
     }
   }
 }

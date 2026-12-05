@@ -780,6 +780,7 @@ _COVERAGE_LABELS = {   # (ar, en) for the summary groups, in display order
     "measured": ("اتقرت", "Measured"), "no_valid_data": ("ردّت بلا قيمة", "Answered without a value"),
     "failed": ("الطلب فشل", "Request failed"), "unsupported": ("غير مدعومة", "Unsupported"),
     "not_requested": ("لم تُطلب", "Not requested"), "not_in_source": ("مش في الملف", "Not in the file"),
+    "not_standard": ("محتاجة مرجع الشركة", "Needs the maker's reference"),
 }
 
 
@@ -790,7 +791,7 @@ def coverage_summary(session: NormalizedSession, language: str) -> str:
     if not cov:
         return "سجل التغطية غير محفوظ مع هذه الجلسة." if ar else "Reading coverage not recorded for this session."
     groups: dict[str, list[str]] = {}
-    for name, rec in cov.get("signals", {}).items():
+    for name, rec in {**cov.get("signals", {}), **(cov.get("counters") or {})}.items():  # counters: T8b
         groups.setdefault(rec.get("status"), []).append(name)
     lines = []
     for status, (label_ar, label_en) in _COVERAGE_LABELS.items():
@@ -836,10 +837,36 @@ def scan_brief(meta: dict | str | None, language: str) -> str:
     return out
 
 
-SCAN_SCOPE_AR = (" فحص الأكواد العام بيوصل لوحدات المحرك والفتيس بس؛ الفرامل والإيرباج وباقي وحدات العربية "
-                 "ما اتفحصتش.")
-SCAN_SCOPE_EN = (" The generic code scan reaches only the engine and transmission modules; brakes, airbags and "
-                 "the car's other modules were not scanned.")
+SCAN_SCOPE_AR = (" فحص الأكواد العام بيسأل وحدات الانبعاثات بس (غالبًا المحرك، وأحيانًا الفتيس)؛ الفرامل والإيرباج "
+                 "وباقي وحدات العربية ما اتفحصتش، فالنتيجة دي مش سلامة العربية كلها.")
+SCAN_SCOPE_EN = (" The generic code scan asks only the emission-related modules (usually the engine, sometimes the "
+                 "transmission); brakes, airbags and the car's other modules were not scanned, so this is not a "
+                 "whole-car result.")
+
+
+def scan_responders(scan: dict) -> list[str]:
+    """The CAN addresses that actually answered the code requests (REV-047). An address alone does not name
+    the module, so only the addresses are given; empty when the replies did not record who answered."""
+    seen = set()
+    for request in (scan.get("requests") or {}).values():
+        for reply in request.get("replies") or []:
+            tx = reply.get("tx_id") if isinstance(reply, dict) else None
+            if tx is not None:
+                seen.add(f"{tx:X}" if isinstance(tx, int) else str(tx).upper())
+    return sorted(seen)
+
+
+def scan_scope_text(scan: dict) -> tuple[str, str]:
+    """The scope sentence for a complete scan: what a generic scan asks, and which addresses answered, if recorded.
+    It never says the engine or the transmission was reached when no answering module was recorded."""
+    who = scan_responders(scan)
+    if who:
+        ar = f" ردت على الفحص هنا وحدات على العناوين {' و'.join(who)}."
+        en = f" Modules at addresses {', '.join(who)} answered here."
+    else:
+        ar = " ما اتسجلش أنهي وحدة ردت على الفحص."
+        en = " Which modules answered was not recorded."
+    return SCAN_SCOPE_AR + ar, SCAN_SCOPE_EN + en
 
 
 def verdict(fs: list[Finding], result: AnalysisResult | None, session: NormalizedSession) -> dict:
@@ -872,8 +899,9 @@ def verdict(fs: list[Finding], result: AnalysisResult | None, session: Normalize
     if scan:
         # A complete generic scan with no codes speaks only for the modules that answer OBD-II code requests
         # (SAE J1979: emission-related, on most cars engine and transmission). It is not a whole-car check.
-        summary = {**summary, "scan_scope": "emission_modules",
-                   "ar_sub": summary["ar_sub"] + SCAN_SCOPE_AR, "en_sub": summary["en_sub"] + SCAN_SCOPE_EN}
+        scope_ar, scope_en = scan_scope_text(scan)
+        summary = {**summary, "scan_scope": "emission_modules", "scan_responders": scan_responders(scan),
+                   "ar_sub": summary["ar_sub"] + scope_ar, "en_sub": summary["en_sub"] + scope_en}
     if session.meta.origin == DataOrigin.LIVE_OBD and summary["level"] == "ok":
         context = observed_context(session)
         if context is None or context["driving_s"] == 0:
@@ -882,9 +910,9 @@ def verdict(fs: list[Finding], result: AnalysisResult | None, session: Normalize
                     "ar": "فحص أثناء الوقوف" if stationary else "سياق القيادة غير مؤكد",
                     "en": "Stationary check" if stationary else "Driving context unverified",
                     "ar_sub": summary["ar"] + ". ظروف القيادة لم تُقيَّم في هذه الجلسة."
-                              + (SCAN_SCOPE_AR if scan else ""),
+                              + (scan_scope_text(scan)[0] if scan else ""),
                     "en_sub": summary["en"] + ". Driving conditions were outside this session’s verified coverage."
-                              + (SCAN_SCOPE_EN if scan else "")}
+                              + (scan_scope_text(scan)[1] if scan else "")}
     return summary
 
 

@@ -142,6 +142,10 @@ PRIMARY_SIGNALS = ["rpm", "speed_kmh", "coolant_temp_c", "engine_load_pct",
 
 TIME_COL = "t_s"   # seconds; meaning defined by SessionMetadata.time_basis
 
+# Marks a session built from an open OBD connection while it is still reading (never saved as such): the
+# mechanic is told these are live readings so far, not a past recording (owner's request, 4 Dec 2026).
+LIVE_SNAPSHOT_NOTE = "Live snapshot of an open connection: the readings so far, not saved."
+
 
 @dataclass
 class SessionMetadata:

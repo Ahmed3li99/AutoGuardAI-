@@ -60,6 +60,16 @@ def test_contrast_meets_wcag_aa(mode):
 
 
 @pytest.mark.parametrize("mode", ["light", "dark"])
+def test_the_dark_connection_panel_stands_out_from_the_page_t17(mode):
+    """T17: in dark mode the panel was 1.06:1 against the page with no edge. Its fill or its edge separates it at
+    least as much as a card's border does."""
+    p = theme.PALETTES[mode]
+    card_edge = contrast(p["border"], p["bg"])
+    assert max(contrast(p["chrome_2"], p["bg"]), contrast(p["panel_edge"], p["bg"])) >= card_edge
+    assert "border: 1px solid {p['panel_edge']}" in Path(theme.__file__).read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
 def test_stylesheet_uses_only_its_own_tokens(mode):
     p = theme.PALETTES[mode]
     allowed = {v.upper() for value in p.values() for v in (value if isinstance(value, list) else [value])}

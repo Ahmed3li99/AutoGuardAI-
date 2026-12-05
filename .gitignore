@@ -6,6 +6,8 @@ __pycache__/
 .test-tmp/
 build/
 dist/
+# a build made beside dist/ while dist/AutoGuardAI is locked (PROJECT_STATE §9, item 15)
+dist_tmp/
 # Raw third-party datasets: downloaded locally, not redistributed via git
 data/raw/
 models/_eval*/

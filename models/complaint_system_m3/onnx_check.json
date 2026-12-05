@@ -1,0 +1,16 @@
+{
+ "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+ "n_texts": 60,
+ "n_arabic": 30,
+ "n_english": 30,
+ "cosine_min": 1.0,
+ "cosine_mean": 1.0,
+ "same_top3_systems": "60/60",
+ "same_top3_cases": "60/60",
+ "seconds_cpu": {
+  "pytorch": 5.0,
+  "onnx": 5.2
+ },
+ "rule": "passes when every cosine >= 0.999 and every top-3 system list is identical",
+ "passes": true
+}

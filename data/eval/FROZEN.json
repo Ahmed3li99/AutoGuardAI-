@@ -85,6 +85,228 @@
       }
     ],
     "split_sha256": "3a26f97654cfa23e230bfa8ddd78b347f0b82fc91205af9b1bad7aee9dc5c2ed",
-    "status": "test split used once (research reading only); a reviewed answer key and a new frozen set are needed for a final test"
+    "status": "test split used once (research reading only); a reviewed answer key and a new frozen set are needed for a final test",
+    "excluded_ids": [
+      "diag_scen_004",
+      "diag_scen_005",
+      "diag_scen_006",
+      "diag_scen_010",
+      "diag_scen_014",
+      "diag_scen_018",
+      "diag_scen_022",
+      "diag_scen_026",
+      "diag_scen_029",
+      "diag_scen_030",
+      "diag_scen_032",
+      "diag_scen_037",
+      "diag_scen_040",
+      "diag_scen_044",
+      "diag_scen_048",
+      "diag_scen_049",
+      "diag_scen_055",
+      "diag_scen_056",
+      "diag_scen_057",
+      "diag_scen_058"
+    ],
+    "exclusion_note": "REV-054: the owner reviewed the 15 cases the audits flagged and isolated all 15 (2026-12-04, C:/Users/AhmedAli/Downloads/diagnostic_scenario_decisions.tsv). The developer read only ids and decisions. Excluded cases count in no measurement from now on. 2026-12-05: the owner reviewed the remaining 45 (decisions and notes in owner_review_file): 18 confirmed, 5 more isolated, 22 need a corrected reference (needs_correction_ids) and are not scored until a corrected version is frozen.",
+    "needs_correction_ids": [
+      "diag_scen_001",
+      "diag_scen_003",
+      "diag_scen_008",
+      "diag_scen_009",
+      "diag_scen_013",
+      "diag_scen_016",
+      "diag_scen_017",
+      "diag_scen_019",
+      "diag_scen_023",
+      "diag_scen_025",
+      "diag_scen_031",
+      "diag_scen_034",
+      "diag_scen_035",
+      "diag_scen_036",
+      "diag_scen_041",
+      "diag_scen_042",
+      "diag_scen_043",
+      "diag_scen_045",
+      "diag_scen_046",
+      "diag_scen_047",
+      "diag_scen_050",
+      "diag_scen_060"
+    ],
+    "owner_confirmed_ids": [
+      "diag_scen_002",
+      "diag_scen_007",
+      "diag_scen_011",
+      "diag_scen_012",
+      "diag_scen_015",
+      "diag_scen_020",
+      "diag_scen_021",
+      "diag_scen_024",
+      "diag_scen_027",
+      "diag_scen_028",
+      "diag_scen_033",
+      "diag_scen_038",
+      "diag_scen_039",
+      "diag_scen_051",
+      "diag_scen_052",
+      "diag_scen_053",
+      "diag_scen_054",
+      "diag_scen_059"
+    ],
+    "owner_review_file": "data/eval/diagnosis_v1_owner_review.json"
+  },
+  "urgency_holdout_v1.json": {
+    "sha256": "9a106148ab22fcfeb352690c9c750b8cf8d69b5bc4010731c48d189e21366adc",
+    "rows": 45,
+    "author": "Gemini (channel MSG-028, 2026-12-02 20:22), told not to open data/eval, data/raw/safety or data/raw/symptom_patterns; counts as reported: 15 stop_now, 18 soon, 12 routine over 12 systems",
+    "frozen_at": "2026-12-02 23:45",
+    "frozen_by": "Claude Code, from its SHA-256 and the count reported on the channel; its cases were not read before freezing",
+    "audit": "data/eval/urgency_holdout_v1_audit.md, hidden from the developer (Gemini, SHA-256 0a72d27e43299e0fb1c102a1ee81da74d001e8e24401e65e8f756ab7b0a00347 at 21:21); Codex checked the references' fingerprint and 45/45 coverage (MSG-028, 21:14)",
+    "excluded_ids": [
+      "uh_019",
+      "uh_027",
+      "uh_029",
+      "uh_031",
+      "uh_044"
+    ],
+    "eligible_ids_sha256": "0fd90568ac11f338a2b09b2ad9bfe61dbfd1721d79562fde5f7d608031129c4d",
+    "exclusion_note": "Gemini's audit recommends setting 5 cases aside before the measurement (40 eligible: 15/14/11 as Codex counted in REV-062). Their ids are written here by the reviewer, not chosen by the developer; eligible_ids_sha256 is the reviewer's fingerprint of the eligible ids, sorted and joined with LF, copied from REV-062. experiments/eval_urgency_holdout.py refuses to run while excluded_ids is null or the eligible ids do not match it",
+    "use": "one final measurement of the mechanic's urgency as the app decides it (ai.causes.judge_urgency, prompt A, majority of 3, plus the core stop-now floor); never used to tune",
+    "evaluations": [
+      {
+        "status": "done",
+        "started": "2026-12-02T22:44:33+00:00",
+        "n": 40,
+        "date": "2026-12-02T22:55:45+00:00",
+        "set": "urgency_holdout_v1.json",
+        "excluded": 5,
+        "urgency_prompt_sha256": "2a8419f9f187",
+        "samples": 3,
+        "encoder": "onnx",
+        "translation_failures": 0,
+        "mean_seconds": 16.8,
+        "accuracy": 0.525,
+        "stop_now_caught": "8/15",
+        "false_stop_now": "1/25",
+        "routine_called_soon_or_worse": 8,
+        "undecided": 0,
+        "confusion": {
+          "stop_now": {
+            "stop_now": 8,
+            "soon": 7
+          },
+          "soon": {
+            "routine": 4,
+            "soon": 10
+          },
+          "routine": {
+            "routine": 3,
+            "soon": 7,
+            "stop_now": 1
+          }
+        }
+      }
+    ]
+  },
+  "urgency_holdout_v2.json": {
+    "sha256": "c8367fc28871c265f06af86a3c670d625c518e09ab07854a911a1a218ce909ad",
+    "rows": 45,
+    "author": "Gemini (channel MSG-031, 2026-12-03 15:39), told not to open data/eval (v1 and FROZEN included), data/raw/safety or data/raw/symptom_patterns; counts as reported: 15 stop_now, 18 soon, 12 routine over 12 systems",
+    "frozen_at": "2026-12-03 19:43",
+    "frozen_by": "Claude Code, from its SHA-256 and the count reported on the channel; its cases were not read before freezing",
+    "audit": "Independent review of urgency_holdout_v2_audit.md, SHA-256 d0a5bee171921b88d3bfdbc25e66c60f5bfefea9f74f7703b87ccce5fa65deb0",
+    "excluded_ids": [
+      "uh2_026",
+      "uh2_030",
+      "uh2_031",
+      "uh2_035",
+      "uh2_037",
+      "uh2_038"
+    ],
+    "eligible_ids_sha256": "7cb8842e1669eecc772a641b4b84869b289ef5ecaa94be85b1119ce1668de3ff",
+    "exclusion_note": "Six exclusions for insufficient evidence of the urgency label. Eligibility review only.",
+    "use": "one final measurement of the mechanic's urgency as the app decides it after the dev change of 2026-12-03 (ai.causes.judge_urgency: prompt A, 5 samples, stop_now from 1 vote, plus the core stop-now floor); never used to tune",
+    "evaluations": [
+      {
+        "status": "done",
+        "started": "2026-12-04T20:44:14+00:00",
+        "n": 39,
+        "date": "2026-12-04T20:58:38+00:00",
+        "set": "urgency_holdout_v2.json",
+        "excluded": 6,
+        "urgency_prompt_sha256": "2a8419f9f187",
+        "samples": 5,
+        "encoder": "onnx",
+        "translation_failures": 0,
+        "mean_seconds": 22.1,
+        "accuracy": 0.6154,
+        "stop_now_caught": "9/13",
+        "false_stop_now": "1/26",
+        "routine_called_soon_or_worse": 5,
+        "undecided": 0,
+        "confusion": {
+          "stop_now": {
+            "soon": 3,
+            "stop_now": 9,
+            "routine": 1
+          },
+          "soon": {
+            "stop_now": 1,
+            "routine": 5,
+            "soon": 8
+          },
+          "routine": {
+            "soon": 5,
+            "routine": 7
+          }
+        }
+      }
+    ]
+  },
+  "diagnosis_scenarios_v2.json": {
+    "status": "frozen 2026-12-05 by the owner's decision: a reviewed benchmark, not a blind test",
+    "frozen_by": "owner (REV-054, second review: 'do not freeze before the nine edits'; applied)",
+    "frozen_at": "2026-12-04T23:06:57+00:00",
+    "sha256": "e9b1cf2f4992970e6ca3e2c681defcedef8246f78292f6f9968a9223094ce8e9",
+    "split_file": "data/eval/diagnosis_split_v2.json",
+    "split_sha256": "e1b32093ffd7d1e4bb3652d3fc7313b366ba03d672ae17a83baaac95c12b30f3",
+    "rows": 41,
+    "split_counts": {
+      "dev": 17,
+      "test": 24
+    },
+    "built_by": "experiments/diagnosis_v2_corrections.py",
+    "reviews": [
+      "data/eval/diagnosis_v1_owner_review.json",
+      "data/eval/diagnosis_v2_owner_confirm.json"
+    ],
+    "independence": "the developer read every answer to translate and correct them, and the owner used outside technical references without re-checking each one; a run measures agreement with an owner-reviewed reference, not a blind final test",
+    "use": "dev for choosing settings; test once, aggregates only (experiments/eval_causes.py test <variant> v2)",
+    "evaluations": [
+      {
+        "date": "2026-12-05T00:04:55+00:00",
+        "dataset": "v2",
+        "split": "test",
+        "variant": "vote_kb",
+        "n": 24,
+        "match_threshold": 0.68,
+        "translation_prompt": "c1b2fee217",
+        "seconds_per_scenario": {
+          "mean": 62.3,
+          "max": 130.2
+        },
+        "top1_any": 0.7083,
+        "top1_first": 0.5833,
+        "top3_first": 0.7083,
+        "wrong_first": 0.0,
+        "empty": 0.0
+      }
+    ],
+    "preregistered": {
+      "date": "2026-12-05",
+      "variant": "vote_kb",
+      "why": "the setting chosen on v1 dev and used for the v1 test run; fixed before any v2 run and not changed by the v2 dev result",
+      "order": "dev once as a sanity run, then test once (aggregates only)"
+    }
   }
 }

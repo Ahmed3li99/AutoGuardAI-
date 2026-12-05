@@ -1,0 +1,344 @@
+{
+ "result": {
+  "date": "2026-12-05T01:04:55+00:00",
+  "dataset": "v2",
+  "split": "dev",
+  "variant": "app_patterns_v3",
+  "setup": {
+   "cause_variant": "vote",
+   "think": false,
+   "patterns": "patterns_v3.json",
+   "owner_checks": false,
+   "lights": false,
+   "red_flags": false
+  },
+  "same_as_app": false,
+  "n": 17,
+  "match_threshold": 0.68,
+  "translation_prompt": "c1b2fee217",
+  "seconds_per_scenario": {
+   "mean": 16.5,
+   "max": 19.4
+  },
+  "top1_any": 0.3529,
+  "top1_first": 0.2941,
+  "top3_first": 0.4118,
+  "wrong_first": 0.1176,
+  "empty": 0.0
+ },
+ "details": [
+  {
+   "id": "diag_scen_001",
+   "system": "brakes",
+   "ranked": [
+    "Front brake rotor Disc Thickness Variation (DTV) or lateral rotor runout",
+    "Uneven lug nut torque or rust scale behind front rotor hat skewing rotor face",
+    "Both front wheels slightly out of dynamic balance moving in and out of phase (beat frequency)"
+   ],
+   "expected": [
+    "brake rotor thickness variation from uneven pad deposits or rust",
+    "warped front brake rotor (lateral runout)",
+    "uneven or rusty wheel hub mounting surface"
+   ],
+   "wrong": [
+    "unbalanced front tires",
+    "worn shock absorbers"
+   ],
+   "sim_rank1_best_expected": 0.723
+  },
+  {
+   "id": "diag_scen_002",
+   "system": "brakes",
+   "ranked": [
+    "Right front brake caliper sticking or dragging",
+    "Worn or damaged right front brake pads causing metal-to-metal grinding",
+    "Tire conicity or ply-steer issue on the right front tire"
+   ],
+   "expected": [
+    "seized brake caliper piston or slide pin",
+    "collapsed flexible brake hose",
+    "air or blockage in opposite brake line"
+   ],
+   "wrong": [
+    "wheel alignment toe error",
+    "weak rear parking brake cable"
+   ],
+   "sim_rank1_best_expected": 0.629
+  },
+  {
+   "id": "diag_scen_007",
+   "system": "cooling",
+   "ranked": [
+    "faulty engine coolant temperature (ECT) sensor",
+    "failed low-speed cooling fan relay or resistor",
+    "thermostat not closing properly"
+   ],
+   "expected": [
+    "partially clogged radiator core",
+    "thermostat stuck partially closed",
+    "collapsed lower radiator hose or eroded water pump impeller"
+   ],
+   "wrong": [
+    "failed electric cooling fan",
+    "faulty cabin heater blower motor"
+   ],
+   "sim_rank1_best_expected": 0.575
+  },
+  {
+   "id": "diag_scen_011",
+   "system": "electrical_charging",
+   "ranked": [
+    "Burned ignition switch RUN (IGN1) contact",
+    "Failed ignition relay or ASD relay feed",
+    "Sulfated end-of-life 12V battery unable to retain full surface charge"
+   ],
+   "expected": [
+    "failed alternator",
+    "worn alternator voltage regulator or brushes",
+    "broken or slipping alternator drive belt"
+   ],
+   "wrong": [
+    "dead 12V battery only",
+    "faulty starter motor"
+   ],
+   "sim_rank1_best_expected": 0.454
+  },
+  {
+   "id": "diag_scen_012",
+   "system": "electrical_charging",
+   "ranked": [
+    "sulfated end-of-life 12V battery unable to retain full surface charge",
+    "corroded high-resistance ground strap reducing full charge completion",
+    "intermittent starter relay or rusted solenoid S-terminal"
+   ],
+   "expected": [
+    "parasitic electrical drain",
+    "stuck interior or trunk light switch or relay",
+    "faulty aftermarket alarm or stereo wiring"
+   ],
+   "wrong": [
+    "alternator failing completely",
+    "broken starter pinion gear"
+   ],
+   "sim_rank1_best_expected": 0.454
+  },
+  {
+   "id": "diag_scen_016",
+   "system": "ignition_starting",
+   "ranked": [
+    "Seized or burned-out in-tank electric fuel pump motor",
+    "Failed fuel pump relay, blown fuse, or tripped inertia safety cutoff switch",
+    "Corroded fuel pump module ground or broken tank harness wire"
+   ],
+   "expected": [
+    "failed starter solenoid",
+    "worn starter motor brushes or armature",
+    "high-resistance starter power cable or ground connection"
+   ],
+   "wrong": [
+    "fouled spark plugs"
+   ],
+   "sim_rank1_best_expected": 0.589
+  },
+  {
+   "id": "diag_scen_017",
+   "system": "ignition_starting",
+   "ranked": [
+    "Faulty or worn key (first key) with intermittent immobilizer transponder signal",
+    "Intermittent starter relay or solenoid S-terminal connection",
+    "Faulty ignition switch RUN (IGN1) contact"
+   ],
+   "expected": [
+    "damaged transponder chip in the primary key",
+    "primary key registration lost from the immobilizer",
+    "weak smart key battery (where the design relies on it at start-up)"
+   ],
+   "wrong": [
+    "dead starter motor",
+    "clogged fuel pump"
+   ],
+   "sim_rank1_best_expected": 0.767
+  },
+  {
+   "id": "diag_scen_021",
+   "system": "engine",
+   "ranked": [
+    "Melted or plugged catalytic converter creating extreme exhaust backpressure",
+    "Faulty idle air control motor",
+    "Weak battery cell"
+   ],
+   "expected": [
+    "intake vacuum leak",
+    "dirty throttle body or idle air control valve",
+    "cracked PCV hose or gasket"
+   ],
+   "wrong": [
+    "clogged exhaust catalytic converter",
+    "worn piston rings"
+   ],
+   "sim_rank1_best_expected": 0.553
+  },
+  {
+   "id": "diag_scen_027",
+   "system": "transmission",
+   "ranked": [
+    "Transmission and drivetrain",
+    "Transmission gear shifting issues",
+    "Suspension components wear (track bar, bushings, ball joints)"
+   ],
+   "expected": [
+    "torque converter clutch (TCC) shudder",
+    "degraded automatic transmission fluid",
+    "faulty TCC lock-up solenoid"
+   ],
+   "wrong": [
+    "unbalanced wheels",
+    "warped brake rotors"
+   ],
+   "sim_rank1_best_expected": 0.48
+  },
+  {
+   "id": "diag_scen_031",
+   "system": "fuel",
+   "ranked": [
+    "EVAP purge solenoid stuck physically open",
+    "Topped-off liquid fuel saturating the EVAP charcoal canister"
+   ],
+   "expected": [
+    "EVAP purge valve stuck open",
+    "saturated charcoal canister"
+   ],
+   "wrong": [
+    "weak fuel pump",
+    "worn spark plugs"
+   ],
+   "sim_rank1_best_expected": 0.858
+  },
+  {
+   "id": "diag_scen_036",
+   "system": "exhaust",
+   "ranked": [
+    "Catalytic converter melted or plugged causing backpressure and excessive heat",
+    "Fuel misfire or over-rich condition causing raw fuel to burn in converter",
+    "Exhaust system blockage or damaged muffler creating backpressure"
+   ],
+   "expected": [
+    "catalytic converter clogged (melted or collapsed substrate or deposits)",
+    "clogged muffler, resonator or exhaust pipe"
+   ],
+   "wrong": [
+    "downstream oxygen sensor heater failure",
+    "small crack in rear muffler tailpipe"
+   ],
+   "sim_rank1_best_expected": 0.734
+  },
+  {
+   "id": "diag_scen_041",
+   "system": "ac_heating",
+   "ranked": [
+    "Dead electric A/C condenser cooling fan motor, blown fan fuse, or failed relay",
+    "Plastic bag, mud, or bent radiator/condenser fins choking airflow"
+   ],
+   "expected": [
+    "failed condenser/radiator cooling fan",
+    "cooling fan relay or fan speed control fault",
+    "blocked AC condenser fins"
+   ],
+   "wrong": [
+    "clogged cabin air filter",
+    "bad heater core blend door"
+   ],
+   "sim_rank1_best_expected": 0.786
+  },
+  {
+   "id": "diag_scen_042",
+   "system": "ac_heating",
+   "ranked": [
+    "Clogged cabin air filter blocking airflow",
+    "Matted evaporator core fins clogged with grime",
+    "Freezing moisture slug inside A/C circuit"
+   ],
+   "expected": [
+    "clogged cabin air filter",
+    "blocked air duct or frozen evaporator",
+    "weak blower motor or stuck air intake/mode door"
+   ],
+   "wrong": [
+    "burned AC compressor clutch"
+   ],
+   "sim_rank1_best_expected": 0.894
+  },
+  {
+   "id": "diag_scen_046",
+   "system": "suspension",
+   "ranked": [
+    "Brake pad wear indicator tab scraping rotor",
+    "Missing or fatigued brake pad anti-rattle abutment clips",
+    "Worn caliper guide pin bushings"
+   ],
+   "expected": [
+    "worn outer CV joint"
+   ],
+   "wrong": [
+    "bad wheel bearing",
+    "worn shock absorber"
+   ],
+   "sim_rank1_best_expected": 0.495
+  },
+  {
+   "id": "diag_scen_047",
+   "system": "suspension",
+   "ranked": [
+    "Snapped tie-rod end stud, fractured inner tie-rod socket, or separated lower ball joint",
+    "Weak or fatigued valve springs allowing high-RPM valve float",
+    "Sheared intermediate steering column pinch bolt or fractured rack mounting bracket"
+   ],
+   "expected": [
+    "worn or leaking shock absorbers/struts (loss of damping)"
+   ],
+   "wrong": [
+    "broken coil spring only",
+    "unbalanced tires"
+   ],
+   "sim_rank1_best_expected": 0.616
+  },
+  {
+   "id": "diag_scen_051",
+   "system": "steering",
+   "ranked": [
+    "Front brake rotor Disc Thickness Variation (DTV) or lateral rotor runout",
+    "Uneven lug nut torque or rust scale behind front rotor hat skewing rotor face",
+    "Wheel alignment issues (camber, toe) or worn tires"
+   ],
+   "expected": [
+    "worn inner or outer tie rod ends",
+    "worn steering rack gear or bushings",
+    "loose intermediate steering shaft U-joint"
+   ],
+   "wrong": [
+    "unbalanced front tires",
+    "low power steering assist only"
+   ],
+   "sim_rank1_best_expected": 0.463
+  },
+  {
+   "id": "diag_scen_052",
+   "system": "steering",
+   "ranked": [
+    "Seized belt tensioner or idler pulley throwing the belt off",
+    "Snapped serpentine accessory drive belt",
+    "Faulty power steering pump or low power steering fluid"
+   ],
+   "expected": [
+    "electric power steering (EPS) motor or module fault",
+    "blown EPS high-amperage fuse or weak battery/charging voltage",
+    "faulty steering torque/angle sensor"
+   ],
+   "wrong": [
+    "low hydraulic power steering fluid",
+    "warped front brake discs"
+   ],
+   "sim_rank1_best_expected": 0.536
+  }
+ ]
+}

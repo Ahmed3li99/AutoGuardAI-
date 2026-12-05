@@ -110,4 +110,8 @@ ALTER TABLE readings RENAME COLUMN battery_voltage TO control_module_voltage;
     (4, """
 ALTER TABLE readings ADD COLUMN scan_tool_voltage REAL;
 """),
+    # v5: the car's market (Kuwait, Egypt, ...): a manual written for one market applies only there (REV-059/060)
+    (5, """
+ALTER TABLE vehicles ADD COLUMN market TEXT;
+"""),
 ]

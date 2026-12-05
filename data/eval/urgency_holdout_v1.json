@@ -1,0 +1,366 @@
+{
+  "dataset": "urgency_holdout_v1",
+  "license": "Original Egyptian Arabic holdout test cases created independently for urgency evaluation; official backing references are Kia Sportage 2021 QLS Official Owner's Manual (non-commercial reference) and UK GOV.UK The Highway Code (Open Government Licence v3.0).",
+  "cases": [
+    {
+      "id": "uh_001",
+      "complaint_ar": "النهارده الصبح نزلت هاند بريك العربية قبل ما أتحرك، بس علامة الفرامل الحمرا فضلت منورة في العداد. لما بدوس فرامل العربية بتهدي وتقف عادي تقريبًا، بس سمعت إن فيه سائل ممكن يكون ناقص تحت الكبوت.",
+      "system": "brakes",
+      "urgency": "stop_now",
+      "why_en": "Kia Sportage 2021 manual p.188 (4-94): Parking Brake & Brake Fluid light staying on with brake released indicates low fluid; drive carefully to nearest safe spot, stop, check leaks, and tow if leaking or light stays on.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_002",
+      "complaint_ar": "وانا ماشي على الدائري لمبة ABS الصفرا والعلامة الحمرا بتاعة الفرامل نوروا الاتنين مع بعض. حاسس إن الدواسة لسه شغالة شوية، بس عداد السرعة فصل ومبقاش يتحرك معايا.",
+      "system": "brakes",
+      "urgency": "stop_now",
+      "why_en": "Kia manual pp.189-190 (4-95..4-96): Simultaneous ABS and Brake warning lights indicate EBD failure where regular brakes may fail unexpectedly and speedometer may stop working.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_003",
+      "complaint_ar": "وأنا داخل مطلع الكوبري جيت أهدي لقيت دواسة الفرامل بتنزل لتحت تحت رجلي بزيادة ومحتاجة ضغطة عميقة. العربية بتقف على مسافة أطول من المعتاد بكتير ولسه هكمل مشواري على السريع.",
+      "system": "brakes",
+      "urgency": "stop_now",
+      "why_en": "Kia manual p.188 (4-94): Partial hydraulic system failure causes longer pedal travel, harder pressure, and longer stopping distances requiring immediate safe stopping and towing.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_004",
+      "complaint_ar": "بعد ما نزلت منحدر طويل في الجبل لاحظت علامة الفرامل الخاصة بالنزول نورت باللون الأحمر في الشاشة. أنا خلاص بقيت على طريق مستوي دلوقتي والعربية ماشية بس العلامة الحمرا لسه منورة.",
+      "system": "brakes",
+      "urgency": "stop_now",
+      "why_en": "Kia manual p.427 (6-90): DBC red indicator light warns the braking control system may have overheated or malfunctioned; stop and let cool/inspect as soon as possible.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_005",
+      "complaint_ar": "بصراحة العربية سحبها كويس ومفيش أي صوت غريب من الموتور، بس علامة إبريق الزيت الحمرا نورت على الطريق. كنت لسه مغير زيت من شهر ومستغرب ليه العلامة ظهرت والعربية ناعمة.",
+      "system": "engine",
+      "urgency": "stop_now",
+      "why_en": "Kia manual p.192 (4-98): Engine Oil Pressure light while running indicates serious damage risk even without noise; stop vehicle as soon as safe and shut engine off if light remains on.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_006",
+      "complaint_ar": "من شوية شفت خط بخار رفيع طالع من طرف الكبوت قدام ومؤشر الحرارة قرب على آخر التدريج ناحية H. وقفت على جنب دقيقة ولما بصيت من بره لقيت المروحة مش بتدور مع إن الموتور لسه داير.",
+      "system": "cooling",
+      "urgency": "stop_now",
+      "why_en": "Kia manual p.560 (7-8): If the engine overheats with steam or if the cooling fan is not running, turn the engine off immediately and wait before opening the hood.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_007",
+      "complaint_ar": "بقيت أشم ريحة مية بسكر خفيفة وبصيت تحت الصدام لقيت نقط خضرا بتنزل باستمرار والعربية دايرة. عداد الحرارة لسه معقول تقريبًا في النص بس القربة فاضية تقريبًا.",
+      "system": "cooling",
+      "urgency": "stop_now",
+      "why_en": "Kia manual p.560 (7-8): If engine coolant is visibly leaking out from hoses or radiator while overheated, stop the engine immediately and call a service partner.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_008",
+      "complaint_ar": "الدركسيون تقل فجأة وأنا بأخد ملف وفي نفس الثانية علامة البطارية الحمرا نورت قدامي. صوت الموتور لسه داير عادي بس الطارة بقت تقيلة جدًا ولمبة الحرارة ابتدت تتحرك لفوق.",
+      "system": "steering",
+      "urgency": "stop_now",
+      "why_en": "Kia manual pp.192, 560 (4-98, 7-8): Simultaneous loss of charging and steering/cooling indicates a broken accessory drive belt; stop safely and turn the engine off immediately.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_009",
+      "complaint_ar": "وأنا راجع بالليل لقيت شاشة العربية كاتبة رسالة باللون الأصفر عن نظام 48V وبتقول ما تسوقش العربية. بس العربية ماشية ناعمة جدًا والسحب طبيعي ومش حاسس بأي مشكلة خالص.",
+      "system": "electrical_charging",
+      "urgency": "stop_now",
+      "why_en": "Kia manual p.186 (4-92): Check 48V system LCD message explicitly instructs: 'Refrain from driving when the warning message is displayed.'",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_010",
+      "complaint_ar": "من دقيقتين شميت ريحة سلك سايح خفيفة جوا العربية من ناحية التابلوه وبعدها بشوية طلع دخان رفيع. طفيت التكييف والريحة لسه موجودة ومش عارف جاية منين.",
+      "system": "electrical_charging",
+      "urgency": "stop_now",
+      "why_en": "UK Highway Code Annex 6: Unusual smells such as electrical faults or smoke indicate fire risk; stop, evacuate occupants, do not open the bonnet, and call fire services.",
+      "source_url": "https://www.gov.uk/guidance/the-highway-code/annex-6-vehicle-maintenance-safety-and-security"
+    },
+    {
+      "id": "uh_011",
+      "complaint_ar": "كل ما أوقف في الزحمة والموتور داير وأفتح الهواية الدافية بشم ريحة بنزين ني خفيفة في الصالون. لما بمشي على سرعة الريحة بتروح وتختفي، بس أول ما أقف بترجع تاني.",
+      "system": "fuel",
+      "urgency": "stop_now",
+      "why_en": "UK Highway Code Annex 6: Petrol smell indicates a possible fuel leak and acute fire hazard; investigate immediately and do not risk a fire.",
+      "source_url": "https://www.gov.uk/guidance/the-highway-code/annex-6-vehicle-maintenance-safety-and-security"
+    },
+    {
+      "id": "uh_012",
+      "complaint_ar": "خبطت في مطب ناشف بالليل وحسيت برجة شديدة من قدام، ولما ركنت أبص لقيت فردة الكاوتش نامت تمامًا على الجنط. محتاج أمشي بيها كيلو واحد بس لحد أول بنزينة بدل ما أنزل بالليل.",
+      "system": "tires",
+      "urgency": "stop_now",
+      "why_en": "UK Highway Code Annex 6: 'If you have a flat tyre, stop as soon as it is safe to do so' and avoid driving on a deflated tire.",
+      "source_url": "https://www.gov.uk/guidance/the-highway-code/annex-6-vehicle-maintenance-safety-and-security"
+    },
+    {
+      "id": "uh_013",
+      "complaint_ar": "قفل الشنطة اللي ورا علق ومبقاش يطبق للآخر والباب موارب سنتي واحد. قولت أوصل المشوار كده طالما السرعة هادية بس حاسس بريحة عادم خفيفة وصداع بسيط.",
+      "system": "exhaust",
+      "urgency": "stop_now",
+      "why_en": "Kia manual p.342 (6-5): Exhaust fumes contain colorless odorless carbon monoxide causing unconsciousness or death; never drive with exhaust smell or open tailgate.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_014",
+      "complaint_ar": "القير في الزحمة طلع رسالة حرارة عالية على الشاشة وبعدها بشوية العربية فصلت تعشيق وبقت تدور على الفاضي. دلوقتي بدوس بنزين الموتور بيعلى بس العربية مش بتتحرك من مكانها.",
+      "system": "transmission",
+      "urgency": "stop_now",
+      "why_en": "Kia manual p.382 (6-45): 'Transmission Hot! Park with engine on' disables clutch drive; pull over to a safe location, brake, and shift into P until cooled.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_015",
+      "complaint_ar": "وأنا ماشي في طريق سريع العربية اتهزت هزة جامدة والكاوتش الأمامي عمل صوت انفجار والطارة شدت مني. العربية لسه بتتدحرج لقدام ومش عارف أدوس فرامل جامد ولا أعمل إيه.",
+      "system": "tires",
+      "urgency": "stop_now",
+      "why_en": "UK Highway Code Annex 6: If a tire bursts while driving, grip steering wheel firmly and allow vehicle to roll to a stop at the side of the road.",
+      "source_url": "https://www.gov.uk/guidance/the-highway-code/annex-6-vehicle-maintenance-safety-and-security"
+    },
+    {
+      "id": "uh_016",
+      "complaint_ar": "كل ما أهدي على الخفيف قدام الإشارة بسمع صوت صفارة رفيعة مزعجة طالعة من العجل اللي قدام. الفرملة ماسكة كويس جدًا ومفيش أي لمبة منورة في العدادات خالص.",
+      "system": "brakes",
+      "urgency": "soon",
+      "why_en": "UK Highway Code Annex 6: Brake squeal or pad noise without fluid/hydraulic loss requires prompt garage inspection before pads wear down completely.",
+      "source_url": "https://www.gov.uk/guidance/the-highway-code/annex-6-vehicle-maintenance-safety-and-security"
+    },
+    {
+      "id": "uh_017",
+      "complaint_ar": "نورت عندي لمبة ABS الصفرا لوحدها بعد ما عديت على شارع كله مية مطر. جربت أدوس فرامل على سرعة هادية والعربية بتقف طبيعي جدًا، بس العلامة الصفرا ما انطفتش.",
+      "system": "brakes",
+      "urgency": "soon",
+      "why_en": "Kia manual p.189 (4-95): With ABS malfunction light on alone, regular braking remains operational without anti-lock assistance; inspect at a workshop promptly.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_018",
+      "complaint_ar": "علامة التوجيه الصفرا ظهرت في الشاشة وحسيت إن الطارة بقت أتقل شوية وأنا بركن. العربية لسه بتلف معايا عادي في الشارع وبسافر عليها بكره محتاج أعرف وضعها إيه.",
+      "system": "steering",
+      "urgency": "soon",
+      "why_en": "Kia manual p.190 (4-96): When EPS warning light illuminates, manual steering effort increases; inspect at a professional workshop as soon as possible.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_019",
+      "complaint_ar": "وأنا ماشي على الأسفلت مستقيم لازم أمسك الطارة مايلة شوية ناحية الشمال عشان العربية ما تحدفش يمين. معنديش رجة ولا أصوات في العفشة بس الحدفة الخفيفة دي مضايقاني.",
+      "system": "steering",
+      "urgency": "soon",
+      "why_en": "UK Highway Code Annex 6: Pulling to one side points to tire inflation, alignment, or brake drag faults that should be checked promptly.",
+      "source_url": "https://www.gov.uk/guidance/the-highway-code/annex-6-vehicle-maintenance-safety-and-security"
+    },
+    {
+      "id": "uh_020",
+      "complaint_ar": "الموتور بيدور ناعم الصبح بس لمبة الأعطال الصفرا فضلت ثابتة ومنورة بقى لها يومين. سحب العربية لسه كويس تقريبًا ومفيش دخان ولا سخونية.",
+      "system": "engine",
+      "urgency": "soon",
+      "why_en": "Kia manual p.191 (4-97): Steady MIL indicates emission/engine management fault that can affect drivability, fuel economy, and catalyst; inspect promptly.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_021",
+      "complaint_ar": "بلاحظ في المشاوير القصيرة إن الموتور بقى يتهز رجة خفيفة وهو واقف على الإشارة وسحب العربية قل سنه في الطلعة. مفيش أي لمبة منورة في الطبلون ودرجة الحرارة طبيعية جدًا.",
+      "system": "engine",
+      "urgency": "soon",
+      "why_en": "UK Highway Code Annex 6: Persistent rough running or reduced performance warrants workshop inspection to prevent emissions/mechanical worsening.",
+      "source_url": "https://www.gov.uk/guidance/the-highway-code/annex-6-vehicle-maintenance-safety-and-security"
+    },
+    {
+      "id": "uh_022",
+      "complaint_ar": "على الطريق السريع نورت عندي علامة الشكمان الصفرا بتاعة الفلتر في العربية البنزين. جربت أمشي على سرعة عالية شوية زي ما سمعت بس العلامة فضلت بترمش.",
+      "system": "exhaust",
+      "urgency": "soon",
+      "why_en": "Kia manual p.198 (4-104): If the Gasoline Particulate Filter (GPF) warning keeps blinking after high-speed clearing drive, have a workshop check it to prevent damage.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_023",
+      "complaint_ar": "من كام يوم صوت الشكمان تحت العربية بقى فيه خنخشة وصوته أعلى من الأول خصوصًا مع البنزين. مفيش أي ريحة جوا الصالون خالص والشبابيك مقفولة مفيش حاجة داخلة.",
+      "system": "exhaust",
+      "urgency": "soon",
+      "why_en": "Kia manual p.342 (6-5): 'If you hear a change in the sound of the exhaust... have the system checked by a professional workshop.'",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_024",
+      "complaint_ar": "كل نهاية أسبوع لما أفتح الكبوت أراجع المية بلاقي القربة نزلت شوية تحت النص من غير ما ألاقي مية تحت العربية. الحراره في العداد ثابتة في النص عمرها ما عليت.",
+      "system": "cooling",
+      "urgency": "soon",
+      "why_en": "UK Highway Code Annex 6: Weekly fluid checks catching gradual coolant loss require timely workshop leak inspection before overheating occurs.",
+      "source_url": "https://www.gov.uk/guidance/the-highway-code/annex-6-vehicle-maintenance-safety-and-security"
+    },
+    {
+      "id": "uh_025",
+      "complaint_ar": "غماز الإشارة اليمين بقى بيعمل صوت تكتكة سريعة جدًا في العدادات وضعف السرعة المعتادة. الغماز الشمال شغال عادي بالبطيء بس اليمين بيسرع جدًا.",
+      "system": "electrical_charging",
+      "urgency": "soon",
+      "why_en": "Kia manual p.200 (4-106): 'The indicator light blinks more rapidly' indicates a turn signal lamp or circuit fault requiring inspection as soon as possible.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_026",
+      "complaint_ar": "لاحظت إن لمبة الـ Airbag الحمرا بتفضل ثابتة منورة على طول بعد ما العربية تدور وما بتطفيش بعد 6 ثواني زي الأول. مفيش أي خبطات حصلت في العربية خالص.",
+      "system": "electrical_charging",
+      "urgency": "soon",
+      "why_en": "Kia manual p.187 (4-93): Air bag warning light staying lit after startup ~6s check indicates SRS malfunction requiring workshop inspection.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_027",
+      "complaint_ar": "الصبح بدري لما بأجي أدور العربية التدويرة بقت تقيلة وبطيئة شوية كأن الكهربا مكسلة ثانيتين وبعدين بتلقط. طول اليوم بعد كده بتدور في لمح البصر من أول مرة.",
+      "system": "ignition_starting",
+      "urgency": "soon",
+      "why_en": "UK Highway Code Annex 6: Weak starting / battery reserve issues should be checked and maintained before leaving the driver stranded.",
+      "source_url": "https://www.gov.uk/guidance/the-highway-code/annex-6-vehicle-maintenance-safety-and-security"
+    },
+    {
+      "id": "uh_028",
+      "complaint_ar": "ساعات بدوس على زرار البصمة عشان أدور، العربية بتديني علامة مفتاح أصفر ومش بتلقط من أول ضغطة غير لما أقرب الريموت جنب الزرار. الريموت لسه شغال وبيفتح البيبان من قريب بس.",
+      "system": "ignition_starting",
+      "urgency": "soon",
+      "why_en": "Kia manual p.200 (4-106): Blinking Smart Key immobilizer indicator when battery is weak or key undetected requires replacing coin cell or workshop check.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_029",
+      "complaint_ar": "القير الأوتوماتيك بقى يتأخر ثانية قبل ما ينقل للغيار اللي بعده الصبح وأحيانًا بحس بنقرة خفيفة في الضهر بين التاني والتالت. مفيش أي لمبة منورة في الشاشة والعربية ماشية.",
+      "system": "transmission",
+      "urgency": "soon",
+      "why_en": "Kia manual p.382 (6-45) & Annex 6: Repeated shift hesitation or jerkiness indicates transmission check/fluid maintenance is needed promptly.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_030",
+      "complaint_ar": "مع المطبات العالية بحس العربية بتفضل تتنطط مرتين تلاتة بعد المطب ومش بترسى بسرعة زي الأول. وكمان الكاوتش اللي قدام متآكل من الحرف الخارجي أكتر بكتير من النص.",
+      "system": "suspension",
+      "urgency": "soon",
+      "why_en": "UK Highway Code Annex 6: 'continues to bounce after pushing down... shock absorbers are worn... should be replaced' and uneven wear must be corrected ASAP.",
+      "source_url": "https://www.gov.uk/guidance/the-highway-code/annex-6-vehicle-maintenance-safety-and-security"
+    },
+    {
+      "id": "uh_031",
+      "complaint_ar": "لما بلف الدركسيون للآخر في اليوتيرن بسمع صوت طقطقة خفيفة متكررة من ناحية العجلة اليمين قدام. في المشي الطوالي صوتها بيختفي تمامًا ومفيش رجة في الطارة.",
+      "system": "suspension",
+      "urgency": "soon",
+      "why_en": "Kia manual & Annex 6: Audible suspension/driveline clicking in tight turns requires timely inspection of drive shafts and steering/suspension joints.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_032",
+      "complaint_ar": "لمبة ضغط الكاوتش الصفرا بقت ترعش حوالي دقيقة كل ما أدور العربية وبعدين تثبت منورة على طول. قست ضغط الأربع فرد في المحطة طلعوا مظبوطين بالظبط على الرقم المكتوب على الباب.",
+      "system": "tires",
+      "urgency": "soon",
+      "why_en": "Kia manual pp.194, 564 (4-100, 7-12): TPMS light blinking ~1 minute then staying solid indicates a TPMS sensor/system malfunction needing workshop inspection soon.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_033",
+      "complaint_ar": "لمبة الوقود الصفرا نورت معايا دلوقتي والمؤشر وصل عند الربع الأخير قرب E. العربية سحبها طبيعي خالص بس المسافة لأقرب بنزينة على الطريق لسه فاضل عليها شوية.",
+      "system": "fuel",
+      "urgency": "soon",
+      "why_en": "Kia manual p.193 (4-99): Refuel as soon as possible when Low Fuel light comes on; running below E risks misfire and catalytic converter damage.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_034",
+      "complaint_ar": "بعد مشوار طويل في الصيف والتكييف شغال على الآخر، ركنت العربية وبصيت تحتها لقيت بقعة مية صافية باردة نازلة من تحت ناحية الراكب. مفيش أي ريحة للمية ولا لون والعربية حرارتها مظبوطة.",
+      "system": "ac_heating",
+      "urgency": "routine",
+      "why_en": "Kia manual p.560 (7-8): 'If the air conditioning had been in use, it is normal for cold water to be draining from it when you stop.'",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_035",
+      "complaint_ar": "وأنا واقف في إشارة المرور بأستعمل خاصية التثبيت التلقائي للفرامل قعدت أكتر من عشر دقايق فجأة سمعت صوت مكنة ورا واللمبة الحمرا نورت والشاشة كتبت إن فرامل اليد اتشدت لوحدها. العربية مرضيتش تمشي لما دوست بنزين غير لما دوست فرامل ونزلت الزرار بإيدي.",
+      "system": "brakes",
+      "urgency": "routine",
+      "why_en": "Kia manual pp.412-413 (6-75..6-76): Auto Hold automatically switches to EPB after 10 minutes stationary with red brake light and chime; this is normal safety behavior—press brake and release EPB switch.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_036",
+      "complaint_ar": "أحيانًا في الزحمة لما بدوس فرامل جامد وسريع فجأة بحس بنبضة صغيرة وسمعت صوت طقطقة خفيف تحت الدواسة للحظة والعربية وقفت بسرعة جدًا. وبعدها بشوية الإشارات الرباعية اشتغلت لوحدها لحد ما دوست بنزين تاني.",
+      "system": "brakes",
+      "urgency": "routine",
+      "why_en": "Kia manual p.423 (6-86): Normal Emergency Stop Signal (ESS) flashes hazards automatically after rapid braking >55 km/h, and Low Vacuum Assist (LVA) causes brief motor hum/pedal vibration.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_037",
+      "complaint_ar": "الصبح بدري في البرد أول ما شغلت العربية لقيت علامة نجمة التلج الصفرا بترعش خمس مرات مع صفارة واحدة وبعدين ثبتت جنب درجة الحرارة 3 مئوية. كل حاجة في العربية ماشية ناعمة ومفيش أي رجة أو تقل.",
+      "system": "cooling",
+      "urgency": "routine",
+      "why_en": "Kia manual pp.185, 195 (4-91, 4-101): Icy Road Warning blinks 5 times with one chime below ~4°C solely as an ambient temperature advisory, not a fault.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_038",
+      "complaint_ar": "لما بوقف في إشارة بالعربية الموتور بيطفي لوحده وتنور علامة خضرا في العداد، وأول ما برفع رجلي عن الفرامل بيدور تاني بس لمبات الفرامل والثبات بتومض ثانية واحدة وتروح. الموضوع ده بيتكرر عند كل إشارة بس العربية بتشتغل علطول.",
+      "system": "ignition_starting",
+      "urgency": "routine",
+      "why_en": "Kia manual p.199 (4-105): Normal Idle Stop and Go (ISG) auto-stop/start; brief flash of ABS/ESC/EPS/brake lights during automatic restart is due to transient battery voltage drop and is not a malfunction.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_039",
+      "complaint_ar": "وانا ماليش كتير في مشي الشوارع اللي فيها مية مطر، حسيت الطارة شدت سنه صغيرة وبصيت لقيت لمبة مانع الانزلاق بترعش ثانيتين وقت الفرملة وبعدين طفت. الطريق اتعدل تاني والعربية مكملة ثابتة من غير أي لمبة منورة.",
+      "system": "steering",
+      "urgency": "routine",
+      "why_en": "Kia manual p.420 (6-83): During Vehicle Stability Management (VSM) on slippery split-friction roads, ESC blinks and the steering wheel gives gentle corrective assist normally.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_040",
+      "complaint_ar": "ركبت الاستبن الصغير اللي جاي في الشنطة بعد ما الكاوتش نام، وبعد ربع ساعة مشي نورت عندي لمبة الكاوتش الصفرا وبقت ثابتة. بس الفردة الاستبن منفوخة كويس والعربية ماشية مظبوطة جدًا.",
+      "system": "tires",
+      "urgency": "routine",
+      "why_en": "Kia manual p.563 (7-11): TPMS light illuminates continuously after driving with a spare wheel mounted because the spare wheel has no TPMS sensor fitted.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_041",
+      "complaint_ar": "لما بوقف على مطلع جراج وأشيل رجلي من على الفرامل عشان أنقل على البنزين، العربية بتفضل ماسكة نفسها مكانها ثانية أو ثانيتين ومش بترجع لورا. كنت فاكر الفرامل مكلبشة شوية بس أول ما بدوس بنزين بتفك وتمشي عادي.",
+      "system": "suspension",
+      "urgency": "routine",
+      "why_en": "Kia manual p.422 (6-85): Hill-start Assist Control (HAC) automatically holds brakes for ~1-2 seconds on steep grades to prevent rollback until accelerator is pressed.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_042",
+      "complaint_ar": "في عز المطر الشديد النهارده وأنا برجع لورا في الجراج إنذار الركن الخلفي فضل يزمر على طول مع إن مفيش حاجة ورايا. لما نزلت مسحت المية والطين من على الصدام الخلفي اشتغل طبيعي تاني.",
+      "system": "electrical_charging",
+      "urgency": "routine",
+      "why_en": "Kia manual p.208 (4-114): Reverse Parking Distance Warning false alerts during heavy rain or mud/water covering bumper sensors resolve normally once cleaned.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_043",
+      "complaint_ar": "بنتي ضغطت بالصدفة على زرار جنب القير فنورت كلمة SPORT باللون الأصفر، وحسيت إن الموتور بقى يسحب على لفات أعلى والقير بيتأخر شوية في النقلة عن الطبيعي. مفيش أي لمبة أعطال نورت بس صوت الموتور أعلى سنة.",
+      "system": "transmission",
+      "urgency": "routine",
+      "why_en": "Kia manual p.204 (4-110): SPORT drive mode indicator informs driver that sport shift mapping is selected; this is normal user-selectable operation, not a gearbox fault.",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    },
+    {
+      "id": "uh_044",
+      "complaint_ar": "ساعات الصبح بدري في الشتا والجو رطب جدًا بشوف بخار أبيض خفيف رفيع طالع من الشكمان أول دقيقتين لحد ما العربية تسخن. بعد خمس دقايق مشي البخار بيختفي تمامًا والشكمان بينضف ومفيش أي نقص في المية.",
+      "system": "exhaust",
+      "urgency": "routine",
+      "why_en": "Kia manual p.560 & UK Highway Code Annex 6: Brief harmless water-vapor condensation mist clearing once warm without coolant loss or excessive smoke is normal.",
+      "source_url": "https://www.gov.uk/guidance/the-highway-code/annex-6-vehicle-maintenance-safety-and-security"
+    },
+    {
+      "id": "uh_045",
+      "complaint_ar": "الشاشة طلعت لي رسالة باللون العادي بتقول إن مية المساحات قربت تخلص من التانك الصغير. العربية ماشية ممتاز ومفيش أي صوت أو تغيير في السحب أو الكهربا خالص.",
+      "system": "ac_heating",
+      "urgency": "routine",
+      "why_en": "Kia manual p.184 (4-90): 'Low Washer Fluid' service reminder simply means refilling windshield washer reservoir is needed (routine owner refill).",
+      "source_url": "https://ownersmanual.kia.com/full_pdf/QLS/2021/en_GB"
+    }
+  ]
+}

@@ -156,15 +156,27 @@ def translation_version() -> str:
 
 def ollama_chat(messages: list[dict], model: str = CHAT_MODEL, timeout: float = 180.0, think: bool = False,
                 options: dict | None = None) -> str:
-    """One reply from the local Ollama server. Raises OSError when it is not running, never invents a reply."""
+    """One reply from the local Ollama server. Raises OSError when it is not running, never invents a reply.
+
+    A server error (HTTP 5xx: the model runner restarting or briefly out of GPU memory) is retried twice, a few
+    seconds apart; a refused connection is not retried, so a stopped server is reported at once."""
     import json
+    import time
+    import urllib.error
     import urllib.request
     body = {"model": model, "messages": messages, "stream": False, "think": think,
             "options": {"temperature": 0, **(options or {})}}
-    req = urllib.request.Request(f"{OLLAMA_URL}/api/chat", data=json.dumps(body).encode("utf-8"),
-                                 headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as reply:
-        return json.loads(reply.read().decode("utf-8"))["message"]["content"].strip()
+    data = json.dumps(body).encode("utf-8")
+    for attempt, wait in enumerate((3.0, 10.0, None)):
+        req = urllib.request.Request(f"{OLLAMA_URL}/api/chat", data=data, headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as reply:
+                return json.loads(reply.read().decode("utf-8"))["message"]["content"].strip()
+        except urllib.error.HTTPError as exc:
+            if exc.code < 500 or wait is None:
+                raise
+            time.sleep(wait)
+    raise OSError("unreachable")  # pragma: no cover - the loop returns or raises
 
 
 def translate_complaint(text: str, chat=ollama_chat) -> str:
@@ -172,23 +184,35 @@ def translate_complaint(text: str, chat=ollama_chat) -> str:
     return chat([{"role": "system", "content": translation_system_prompt()}, {"role": "user", "content": text}])
 
 
+def _ids_sha256(ids: list[str]) -> str:
+    import hashlib
+    import json
+    return hashlib.sha256(json.dumps(ids).encode("utf-8")).hexdigest()
+
+
 class EmbeddingComplaintModel:
     """Model 1 on multilingual sentence embeddings (an Arabic complaint lands near the English cases) plus the
-    similar-cases index of model 2. Loads the local BGE-M3 copy only: no network."""
+    similar-cases index of model 2. Loads the local BGE-M3 copy only: no network. ``backend`` picks how BGE-M3
+    runs (ai.onnx_encoder.load_encoder): "auto" uses the ONNX copy when it is present, else PyTorch."""
 
-    def __init__(self, folder: str | Path, encoder_dir: str | Path, device: str | None = None):
+    def __init__(self, folder: str | Path, encoder_dir: str | Path, device: str | None = None,
+                 backend: str = "auto"):
         import json
 
         import joblib
         import numpy as np
-        from sentence_transformers import SentenceTransformer
+
+        from ai.onnx_encoder import load_encoder
         folder = Path(folder)
-        self.encoder = SentenceTransformer(str(encoder_dir), device=device)
+        self.encoder, self.backend = load_encoder(encoder_dir, device=device, backend=backend)
         self.classifier = joblib.load(folder / "classifier.joblib")
         self.card = json.loads((folder / "card.json").read_text(encoding="utf-8"))
+        import hashlib
         self.index = np.load(folder / "case_vectors.npy").astype("float32")
-        self.cases = [json.loads(line) for line in
-                      (folder / "cases.jsonl").read_text(encoding="utf-8").splitlines() if line]
+        raw = (folder / "cases.jsonl").read_bytes()
+        self.index_sha256 = hashlib.sha256(raw).hexdigest()          # REV-068: which index a measurement used
+        self.cases = [json.loads(line) for line in raw.decode("utf-8").splitlines() if line]
+        self.held_out: dict | None = None                            # set by hold_out (REV-068)
 
     def _vector(self, text: str):
         return self.encoder.encode([text], normalize_embeddings=True, convert_to_numpy=True)
@@ -204,6 +228,51 @@ class EmbeddingComplaintModel:
         best = scores.argsort()[::-1][:k]
         return [{**self.cases[i], "similarity": float(scores[i])} for i in best]
 
+    def hold_out(self, questions: list[dict], near: float = 0.95) -> dict:
+        """REV-068: before measuring the full path on Stack Exchange questions, take them out of the case index.
+
+        The index holds every answered question, the 2021+ test questions included, so retrieval could hand back
+        a question's own accepted answer. A case leaves the index when it has the same id as a question, the same
+        title (spacing and case ignored), or a vector at ``near`` cosine or closer. Each question is a dict with
+        "id" and "title" ("body" optional, as load_cases gives). Returns what was removed and the index
+        fingerprint; afterwards no question shares an id or a title with the index."""
+        import numpy as np
+
+        def norm(t):
+            return re.sub(r"\s+", " ", str(t or "")).strip().lower()
+        ids = {str(q["id"]) for q in questions}
+        titles = {norm(q.get("title")) for q in questions} - {""}
+        drop = {i for i, c in enumerate(self.cases) if str(c.get("id")) in ids or norm(c.get("title")) in titles}
+        by_id_or_title = len(drop)
+        if questions and len(self.cases):
+            texts = [f"{q.get('title', '')}. {str(q.get('body', ''))[:1000]}" for q in questions]
+            vectors = self.encoder.encode(texts, normalize_embeddings=True, convert_to_numpy=True)
+            close = (np.asarray(vectors, dtype="float32") @ self.index.T >= near).any(axis=0)
+            drop |= {int(i) for i in np.flatnonzero(close)}
+        keep = [i for i in range(len(self.cases)) if i not in drop]
+        self.index, self.cases = self.index[keep], [self.cases[i] for i in keep]
+        left_ids = {str(c.get("id")) for c in self.cases} & ids
+        left_titles = {norm(c.get("title")) for c in self.cases} & titles
+        if left_ids or left_titles:                                  # cannot happen; a measurement must not go on
+            raise RuntimeError(f"held-out questions still in the case index: {len(left_ids)} ids, "
+                               f"{len(left_titles)} titles")
+        self.held_out = {"index_sha256": self.index_sha256, "used_index_sha256": self.used_index_sha256(),
+                         "questions": len(questions), "questions_sha256": _ids_sha256(sorted(ids)),
+                         "removed": len(drop), "removed_by_id_or_title": by_id_or_title,
+                         "removed_near_duplicates": len(drop) - by_id_or_title, "near_cosine": near,
+                         "cases_left": len(self.cases)}
+        return self.held_out
+
+    def used_index_sha256(self) -> str:
+        """REV-068: the index retrieval searches right now: the cases' ids in order and their vectors. Unlike
+        ``index_sha256`` (the file as loaded) it changes with every hold-out."""
+        import hashlib
+
+        import numpy as np
+        h = hashlib.sha256(_ids_sha256([str(c.get("id")) for c in self.cases]).encode("ascii"))
+        h.update(np.ascontiguousarray(self.index, dtype="float32").tobytes())
+        return h.hexdigest()
+
 
 class AveragedComplaintModel:
     """The setting chosen on the development set (v1, 2026-12-02): the complaint is translated first, then the
@@ -212,7 +281,7 @@ class AveragedComplaintModel:
 
     variant = "average_translated"
 
-    def __init__(self, embedding: "EmbeddingComplaintModel", tfidf: "ComplaintModel"):
+    def __init__(self, embedding: EmbeddingComplaintModel, tfidf: ComplaintModel):
         self.embedding, self.tfidf = embedding, tfidf
         self.card = embedding.card
 
@@ -232,7 +301,7 @@ class ComplaintModel:
         self.pipeline, self.card = pipeline, card
 
     @classmethod
-    def load(cls, folder: str | Path) -> "ComplaintModel":
+    def load(cls, folder: str | Path) -> ComplaintModel:
         import json
 
         import joblib

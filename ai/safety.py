@@ -1,0 +1,202 @@
+"""Red-flag phrases: words an owner uses that mean "stop now" or "see a mechanic soon" (Gemini MSG-024).
+
+They can only RAISE the urgency the cause ranking decided, never lower it: a missed stop_now is the dangerous
+error, an extra warning is not. Matching is on the owner's own WORDS only: the normalised phrase inside the
+complaint. Each phrase keeps its official source.
+
+Matching by meaning is off. On the 24 development scenarios (2026-12-02) the closest phrase by BGE-M3 to every
+one of the 7 stop_now complaints was a "soon" phrase, and soon complaints were often closest to stop_now
+phrases (0.60-0.75 cosine either way), so a meaning match would have reversed urgency. Wording alone caught
+0 of 7 there and raised no false alarm: it helps only when the owner says the phrase itself.
+"""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+RED_FLAGS = ROOT / "data/raw/safety/red_flags_ar.json"
+RED_FLAGS_V2 = ROOT / "data/raw/safety/red_flags_ar_v2.json"     # 40 more colloquial stop_now phrases (MSG-026)
+RED_FLAG_FILES = (RED_FLAGS, RED_FLAGS_V2)                      # each one reaches the app only when approved
+LEVELS = ("stop_now", "soon", "routine", "")          # most severe first; "" = undecided
+MEANING_MATCH = 0.80                                    # used only with use_meaning=True (off: see above)
+
+
+def normalise_ar(text: str) -> str:
+    """Arabic letter variants and diacritics folded, so «الفرامل مش ماسكه» matches «ماسكة»."""
+    text = re.sub(r"[ً-ْـ]", "", text or "")                 # harakat and tatweel
+    for a, b in (("[إأآا]", "ا"), ("ى", "ي"), ("ة", "ه"), ("ؤ", "و"), ("ئ", "ي")):
+        text = re.sub(a, b, text)
+    return " ".join(text.split())
+
+
+# Words that make a matched phrase a mention instead of a symptom the owner has now (normalised spelling).
+_QUESTION_START = ("يعني ايه", "يعني اية", "ايه معني", "ايه معنى", "هل ", "مين قال")
+# «لو الفرامل مش ماسكة أعمل إيه؟» imagines the symptom; «لو سمحت» (please) does not.
+_HYPOTHETICAL = re.compile(r"(?:^|\s)و?(?:لو(?!\s*سمحت)|افرض|لنفرض|فرضا|في حاله)(?:\s|$)")
+# A question that asks what to do keeps the symptom said before it: «الفرامل مش ماسكة خالص أعمل إيه؟» (REV-061).
+_HELP_REQUEST = ("اعمل ايه", "اعمل اي", "اتصرف ازاي", "اتصرف اذاي", "ينفع اكمل", "ينفع اسوق", "اكمل ولا",
+                 "اسوق ولا", "اروح فين", "اكلم مين")
+_DENIED_AFTER = ("مش حاصل", "مش بيحصل", "مش عندي", "مش موجود", "مش كده", "مش صح", "محصلش", "ما حصلش",
+                 "اتصلح", "اتصلحت", "اتظبط", "اتظبطت", "قبل كده بس", "زمان بس",
+                 # the owner fixed it himself (Gemini, MSG-027)
+                 "صلحتها", "صلحته", "صلحناها", "صلحناه", "اتحل")
+# A light described as off, right after its name: «لمبة الزيت مطفية». Only there, because later in the sentence
+# «طافي» can mean the engine died: «لمبة الزيت منورة والموتور طافي» is the danger itself (Codex, MSG-029).
+_LIGHT_OFF = ("مطفي", "طافي", "مش منور", "مش بتنور", "ما بتنورش", "مبتنورش")
+_STATE_WORDS = ("كانت", "بقت", "دلوقتي", "اصلا", "لسه", "خالص")
+# Only clear denials before the phrase: «لا»/«مش» are left out on purpose, since «لا الفرامل مش ماسكة خالص!»
+# stresses the symptom in Egyptian Arabic. A missed stop_now is worse than an extra warning.
+_DENIED_BEFORE = ("مفيش", "ما فيش", "مافيش", "ولا", "مش طالع", "مش بيطلع", "مش شايف", "مش شامم")
+_NEG_FILLER = ("اي", "حتي", "خالص", "اصلا", "ابدا")       # «مفيش أي دخان»: words between a denial and the phrase
+_POINTS_BACK = ("ده ", "دي ", "الكلام ده", "دا ")
+_QUOTES = ("«", "»", '"', "“", "”", "'")
+_CLAUSE_END = re.compile(r"[.!؟?\n]|(?:\bبس\b|\bلكن\b|\bبعدين\b)")
+
+
+_QUOTE_PAIRS = {"«": "»", "“": "”", '"': '"'}
+
+
+def _quote_spans(text: str) -> list[tuple[int, int]]:
+    """Where quoted text sits, from an opening mark to its closing one. An unclosed mark quotes nothing, so a
+    stray mark never hides a symptom (a missed stop_now is worse than an extra warning)."""
+    spans, i = [], 0
+    while i < len(text):
+        close = _QUOTE_PAIRS.get(text[i])
+        j = text.find(close, i + 1) if close else -1
+        if j > i:
+            spans.append((i, j))
+            i = j + 1
+        else:
+            i += 1
+    return spans
+
+
+def affirmed(text: str, start: int, end: int) -> bool:
+    """True when the phrase at text[start:end] is said as a symptom present now (REV-061): not inside a question
+    or quotation marks, not denied right before or after, and not corrected later in the same sentence."""
+    before = text[:start]
+    clause_start = max(before.rfind(ch) for ch in ".!؟?\n") + 1
+    rest = text[end:]
+    nxt = _CLAUSE_END.search(rest)
+    clause_end = end + (nxt.start() if nxt else len(rest))
+    sentence_end = end + next((i for i, ch in enumerate(rest) if ch in ".!؟?\n"), len(rest))
+    lead = text[clause_start:start].strip()
+    # A question mark counts only for the clause that holds the phrase, and not when the question asks what to do:
+    # «الفرامل مش ماسكة خالص، أعمل إيه؟» states the symptom; «يعني إيه الفرامل مش ماسكة؟» asks about words.
+    clause_mark = end + next((i for i, ch in enumerate(rest) if ch in ".!؟?\n،,"), len(rest))
+    asks_help = any(h in text[end:sentence_end] for h in _HELP_REQUEST)
+    if text[clause_mark:clause_mark + 1] in ("؟", "?") and not asks_help:          # a question about it
+        return False
+    if any(lead.startswith(q) or f" {q}" in f" {lead}" for q in _QUESTION_START):
+        return False
+    if _HYPOTHETICAL.search(lead):                                                 # imagined, not happening now
+        return False
+    if any(q in text[max(0, start - 2):start] for q in _QUOTES) or any(q in text[end:end + 2] for q in _QUOTES):
+        return False                                                               # quoted: a mention
+    if any(a < start and end <= b for a, b in _quote_spans(text)):                 # inside a longer quote (MSG-032)
+        return False
+    lead_words = lead.split()
+    while lead_words and lead_words[-1] in _NEG_FILLER:
+        lead_words.pop()
+    if any(" ".join(lead_words).endswith(neg) for neg in _DENIED_BEFORE):          # «مفيش (أي) دخان»
+        return False
+    if any(d in text[end:sentence_end] for d in _DENIED_AFTER):                    # same sentence: «… واتصلح»
+        return False
+    after = text[end:].split()
+    while after and after[0] in _STATE_WORDS:
+        after.pop(0)
+    if " ".join(after[:2]).startswith(_LIGHT_OFF):                                 # «لمبة الزيت مطفية»
+        return False
+    # The next sentence counts only when it points back at this one: «… . ده مش حاصل عندي».
+    following = text[sentence_end + 1:].lstrip()
+    nxt_end = next((i for i, ch in enumerate(following) if ch in ".!؟?\n"), len(following))
+    nxt_sentence = following[:nxt_end]
+    if nxt_sentence.startswith(_POINTS_BACK) and any(d in nxt_sentence for d in _DENIED_AFTER):
+        return False
+    return clause_end >= end
+
+
+# Core stop-now rules written in the code (not a data table): the same safety line the mechanic's own
+# instructions carry (ai.mechanic.SYSTEM_PROMPT). They only RAISE urgency and use the same context check as the
+# phrases, so a question, quote, denial or correction does not trigger them. Patterns are on normalised text.
+# Each rule needs the danger itself, not only the part's name: «ضغط الزيت طبيعي» is a normal reading, and «مش»
+# right before the danger word («الحرارة مش في الأحمر») denies it (REV-061, Codex 19:47).
+_NOT = r"(?<!مش )(?<!مش في )(?<!مش علي )"
+CORE_STOP_NOW = [
+    ("oil pressure light", r"(لمب[هة]|نور|علام[هة]|اشار[هة])\s*(ضغط\s*)?(ال)?زيت"
+                           r"|ضغط\s*(ال)?زيت\s*(\S+\s+){0,2}" + _NOT + r"(واطي|وقع|نازل|نزل|قليل|ضعيف|صفر|بيقع)"),
+    ("temperature in the red", r"(الحراره|العداد|المؤشر)\S*\s*(\S+\s+){0,3}" + _NOT
+                               + r"((لل|ال)?احمر|علي ?الاخر|غليان|بتغلي|بيغلي)"
+                               r"|المي[هة]\s*(بتغلي|بتفور)|بخار\s*(طالع|بيطلع)"),
+    ("brakes not holding", r"الفرامل\s*(مش|ما)\s*(ماسك|بتمسك|شغال)|دواس[هة]\s*(ال)?فرامل\s*(نزلت|بتنزل|لتحت|للارض)"),
+    # «ولّع» alone also means switching the lights on («ولّعت النور»), so fire needs what is burning.
+    ("smoke or burning smell", (r"دخان|ريح[هة]\s*(حريق|شياط|بلاستيك محروق|سلك محروق)"
+                                r"|(العربي[هة]|الموتور|الكبوت|السلك|الفيش[هة])\s*(\S+\s+)?(ولع|ولعت|بيولع|مولع)"
+                                r"|نار\s*(طالع|في|مسك)")),
+    ("fuel smell", r"ريح[هة]\s*(ال)?بنزين"),
+    ("steering suddenly heavy or loose", r"الدركسيون\s*(\S+\s+){0,2}" + _NOT
+                                         + r"(اتقل|تقل|قفل|فلت|سايب)\s*(فجا[هة]|مر[هة] واحد[هة])?"),
+]
+
+
+def core_stop_now(text: str) -> list[str]:
+    """Names of the core stop-now rules the owner's words trigger as a symptom present now (REV-061 context)."""
+    norm = normalise_ar(text)
+    hits = []
+    for name, pattern in CORE_STOP_NOW:
+        if any(affirmed(norm, m.start(), m.end()) for m in re.finditer(pattern, norm)):
+            hits.append(name)
+    return hits
+
+
+def most_severe(*levels: str) -> str:
+    known = [lv for lv in levels if lv in LEVELS[:3]]
+    return min(known, key=LEVELS.index) if known else ""
+
+
+class RedFlags:
+    def __init__(self, phrases: list[dict], encode=None, use_meaning: bool = False):
+        self.phrases = [p for p in phrases if isinstance(p, dict) and isinstance(p.get("phrase_ar"), str)
+                        and p["phrase_ar"].strip() and p.get("urgency") in ("stop_now", "soon")
+                        and str(p.get("source_url", "")).startswith(("https://", "http://"))]
+        self.encode = encode if use_meaning else None
+        self._norm = [normalise_ar(p["phrase_ar"]) for p in self.phrases]
+        self._vectors = self.encode([p["phrase_ar"] for p in self.phrases]) if (self.encode and self.phrases) else None
+
+    @classmethod
+    def load(cls, encode=None, path: Path = RED_FLAGS, use_meaning: bool = False) -> RedFlags | None:
+        if not path.exists():
+            return None
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return cls(data.get("phrases", []) if isinstance(data, dict) else data, encode, use_meaning)
+
+    @classmethod
+    def load_many(cls, paths, encode=None, use_meaning: bool = False) -> RedFlags | None:
+        """The phrases of every given file that exists, as one table; None when there are none."""
+        phrases = []
+        for path in paths:
+            if Path(path).exists():
+                data = json.loads(Path(path).read_text(encoding="utf-8"))
+                phrases += data.get("phrases", []) if isinstance(data, dict) else data
+        return cls(phrases, encode, use_meaning) if phrases else None
+
+    def found(self, complaint: str) -> list[dict]:
+        """Phrases the owner says he has NOW, most severe first. A phrase inside a question, a quote, a denial or
+        a later correction is a mention, not a symptom, and does not count (REV-061)."""
+        text = normalise_ar(complaint)
+        hits = {i for i, n in enumerate(self._norm) if n and any(affirmed(text, m.start(), m.end())
+                                                                    for m in re.finditer(re.escape(n), text))}
+        if self._vectors is not None and complaint.strip():
+            # Compare against each clause of the complaint, so one short warning inside a long story counts.
+            clauses = [c for c in re.split(r"[،,.؟?!\n]|\bو(?=\S)", complaint) if len(c.strip()) > 3] or [complaint]
+            scores = self.encode(clauses) @ self._vectors.T
+            hits |= {int(j) for j in range(scores.shape[1]) if float(scores[:, j].max()) >= MEANING_MATCH}
+        found = [self.phrases[i] for i in hits]
+        return sorted(found, key=lambda p: LEVELS.index(p["urgency"]))
+
+    def floor(self, complaint: str) -> str:
+        """The urgency the owner's words alone demand ("" when none)."""
+        found = self.found(complaint)
+        return found[0]["urgency"] if found else ""

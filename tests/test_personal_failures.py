@@ -52,7 +52,21 @@ def test_failed_restore_is_recorded(tmp_path, monkeypatch):
     db = session_log.open_log(tmp_path / "receipt.sqlite")
     try:
         executor.execute_uds_action(sim, op, op.token, log_db=db)
-        monkeypatch.setattr(UdsClient, "read_did", timeout)
+        # Restore re-reads the module before writing (REV-039), so the read fault starts
+        # only after the restore's write has gone out.
+        real_write, real_read, written = UdsClient.write_did, UdsClient.read_did, []
+
+        def write(self, did, data):
+            written.append(did)
+            return real_write(self, did, data)
+
+        def read(self, did):
+            if written:
+                raise UdsTransportError("offline injected timeout")
+            return real_read(self, did)
+
+        monkeypatch.setattr(UdsClient, "write_did", write)
+        monkeypatch.setattr(UdsClient, "read_did", read)
         with pytest.raises(UdsTransportError):
             executor.restore_uds_action(sim, op, log_db=db)
         row = db.execute("SELECT * FROM session_event WHERE action='restore'").fetchone()

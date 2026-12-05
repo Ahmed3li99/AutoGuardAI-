@@ -12,6 +12,10 @@ matplotlib==3.11.2
 # Arabic text in PDF reports (shaping + right-to-left order)
 arabic-reshaper==3.0.1
 python-bidi==0.6.12
+# The mechanic assistant's BGE-M3 encoder runs on its ONNX copy (ai/onnx_encoder.py): no PyTorch needed.
+# Verified together on 2026-12-02 (experiments/check_onnx_encoder.py).
+onnxruntime==1.31.0
+tokenizers==0.23.3
 # Live OBD-II connection (read-only). Bundled so "Connect" works once an adapter is bought;
 # tested against a simulated adapter only - see docs/FUTURE_OBD_INTEGRATION.md
 obd==0.7.3

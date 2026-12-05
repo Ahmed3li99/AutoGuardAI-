@@ -1,0 +1,27 @@
+--- a/data/eval/FROZEN.json
++++ b/data/eval/FROZEN.json
+@@ -146,11 +146,18 @@
+     "author": "Gemini (channel MSG-031, 2026-12-03 15:39), told not to open data/eval (v1 and FROZEN included), data/raw/safety or data/raw/symptom_patterns; counts as reported: 15 stop_now, 18 soon, 12 routine over 12 systems",
+     "frozen_at": "2026-12-03 19:43",
+     "frozen_by": "Claude Code, from its SHA-256 and the count reported on the channel; its cases were not read before freezing",
+-    "audit": "data/eval/urgency_holdout_v2_audit.md, hidden from the developer (Gemini, SHA-256 f657914929810a254fa82f11425bd8d72aa6ae662f464e4413b884b22a2ac1d6); Gemini's first recommendation is 0 excluded, pending Codex's audit",
+-    "excluded_ids": null,
+-    "eligible_ids_sha256": null,
+-    "exclusion_note": "The reviewer writes excluded_ids (ids only) and eligible_ids_sha256 (the eligible ids sorted, joined with LF); experiments/eval_urgency_holdout.py refuses while either is missing",
++    "audit": "Independent review of urgency_holdout_v2_audit.md, SHA-256 d0a5bee171921b88d3bfdbc25e66c60f5bfefea9f74f7703b87ccce5fa65deb0",
++    "excluded_ids": [
++      "uh2_026",
++      "uh2_030",
++      "uh2_031",
++      "uh2_035",
++      "uh2_037",
++      "uh2_038"
++    ],
++    "eligible_ids_sha256": "7cb8842e1669eecc772a641b4b84869b289ef5ecaa94be85b1119ce1668de3ff",
++    "exclusion_note": "Six exclusions for insufficient evidence of the urgency label. Eligibility review only.",
+     "use": "one final measurement of the mechanic's urgency as the app decides it after the dev change of 2026-12-03 (ai.causes.judge_urgency: prompt A, 5 samples, stop_now from 1 vote, plus the core stop-now floor); never used to tune",
+     "evaluations": []
+   }
+-}
+\ No newline at end of file
++}

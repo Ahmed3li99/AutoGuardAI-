@@ -3,18 +3,33 @@
 Allows AutoGuard UDS Pro to execute real-vehicle coding capabilities from verified external
 JSON packs (with explicit source, license, software matching, and optional 0x27 provider)
 without fabricating unverified OEM bytes or security keys in source code.
+
+A pack never makes itself live: every parsed capability is simulation-only. One becomes usable
+on a real car only through an entry in the live approvals file that names the pack's exact
+SHA-256, the capability id, its module and its software version. The owner (or the independent
+reviewer) adds that entry after reading the pack's source and the capability's DID and values.
 """
 from __future__ import annotations
 
 import hashlib
 import json
 import re
+from dataclasses import replace
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from .coding_bytes import bytes_to_hex, hex_to_bytes
-from .coding_executor import CapabilitySpec
-from .uds_client import UdsClient, UdsNegativeResponse, UdsTransport, UdsTransportError
+from .coding_executor import LIVE_KINDS, CapabilitySpec
+from .uds_client import UdsClient, UdsNegativeResponse, UdsTransport, UdsTransportError, standard_obd_targets
+
+LIVE_APPROVALS_SCHEMA = "autoguard_live_coding_approvals_v1"
+LIVE_APPROVALS_RULE = (
+    "A pack capability may write to a real car only when an entry here names its pack's exact "
+    "SHA-256, its id, its module and its software version. Only the owner or the independent "
+    "reviewer adds entries, after reading the pack's source and the capability's DID and values."
+)
+APPROVERS = ("owner", "codex")
 
 # Verified read-only DID presets documented publicly in ISO-14229 Annex C and Ford/CyanLabs APIM/BCM references.
 PUBLIC_READONLY_DID_SETS: tuple[dict[str, Any], ...] = (
@@ -152,22 +167,133 @@ def install_coding_pack(source_path: Path, packs_dir: Path) -> tuple[Path, dict,
 
 
 def load_installed_packs(packs_dir: Path) -> list[CapabilitySpec]:
-    """Load all validated CapabilitySpecs from installed pack_*.json files."""
+    """Load all validated CapabilitySpecs from installed pack_*.json files.
+
+    Each spec carries the SHA-256 of the exact file it came from, which a live approval must name.
+    """
     if not packs_dir.is_dir():
         return []
     out: list[CapabilitySpec] = []
     seen: set[str] = set()
     for p in sorted(packs_dir.glob("pack_*.json")):
         try:
-            raw = json.loads(p.read_text(encoding="utf-8-sig"))
-            _, specs = parse_coding_pack(raw)
+            raw_bytes = p.read_bytes()
+            _, specs = parse_coding_pack(json.loads(raw_bytes.decode("utf-8-sig")))
         except (OSError, ValueError, json.JSONDecodeError):
             continue
+        digest = hashlib.sha256(raw_bytes).hexdigest()
         for spec in specs:
             if spec.id not in seen:
                 seen.add(spec.id)
-                out.append(spec)
+                out.append(replace(spec, pack_sha256=digest))
     return out
+
+
+def live_scan_targets(specs: list[CapabilitySpec]) -> tuple[dict[str, str], ...]:
+    """Standard OBD addresses plus the module addresses that installed packs document.
+
+    On a real car an address alone cannot name a module, so only a pack (a documented source)
+    adds a named address; the scan then reads that module's identity, still read-only.
+    """
+    by_rx = {target["rx_id"]: target for target in standard_obd_targets()}
+    for spec in specs:
+        rx = spec.rx_id.strip().upper()
+        by_rx[rx] = {
+            "module_id": spec.module_id,
+            "name": f"{spec.module_id} (address from an installed pack)",
+            "tx_id": spec.tx_id.strip().upper(),
+            "rx_id": rx,
+            "bus": "CAN",
+        }
+    return tuple(by_rx.values())
+
+
+def load_live_approvals(*paths: Path) -> list[dict]:
+    """Approval entries from the given files; a missing or unreadable file approves nothing."""
+    entries: list[dict] = []
+    for path in paths:
+        try:
+            raw = json.loads(Path(path).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(raw, dict) and raw.get("schema") == LIVE_APPROVALS_SCHEMA:
+            entries.extend(e for e in raw.get("approvals") or [] if isinstance(e, dict))
+    return entries
+
+
+def _approval_key(spec: CapabilitySpec) -> tuple[str, str, str, str]:
+    return (spec.pack_sha256, spec.id, spec.module_id, spec.software_version)
+
+
+def approval_problem(spec: CapabilitySpec) -> str | None:
+    """Why this capability cannot be approved for a real car, or None when it can."""
+    if not spec.pack_sha256:
+        return "الوظيفة دي مش من حزمة متثبتة، فمينفعش تتعتمد للعربية."
+    if spec.kind not in LIVE_KINDS:
+        return "على العربية متاح التكويد الدائم بس (0x2E)، لأن له نسخة احتياطية واسترجاع."
+    if spec.software_version == "*":
+        return "الحزمة لازم تحدد إصدار برنامج الوحدة بالظبط، مش أي إصدار."
+    if not spec.restore_supported:
+        return "الوظيفة دي من غير استرجاع، فمش هتتعتمد للعربية."
+    return None
+
+
+def live_capabilities(specs: list[CapabilitySpec], approvals: list[dict]) -> list[CapabilitySpec]:
+    """The pack capabilities approved for a real car, released from simulation-only."""
+    approved = {
+        (e.get("pack_sha256"), e.get("capability_id"), e.get("module_id"), e.get("software_version"))
+        for e in approvals
+    }
+    return [
+        replace(spec, simulation_only=False)
+        for spec in specs
+        if approval_problem(spec) is None and _approval_key(spec) in approved
+    ]
+
+
+def approve_for_live(
+    path: Path,
+    spec: CapabilitySpec,
+    *,
+    approved_by: str,
+    evidence: str,
+    now: datetime | None = None,
+) -> dict:
+    """Record that the owner or the reviewer approved this exact capability for a real car."""
+    problem = approval_problem(spec)
+    if problem:
+        raise ValueError(problem)
+    if approved_by not in APPROVERS:
+        raise ValueError("الاعتماد للمالك أو للمراجع المستقل بس.")
+    path = Path(path)
+    data: dict = {"schema": LIVE_APPROVALS_SCHEMA, "rule": LIVE_APPROVALS_RULE, "approvals": []}
+    if path.exists():
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(data, dict) or data.get("schema") != LIVE_APPROVALS_SCHEMA:
+            raise ValueError(f"ملف الاعتمادات مش بالشكل المتوقع: {path}")
+        data.setdefault("approvals", [])
+    for entry in data["approvals"]:
+        key = (entry.get("pack_sha256"), entry.get("capability_id"), entry.get("module_id"), entry.get("software_version"))
+        if key == _approval_key(spec):
+            return entry
+    entry = {
+        "pack_sha256": spec.pack_sha256,
+        "capability_id": spec.id,
+        "module_id": spec.module_id,
+        "software_version": spec.software_version,
+        "identifier": f"0x{spec.identifier:04X}",
+        "options": {name: bytes_to_hex(value) for name, value in spec.options.items()},
+        "source": spec.source,
+        "approved_by": approved_by,
+        "approved_at": (now or datetime.now(UTC)).isoformat(timespec="seconds"),
+        "evidence": evidence,
+    }
+    data["approvals"].append(entry)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.replace(path)
+    return entry
 
 
 def export_pack_template(out_path: Path) -> Path:

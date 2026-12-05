@@ -79,6 +79,27 @@ def test_normal_app_separately_locks_each_open(window, isolated_home, monkeypatc
     assert window.current() == "home"
 
 
+def test_packaging_lock_check_refuses_wrong_values_and_keeps_none_of_them(window, isolated_home, tmp_path):
+    """The check the packaged EXE runs (AUTOGUARD_SMOKE_CODING_LOCK): four wrong values refused and cleared, the
+    section stays closed, the report holds kinds only, and no typed value lands in the user's folder."""
+    import json
+
+    from app.main import coding_lock_fingerprint, gui_coding_lock_check
+    out = tmp_path / "lock.json"
+    report = gui_coding_lock_check(window, str(out), QApplication.instance(), quit_after=False)
+    assert report["outcome"] == "ok", report
+    assert [a["kind"] for a in report["attempts"]] == ["eight digits", "letters", "seven digits", "empty"]
+    assert report["coding_page_opened"] is False
+    assert report["lock_fingerprint"] == coding_lock_fingerprint() and len(report["lock_fingerprint"]) == 64
+    text = out.read_text(encoding="utf-8")
+    assert "73519624" not in text and "abcdefgh" not in text
+    assert json.loads(text) == report
+    for f in (isolated_home.rglob("*") if isolated_home.exists() else []):
+        if f.is_file():
+            data = f.read_bytes()
+            assert b"73519624" not in data and "73519624".encode("utf-16-le") not in data, f
+
+
 def test_exact_scope_and_invalidation(window, qtbot):
     page = coding.CodingPage(window.state)
     qtbot.addWidget(page)

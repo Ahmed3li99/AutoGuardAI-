@@ -38,6 +38,20 @@ POWERTRAINS = [("", "مش معروف", "Unknown"), ("ice", "بنزين / ديز�
                ("hybrid", "هايبرد (أو plug-in)", "Hybrid (or plug-in)"), ("ev", "كهربا", "Electric")]
 
 
+# Stored as the English name a manual uses ("Kuwait"), shown in the user's language.
+MARKETS = [("", "مش معروف", "Unknown"), ("Kuwait", "الكويت", "Kuwait"), ("Egypt", "مصر", "Egypt"),
+           ("Saudi Arabia", "السعودية", "Saudi Arabia"), ("UAE", "الإمارات", "UAE"), ("Qatar", "قطر", "Qatar"),
+           ("Bahrain", "البحرين", "Bahrain"), ("Oman", "عمان", "Oman"), ("USA", "أمريكا", "USA"),
+           ("Europe", "أوروبا", "Europe"), ("Other", "سوق تاني", "Other")]
+
+
+def market_combo() -> QComboBox:
+    c = QComboBox()
+    for key, ar, en in MARKETS:
+        c.addItem(pick(ar, en), key)
+    return c
+
+
 def powertrain_combo() -> QComboBox:
     c = QComboBox()
     for key, ar, en in POWERTRAINS:
@@ -55,9 +69,11 @@ class NewCarDialog(QDialog):
         self.year.setRange(0, 2100)
         self.year.setSpecialValueText(pick("مش معروف", "unknown"))
         self.powertrain = powertrain_combo()
+        self.market = market_combo()
         for lab, w in ((pick("اسم تختاره", "Name"), self.name), (pick("الماركة", "Make"), self.make),
                        (pick("الموديل", "Model"), self.model), (pick("سنة الصنع", "Year"), self.year),
-                       (pick("نوع المحرك", "Engine type"), self.powertrain)):
+                       (pick("نوع المحرك", "Engine type"), self.powertrain),
+                       (pick("العربية وارد أنهي سوق", "Market the car was built for"), self.market)):
             f.addRow(lab, w)
         bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         bb.button(QDialogButtonBox.Ok).setText(pick("احفظ", "Save"))
@@ -110,6 +126,10 @@ class CarsDialog(QDialog):
         self.powertrain = powertrain_combo()
         self.powertrain.currentIndexChanged.connect(self.set_powertrain)
         prow.addWidget(self.powertrain)
+        prow.addWidget(muted(pick("السوق:", "Market:")))
+        self.market = market_combo()
+        self.market.currentIndexChanged.connect(self.set_market)
+        prow.addWidget(self.market)
         prow.addWidget(muted(pick("(الهايبرد بيطفي المحرك وهو ماشي، فالبرنامج مش هيعتبر «لفات صفر وهي ماشية» تناقض)",
                                   "(hybrids stop the engine while driving, so '0 RPM while moving' is not flagged)")), 1)
         top.lay.addLayout(prow)
@@ -178,7 +198,8 @@ class CarsDialog(QDialog):
         d = NewCarDialog(self)
         if d.exec() == QDialog.Accepted:
             vid = self.repo.save_vehicle(d.name.text() or pick("عربيتي", "My car"), d.make.text(), d.model.text(),
-                                         d.year.value() or None, fuel=d.powertrain.currentData() or "")
+                                         d.year.value() or None, fuel=d.powertrain.currentData() or "",
+                                         market=d.market.currentData() or "")
             if self.repo.get_setting("active_vehicle_id") is None:
                 self.repo.set_setting("active_vehicle_id", vid)
             self._fill_cars(vid)
@@ -187,6 +208,10 @@ class CarsDialog(QDialog):
         if self.vid() is not None:
             self.repo.set_vehicle_fuel(self.vid(), self.powertrain.currentData() or "")
             self.state.reload_registry()
+
+    def set_market(self) -> None:
+        if self.vid() is not None:
+            self.repo.set_vehicle_market(self.vid(), self.market.currentData() or "")
 
     def make_active(self) -> None:
         if self.vid() is not None:
@@ -219,6 +244,9 @@ class CarsDialog(QDialog):
         self.powertrain.blockSignals(True)
         self.powertrain.setCurrentIndex(max(0, self.powertrain.findData(self.repo.vehicle_fuel(vid))))
         self.powertrain.blockSignals(False)
+        self.market.blockSignals(True)
+        self.market.setCurrentIndex(max(0, self.market.findData(self.repo.vehicle_market(vid))))
+        self.market.blockSignals(False)
         self.active_lbl.setText(pick("مفيش عربيات لسه — اعمل عربية جديدة.", "No cars yet — add one.") if not has else
                                 pick("الرحلات الجديدة اللي هتفتحها بتتسجل تلقائي على عربيتك الحالية.",
                                      "New trips you open are assigned automatically to your current car."))

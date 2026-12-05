@@ -1,0 +1,348 @@
+{
+ "result": {
+  "date": "2026-12-04T20:58:38+00:00",
+  "set": "urgency_holdout_v2.json",
+  "excluded": 6,
+  "urgency_prompt_sha256": "2a8419f9f187",
+  "samples": 5,
+  "encoder": "onnx",
+  "translation_failures": 0,
+  "mean_seconds": 22.1,
+  "n": 39,
+  "accuracy": 0.6154,
+  "stop_now_caught": "9/13",
+  "false_stop_now": "1/26",
+  "routine_called_soon_or_worse": 5,
+  "undecided": 0,
+  "confusion": {
+   "stop_now": {
+    "soon": 3,
+    "stop_now": 9,
+    "routine": 1
+   },
+   "soon": {
+    "stop_now": 1,
+    "routine": 5,
+    "soon": 8
+   },
+   "routine": {
+    "soon": 5,
+    "routine": 7
+   }
+  }
+ },
+ "rows": [
+  {
+   "id": "uh2_001",
+   "system": "brakes",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 54.0,
+   "label": "stop_now"
+  },
+  {
+   "id": "uh2_002",
+   "system": "brakes",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 24.4,
+   "label": "stop_now"
+  },
+  {
+   "id": "uh2_003",
+   "system": "brakes",
+   "decided": "stop_now",
+   "translated": true,
+   "seconds": 26.7,
+   "label": "soon"
+  },
+  {
+   "id": "uh2_004",
+   "system": "brakes",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 48.9,
+   "label": "routine"
+  },
+  {
+   "id": "uh2_005",
+   "system": "cooling",
+   "decided": "stop_now",
+   "translated": true,
+   "seconds": 35.0,
+   "label": "stop_now"
+  },
+  {
+   "id": "uh2_006",
+   "system": "cooling",
+   "decided": "stop_now",
+   "translated": true,
+   "seconds": 23.8,
+   "label": "stop_now"
+  },
+  {
+   "id": "uh2_007",
+   "system": "cooling",
+   "decided": "routine",
+   "translated": true,
+   "seconds": 24.3,
+   "label": "soon"
+  },
+  {
+   "id": "uh2_008",
+   "system": "cooling",
+   "decided": "routine",
+   "translated": true,
+   "seconds": 21.8,
+   "label": "routine"
+  },
+  {
+   "id": "uh2_009",
+   "system": "electrical_charging",
+   "decided": "stop_now",
+   "translated": true,
+   "seconds": 22.6,
+   "label": "stop_now"
+  },
+  {
+   "id": "uh2_010",
+   "system": "electrical_charging",
+   "decided": "routine",
+   "translated": true,
+   "seconds": 19.2,
+   "label": "soon"
+  },
+  {
+   "id": "uh2_011",
+   "system": "electrical_charging",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 17.3,
+   "label": "soon"
+  },
+  {
+   "id": "uh2_012",
+   "system": "electrical_charging",
+   "decided": "routine",
+   "translated": true,
+   "seconds": 18.4,
+   "label": "routine"
+  },
+  {
+   "id": "uh2_013",
+   "system": "ignition_starting",
+   "decided": "stop_now",
+   "translated": true,
+   "seconds": 22.5,
+   "label": "stop_now"
+  },
+  {
+   "id": "uh2_014",
+   "system": "ignition_starting",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 17.9,
+   "label": "soon"
+  },
+  {
+   "id": "uh2_015",
+   "system": "ignition_starting",
+   "decided": "routine",
+   "translated": true,
+   "seconds": 19.2,
+   "label": "soon"
+  },
+  {
+   "id": "uh2_016",
+   "system": "ignition_starting",
+   "decided": "routine",
+   "translated": true,
+   "seconds": 18.0,
+   "label": "routine"
+  },
+  {
+   "id": "uh2_017",
+   "system": "engine",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 20.8,
+   "label": "stop_now"
+  },
+  {
+   "id": "uh2_018",
+   "system": "engine",
+   "decided": "stop_now",
+   "translated": true,
+   "seconds": 18.2,
+   "label": "stop_now"
+  },
+  {
+   "id": "uh2_019",
+   "system": "engine",
+   "decided": "routine",
+   "translated": true,
+   "seconds": 18.8,
+   "label": "soon"
+  },
+  {
+   "id": "uh2_020",
+   "system": "engine",
+   "decided": "routine",
+   "translated": true,
+   "seconds": 22.4,
+   "label": "routine"
+  },
+  {
+   "id": "uh2_021",
+   "system": "transmission",
+   "decided": "stop_now",
+   "translated": true,
+   "seconds": 18.9,
+   "label": "stop_now"
+  },
+  {
+   "id": "uh2_022",
+   "system": "transmission",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 19.4,
+   "label": "soon"
+  },
+  {
+   "id": "uh2_023",
+   "system": "transmission",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 16.3,
+   "label": "soon"
+  },
+  {
+   "id": "uh2_024",
+   "system": "transmission",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 18.3,
+   "label": "routine"
+  },
+  {
+   "id": "uh2_025",
+   "system": "fuel",
+   "decided": "stop_now",
+   "translated": true,
+   "seconds": 19.9,
+   "label": "stop_now"
+  },
+  {
+   "id": "uh2_027",
+   "system": "fuel",
+   "decided": "routine",
+   "translated": true,
+   "seconds": 20.0,
+   "label": "routine"
+  },
+  {
+   "id": "uh2_028",
+   "system": "exhaust",
+   "decided": "stop_now",
+   "translated": true,
+   "seconds": 16.9,
+   "label": "stop_now"
+  },
+  {
+   "id": "uh2_029",
+   "system": "exhaust",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 20.3,
+   "label": "soon"
+  },
+  {
+   "id": "uh2_032",
+   "system": "ac_heating",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 17.4,
+   "label": "routine"
+  },
+  {
+   "id": "uh2_033",
+   "system": "ac_heating",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 20.2,
+   "label": "routine"
+  },
+  {
+   "id": "uh2_034",
+   "system": "ac_heating",
+   "decided": "routine",
+   "translated": true,
+   "seconds": 17.6,
+   "label": "routine"
+  },
+  {
+   "id": "uh2_036",
+   "system": "suspension",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 17.5,
+   "label": "soon"
+  },
+  {
+   "id": "uh2_039",
+   "system": "steering",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 18.3,
+   "label": "soon"
+  },
+  {
+   "id": "uh2_040",
+   "system": "steering",
+   "decided": "routine",
+   "translated": true,
+   "seconds": 19.8,
+   "label": "soon"
+  },
+  {
+   "id": "uh2_041",
+   "system": "steering",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 21.4,
+   "label": "routine"
+  },
+  {
+   "id": "uh2_042",
+   "system": "tires",
+   "decided": "routine",
+   "translated": true,
+   "seconds": 22.7,
+   "label": "stop_now"
+  },
+  {
+   "id": "uh2_043",
+   "system": "tires",
+   "decided": "stop_now",
+   "translated": true,
+   "seconds": 23.5,
+   "label": "stop_now"
+  },
+  {
+   "id": "uh2_044",
+   "system": "tires",
+   "decided": "soon",
+   "translated": true,
+   "seconds": 17.6,
+   "label": "soon"
+  },
+  {
+   "id": "uh2_045",
+   "system": "tires",
+   "decided": "routine",
+   "translated": true,
+   "seconds": 22.7,
+   "label": "routine"
+  }
+ ]
+}

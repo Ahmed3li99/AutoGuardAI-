@@ -87,7 +87,7 @@ def selftest(out_dir: str) -> int:
         from PySide6.QtGui import QGuiApplication
         if QGuiApplication.instance() is None:          # pixmaps need a Qt app; offscreen = no window
             os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-            _qt = QGuiApplication(["selftest"])  # noqa: F841
+            _qt = QGuiApplication(["selftest"])
         from app.icons import app_icon, logo_path, pixmap
         res["brand_assets"] = {"logo": Path(logo_path(64)).exists(), "app_icon_sizes": len(app_icon().availableSizes()),
                                "line_icon": not pixmap("home", "#000000", 20).isNull()}
@@ -109,8 +109,45 @@ def selftest(out_dir: str) -> int:
     except Exception as e:  # report, don't crash silently
         import traceback
         res.update(ok=False, error=f"{type(e).__name__}: {e}", traceback=traceback.format_exc())
+    mode = os.environ.get("AUTOGUARD_SELFTEST_MECHANIC", "")
+    if mode:                         # opt-in: the mechanic's models are GBs and not on every computer
+        try:
+            res["mechanic"] = mechanic_check(ask=mode == "ask")
+        except Exception as e:  # noqa: BLE001 - reported in selftest.json like the rest
+            import traceback
+            res["mechanic"] = {"status": "error", "error": f"{type(e).__name__}: {e}",
+                               "traceback": traceback.format_exc()}
+        if res["mechanic"]["status"] == "error":
+            res["ok"] = False
     (out / "selftest.json").write_text(json.dumps(res, indent=2, default=str), encoding="utf-8")
     return 0 if res.get("ok") else 1
+
+
+def mechanic_check(ask: bool = False) -> dict:
+    """The mechanic's local models, from where the app looks for them (ai/model_paths), loaded the way the page
+    loads them and run once. With ask=True one full question also goes through the local chat model (Ollama).
+    A computer without the models reports models_missing, which is not a failure of the program."""
+    import time
+
+    from ai.model_paths import missing_files, model_dirs
+    dirs = model_dirs()
+    out: dict = {"dirs": {k: str(v) for k, v in dirs.items()}}
+    missing = missing_files(dirs)
+    if missing:
+        return {**out, "status": "models_missing", "missing": missing}
+    from app.pages.mechanic_page import default_ask, load_models
+    t0 = time.perf_counter()
+    models = load_models()
+    out.update(backend=models.embedding.backend, load_s=round(time.perf_counter() - t0, 1),
+               top_system=models.top("The car overheats in traffic and the cooling fan never turns on", 1)[0][0],
+               similar_cases=len(models.similar("The brakes squeal when I stop", 3)))
+    if ask:
+        t0 = time.perf_counter()
+        answer = default_ask("العربية بتسخن في الزحمة والمروحة مش بتلف", session=None)
+        out["ask"] = {"seconds": round(time.perf_counter() - t0, 1), "status": answer.status,
+                      "urgency": answer.urgency, "causes": len(answer.ranked_causes),
+                      "question": bool(answer.question), "reply_chars": len(answer.reply or "")}
+    return {**out, "status": "ok"}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -145,7 +182,112 @@ def main(argv: list[str] | None = None) -> int:
     if os.environ.get("AUTOGUARD_SMOKE_TEST") == "1":   # used by tests / packaging check
         from PySide6.QtCore import QTimer
         QTimer.singleShot(1500, app.quit)
+    lock_out = os.environ.get("AUTOGUARD_SMOKE_CODING_LOCK")
+    if lock_out:                                        # packaging check: the coding lock refuses wrong values
+        from PySide6.QtCore import QTimer
+        QTimer.singleShot(1000, lambda: gui_coding_lock_check(win, lock_out, app))
+        QTimer.singleShot(60_000, app.quit)             # backstop
+    mechanic_out = os.environ.get("AUTOGUARD_SMOKE_MECHANIC")
+    if mechanic_out:                                    # packaging check: the mechanic from the real window
+        from PySide6.QtCore import QTimer
+        QTimer.singleShot(1000, lambda: gui_mechanic_check(win, mechanic_out, app))
+        QTimer.singleShot(int((_smoke_timeout_s() + 60) * 1000), app.quit)   # backstop: never hang a check
     return app.exec()
+
+
+def _smoke_timeout_s() -> float:
+    """How long the window mechanic check waits for a reply (AUTOGUARD_SMOKE_TIMEOUT_S, default 600 s)."""
+    try:
+        return max(0.0, float(os.environ.get("AUTOGUARD_SMOKE_TIMEOUT_S", "600")))
+    except ValueError:
+        return 600.0
+
+
+def coding_lock_fingerprint() -> str:
+    """Fingerprint of the lock's stored salt and digest (never of a password), to show the build checks what the
+    source checks."""
+    import hashlib
+
+    from app.personal.access import password_matches
+    consts = [c for c in password_matches.__code__.co_consts if isinstance(c, str) and len(c) >= 32]
+    return hashlib.sha256("|".join(consts).encode("ascii")).hexdigest()
+
+
+def gui_coding_lock_check(win, out_path: str, app, quit_after: bool = True) -> dict:
+    """Open the coding section from the running window and try wrong values on its lock: each must be refused,
+    the box cleared and the section left closed. Only the kind of each attempt is written, never a value."""
+    import json
+    from pathlib import Path
+
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QApplication
+
+    from app.pages.personal_coding import AccessDialog, CodingPage
+    attempts = [("eight digits", "73519624"), ("letters", "abcdefgh"), ("seven digits", "7351962"), ("empty", "")]
+    seen: list[dict] = []
+
+    def drive() -> None:
+        gate = QApplication.activeModalWidget()
+        if not isinstance(gate, AccessDialog):
+            seen.append({"kind": "dialog", "error": "the lock did not open"})
+            return
+        for kind, value in attempts:
+            gate.password.setText(value)
+            gate.accept()
+            seen.append({"kind": kind, "refused": gate.isVisible() and gate.result() != 1,
+                         "cleared": gate.password.text() == "", "message": bool(gate.feedback.text())})
+        gate.reject()
+
+    QTimer.singleShot(300, drive)
+    win.open_coding()
+    opened = any(isinstance(w, CodingPage) for w in QApplication.allWidgets())
+    ok = (len(seen) == len(attempts) and not opened
+          and all(a.get("refused") and a.get("cleared") and a.get("message") for a in seen))
+    report = {"outcome": "ok" if ok else "failed", "attempts": seen, "coding_page_opened": opened,
+              "lock_fingerprint": coding_lock_fingerprint()}
+    Path(out_path).write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+    if quit_after:
+        app.quit()
+    return report
+
+
+def gui_mechanic_check(win, out_path: str, app, timeout_s: float | None = None) -> None:
+    """Ask the mechanic from the running window, with the window's own state, page and worker job (the path the
+    owner clicks, which the --selftest path did not cover), then write what the page showed and quit. A reply that
+    does not come in time is written as "timeout", so a slow machine is reported rather than lost."""
+    import json
+    from pathlib import Path
+
+    from PySide6.QtCore import QTimer
+
+    from app.pages.mechanic_page import MechanicPage
+    page = MechanicPage(win.state)
+    page.text.setPlainText("العربية بتسخن في الزحمة والمروحة مش بتلف")
+    written: list[str] = []
+
+    def write(outcome: str) -> None:
+        if written:                                     # the first outcome stands
+            return
+        written.append(outcome)
+        Path(out_path).write_text(json.dumps({"outcome": outcome, "shown": page.reply_lbl.text()[:800],
+                                              "frozen": bool(getattr(sys, "frozen", False))},
+                                             ensure_ascii=False, indent=1), encoding="utf-8")
+        if outcome == "done":
+            app.quit()
+        else:
+            app.exit(1)                                 # a failed or timed-out check never ends as success
+    show, fail = page._show, page._fail
+    # Wrapped before submit() connects them, so even an instant failure is seen (no race with the worker).
+    def outcome_of(ans) -> str:
+        """REV-066: done only for a written reply; an answer without one (the chat model down) is no_reply."""
+        reply = getattr(ans, "reply", None)
+        written_reply = isinstance(reply, str) and bool(reply.strip())
+        return "done" if getattr(ans, "status", "ok") == "ok" and written_reply else "no_reply"
+    page._show = lambda ans: (show(ans), write(outcome_of(ans)))
+    page._fail = lambda message: (fail(message), write("failed"))
+    limit = _smoke_timeout_s() if timeout_s is None else timeout_s
+    QTimer.singleShot(int(limit * 1000), lambda: write("timeout"))
+    page.submit()
 
 
 if __name__ == "__main__":

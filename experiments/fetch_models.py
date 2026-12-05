@@ -22,6 +22,10 @@ MODELS = {
                "allow": ["config.json", "pytorch_model.bin", "tokenizer.json", "tokenizer_config.json",
                          "special_tokens_map.json", "sentencepiece.bpe.model", "modules.json",
                          "sentence_bert_config.json", "config_sentence_transformers.json", "1_Pooling/*"]},
+    # The same BGE-M3 revision exported to ONNX: runs on onnxruntime without PyTorch, so the packaged EXE (which
+    # leaves PyTorch out) can still run the mechanic's encoder.
+    "bge-m3-onnx": {"repo": "BAAI/bge-m3", "dest": ROOT / "models/embeddings/bge-m3", "license": "mit",
+                    "allow": ["onnx/*"]},
 }
 
 

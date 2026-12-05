@@ -141,3 +141,18 @@ def test_live_dialog_fits_a_small_scaled_screen_and_keeps_its_close_button(qapp,
     corner = close.mapTo(dialog, close.rect().bottomRight())
     assert dialog.rect().contains(corner)
     dialog.close()
+
+
+def test_clean_scan_names_only_the_addresses_that_answered_rev047():
+    """REV-047 (Codex): with no record of who answered, the summary says so and claims no module reached; with
+    replies recorded, only those addresses are named, never a module name guessed from an address."""
+    scan = {"status": "ok", "codes": [], "pending": {"status": "ok", "codes": []},
+            "permanent": {"status": "ok", "codes": []}, "mil": False, "mil_status": "ok"}
+    unknown = verdict([], None, _stopped(scan))
+    assert "was not recorded" in unknown["en_sub"] and "ما اتسجلش" in unknown["ar_sub"]
+    assert "reaches only the engine" not in unknown["en_sub"]
+    answered = dict(scan, requests={"stored": {"status": "ok", "replies": [{"tx_id": 0x7E8}, {"tx_id": 0x7E9}]},
+                                    "pending": {"status": "ok", "replies": [{"tx_id": 0x7E8}]}})
+    named = verdict([], None, _stopped(answered))
+    assert "addresses 7E8, 7E9 answered" in named["en_sub"] and named["scan_responders"] == ["7E8", "7E9"]
+    assert named["level"] != "ok"

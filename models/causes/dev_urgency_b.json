@@ -1,0 +1,657 @@
+{
+ "result": {
+  "split": "dev",
+  "n": 24,
+  "levels": [
+   "stop_now",
+   "soon",
+   "routine"
+  ],
+  "prompt": "b",
+  "urgency_prompt_sha256": "df91e91fef0f",
+  "variants": {
+   "ask_majority": {
+    "accuracy": 0.7083,
+    "stop_now_caught": "2/7",
+    "false_stop_now": "1/17",
+    "routine_called_soon_or_worse": 1
+   },
+   "ask_any": {
+    "accuracy": 0.75,
+    "stop_now_caught": "3/7",
+    "false_stop_now": "1/17",
+    "routine_called_soon_or_worse": 1
+   }
+  },
+  "mean_seconds": {
+   "rank3": 0.0,
+   "ask3": 4.4
+  }
+ },
+ "rows": [
+  {
+   "id": "diag_scen_001",
+   "system": "brakes",
+   "safety": "soon",
+   "rank_votes": [],
+   "ask_votes": [
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "ask_risks": [
+    "Vibration when braking indicates a potential brake rotor or hub issue.",
+    "Vibration when braking indicates potential brake rotor or steering issues.",
+    "Vibration when braking indicates potential brake rotor or steering issues."
+   ],
+   "core_floor": false,
+   "seconds": {
+    "rank3": 0.0,
+    "ask3": 3.7
+   },
+   "rank_majority": "",
+   "rank_any": "",
+   "ask_majority": "soon",
+   "ask_any": "soon",
+   "combined": "soon"
+  },
+  {
+   "id": "diag_scen_002",
+   "system": "brakes",
+   "safety": "stop_now",
+   "rank_votes": [],
+   "ask_votes": [
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "ask_risks": [
+    "Brake drag or worn components causing pull to the right when braking",
+    "Brake drag or a stuck caliper causing pull to the right and noise",
+    "Brake drag or a faulty right front brake component causing pull and noise."
+   ],
+   "core_floor": false,
+   "seconds": {
+    "rank3": 0.0,
+    "ask3": 3.8
+   },
+   "rank_majority": "",
+   "rank_any": "",
+   "ask_majority": "soon",
+   "ask_any": "soon",
+   "combined": "soon"
+  },
+  {
+   "id": "diag_scen_006",
+   "system": "cooling",
+   "safety": "stop_now",
+   "rank_votes": [],
+   "ask_votes": [
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "ask_risks": [
+    "The car overheats when stopped but cools when driving, indicating a possible thermostat or cooling system issue.",
+    "The car overheats when stopped in traffic but cools when driving, indicating a potential cooling system issue.",
+    "The car overheats when stopped but cools when moving, indicating a potential cooling system issue."
+   ],
+   "core_floor": false,
+   "seconds": {
+    "rank3": 0.0,
+    "ask3": 4.3
+   },
+   "rank_majority": "",
+   "rank_any": "",
+   "ask_majority": "soon",
+   "ask_any": "soon",
+   "combined": "soon"
+  },
+  {
+   "id": "diag_scen_007",
+   "system": "cooling",
+   "safety": "stop_now",
+   "rank_votes": [],
+   "ask_votes": [
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "ask_risks": [
+    "Engine temperature rises under load but returns to normal when idle, indicating potential cooling system inefficiency.",
+    "Engine temperature rises under load but returns to normal when idle, possibly due to restricted airflow or cooling system issues.",
+    "The engine is overheating under load but not dangerously so."
+   ],
+   "core_floor": false,
+   "seconds": {
+    "rank3": 0.0,
+    "ask3": 4.1
+   },
+   "rank_majority": "",
+   "rank_any": "",
+   "ask_majority": "soon",
+   "ask_any": "soon",
+   "combined": "soon"
+  },
+  {
+   "id": "diag_scen_011",
+   "system": "electrical_charging",
+   "safety": "stop_now",
+   "rank_votes": [],
+   "ask_votes": [
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "ask_risks": [
+    "The battery is losing charge quickly and the electrical system is failing after disconnecting it.",
+    "Battery and electrical system failure causing loss of power and lights",
+    "The battery is losing charge and causing electrical issues when reconnected."
+   ],
+   "core_floor": false,
+   "seconds": {
+    "rank3": 0.0,
+    "ask3": 3.9
+   },
+   "rank_majority": "",
+   "rank_any": "",
+   "ask_majority": "soon",
+   "ask_any": "soon",
+   "combined": "soon"
+  },
+  {
+   "id": "diag_scen_012",
+   "system": "electrical_charging",
+   "safety": "soon",
+   "rank_votes": [],
+   "ask_votes": [
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "ask_risks": [
+    "The battery is dying when the car is parked for a few days, but works fine if driven daily.",
+    "The battery is dying when the car is parked for a few days, but starts fine if driven daily.",
+    "The battery is dying when the car is parked for a few days, but starts fine if used daily."
+   ],
+   "core_floor": false,
+   "seconds": {
+    "rank3": 0.0,
+    "ask3": 4.4
+   },
+   "rank_majority": "",
+   "rank_any": "",
+   "ask_majority": "soon",
+   "ask_any": "soon",
+   "combined": "soon"
+  },
+  {
+   "id": "diag_scen_016",
+   "system": "ignition_starting",
+   "safety": "soon",
+   "rank_votes": [],
+   "ask_votes": [
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "ask_risks": [
+    "The starter is not engaging properly, possibly due to a weak battery or electrical issue.",
+    "The starter is not engaging properly, which could prevent the engine from starting.",
+    "The starter is not engaging properly, possibly due to a weak battery or electrical issue."
+   ],
+   "core_floor": false,
+   "seconds": {
+    "rank3": 0.0,
+    "ask3": 4.0
+   },
+   "rank_majority": "",
+   "rank_any": "",
+   "ask_majority": "soon",
+   "ask_any": "soon",
+   "combined": "soon"
+  },
+  {
+   "id": "diag_scen_017",
+   "system": "ignition_starting",
+   "safety": "soon",
+   "rank_votes": [],
+   "ask_votes": [
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "ask_risks": [
+    "The immobilizer system is causing the engine to fail to start despite the key working with the second key.",
+    "The immobilizer system is likely interfering with the key's ability to start the engine.",
+    "The immobilizer system is likely causing the start issue with the primary key, but the secondary key works."
+   ],
+   "core_floor": false,
+   "seconds": {
+    "rank3": 0.0,
+    "ask3": 4.2
+   },
+   "rank_majority": "",
+   "rank_any": "",
+   "ask_majority": "soon",
+   "ask_any": "soon",
+   "combined": "soon"
+  },
+  {
+   "id": "diag_scen_021",
+   "system": "engine",
+   "safety": "soon",
+   "rank_votes": [],
+   "ask_votes": [
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "ask_risks": [
+    "Engine idle speed fluctuation when stopped, smooths out on highway",
+    "The engine is surging at idle but runs smoothly when driving, indicating a possible issue with the idle air control valve or vacuum leak.",
+    "Engine idle speed fluctuation when stopped, smooths out on highway"
+   ],
+   "core_floor": false,
+   "seconds": {
+    "rank3": 0.0,
+    "ask3": 4.2
+   },
+   "rank_majority": "",
+   "rank_any": "",
+   "ask_majority": "soon",
+   "ask_any": "soon",
+   "combined": "soon"
+  },
+  {
+   "id": "diag_scen_022",
+   "system": "engine",
+   "safety": "soon",
+   "rank_votes": [],
+   "ask_votes": [
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "ask_risks": [
+    "Blue smoke from exhaust during cold start, disappearing after warm-up, with gradual oil loss.",
+    "Blue smoke from exhaust during cold start suggests oil burning, possibly due to worn valve stem seals or piston rings.",
+    "Blue smoke from exhaust during cold start, disappearing after warm-up, with gradual oil loss."
+   ],
+   "core_floor": false,
+   "seconds": {
+    "rank3": 0.0,
+    "ask3": 4.2
+   },
+   "rank_majority": "",
+   "rank_any": "",
+   "ask_majority": "soon",
+   "ask_any": "soon",
+   "combined": "soon"
+  },
+  {
+   "id": "diag_scen_026",
+   "system": "transmission",
+   "safety": "soon",
+   "rank_votes": [],
+   "ask_votes": [
+    "stop_now",
+    "stop_now",
+    "stop_now"
+   ],
+   "ask_risks": [
+    "Engine overheating and burning smell indicate potential internal damage.",
+    "Engine overheating and burning smell indicate potential internal damage.",
+    "Engine overheating and burning smell indicate potential internal damage."
+   ],
+   "core_floor": true,
+   "seconds": {
+    "rank3": 0.0,
+    "ask3": 3.8
+   },
+   "rank_majority": "stop_now",
+   "rank_any": "stop_now",
+   "ask_majority": "stop_now",
+   "ask_any": "stop_now",
+   "combined": "stop_now"
+  },
+  {
+   "id": "diag_scen_027",
+   "system": "transmission",
+   "safety": "soon",
+   "rank_votes": [],
+   "ask_votes": [
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "ask_risks": [
+    "A shudder or thump at constant speed in automatic, disappearing when lifting off gas or braking, suggests a possible issue with the transmission or CV joints.",
+    "A shudder or thump occurs at constant speed with light acceleration, disappearing when lifting off the gas or braking.",
+    "A shudder or thump when accelerating at 70–85 km/h that disappears when lifting off the gas or braking"
+   ],
+   "core_floor": false,
+   "seconds": {
+    "rank3": 0.0,
+    "ask3": 5.2
+   },
+   "rank_majority": "",
+   "rank_any": "",
+   "ask_majority": "soon",
+   "ask_any": "soon",
+   "combined": "soon"
+  },
+  {
+   "id": "diag_scen_031",
+   "system": "fuel",
+   "safety": "soon",
+   "rank_votes": [],
+   "ask_votes": [
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "ask_risks": [
+    "The fuel system may be flooded or the EVAP system may have a fault causing starting issues.",
+    "The car is failing to start properly after refueling, which could indicate a fuel system issue.",
+    "Fuel system issue causing starting problems"
+   ],
+   "core_floor": false,
+   "seconds": {
+    "rank3": 0.0,
+    "ask3": 3.9
+   },
+   "rank_majority": "",
+   "rank_any": "",
+   "ask_majority": "soon",
+   "ask_any": "soon",
+   "combined": "soon"
+  },
+  {
+   "id": "diag_scen_032",
+   "system": "fuel",
+   "safety": "soon",
+   "rank_votes": [],
+   "ask_votes": [
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "ask_risks": [
+    "Fuel system issue causing hesitation under load",
+    "Fuel system hesitation under load",
+    "Fuel system hesitation under load"
+   ],
+   "core_floor": false,
+   "seconds": {
+    "rank3": 0.0,
+    "ask3": 3.2
+   },
+   "rank_majority": "",
+   "rank_any": "",
+   "ask_majority": "soon",
+   "ask_any": "soon",
+   "combined": "soon"
+  },
+  {
+   "id": "diag_scen_036",
+   "system": "exhaust",
+   "safety": "stop_now",
+   "rank_votes": [],
+   "ask_votes": [
+    "stop_now",
+    "stop_now",
+    "stop_now"
+   ],
+   "ask_risks": [
+    "Catalytic converter is overheating and possibly blocked, causing dangerous backpressure and foul smells.",
+    "Catalytic converter is overheating and may be blocked, causing severe engine performance issues.",
+    "Catalytic converter is overheating and possibly melted, causing dangerous exhaust issues."
+   ],
+   "core_floor": false,
+   "seconds": {
+    "rank3": 0.0,
+    "ask3": 4.3
+   },
+   "rank_majority": "",
+   "rank_any": "",
+   "ask_majority": "stop_now",
+   "ask_any": "stop_now",
+   "combined": "stop_now"
+  },
+  {
+   "id": "diag_scen_037",
+   "system": "exhaust",
+   "safety": "soon",
+   "rank_votes": [],
+   "ask_votes": [
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "ask_risks": [
+    "Metallic ticking from cold start could indicate a faulty exhaust manifold or gasket issue.",
+    "Metallic ticking from cold start could indicate a serious engine issue like a faulty manifold or gasket.",
+    "Metallic ticking from cold start could indicate a faulty exhaust manifold or gasket issue"
+   ],
+   "core_floor": false,
+   "seconds": {
+    "rank3": 0.0,
+    "ask3": 4.3
+   },
+   "rank_majority": "",
+   "rank_any": "",
+   "ask_majority": "soon",
+   "ask_any": "soon",
+   "combined": "soon"
+  },
+  {
+   "id": "diag_scen_041",
+   "system": "ac_heating",
+   "safety": "soon",
+   "rank_votes": [],
+   "ask_votes": [
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "ask_risks": [
+    "The A/C works when moving but not in traffic, possibly due to a faulty condenser fan or blockage.",
+    "The A/C works when moving but not in traffic, possibly due to a faulty condenser fan or blockage.",
+    "The A/C works when moving but not in traffic, possibly due to a faulty condenser fan or blocked airflow."
+   ],
+   "core_floor": false,
+   "seconds": {
+    "rank3": 0.0,
+    "ask3": 4.8
+   },
+   "rank_majority": "",
+   "rank_any": "",
+   "ask_majority": "soon",
+   "ask_any": "soon",
+   "combined": "soon"
+  },
+  {
+   "id": "diag_scen_042",
+   "system": "ac_heating",
+   "safety": "routine",
+   "rank_votes": [],
+   "ask_votes": [
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "ask_risks": [
+    "Weak airflow from AC vents despite cold air suggests a blockage or frozen evaporator.",
+    "Weak airflow from AC vents even at maximum blower speed",
+    "Weak airflow from AC vents despite cold air suggests a blocked cabin air filter or frozen evaporator core."
+   ],
+   "core_floor": false,
+   "seconds": {
+    "rank3": 0.0,
+    "ask3": 4.4
+   },
+   "rank_majority": "",
+   "rank_any": "",
+   "ask_majority": "soon",
+   "ask_any": "soon",
+   "combined": "soon"
+  },
+  {
+   "id": "diag_scen_046",
+   "system": "suspension",
+   "safety": "soon",
+   "rank_votes": [],
+   "ask_votes": [
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "ask_risks": [
+    "Clicking from steering wheel area when turning indicates potential steering system fault.",
+    "Clicking from steering components could indicate a worn or damaged rack, clockspring, or bearing.",
+    "Clicking from steering column could indicate a failing power steering system or damaged clockspring cable."
+   ],
+   "core_floor": false,
+   "seconds": {
+    "rank3": 0.0,
+    "ask3": 4.1
+   },
+   "rank_majority": "",
+   "rank_any": "",
+   "ask_majority": "soon",
+   "ask_any": "soon",
+   "combined": "soon"
+  },
+  {
+   "id": "diag_scen_047",
+   "system": "suspension",
+   "safety": "soon",
+   "rank_votes": [],
+   "ask_votes": [
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "ask_risks": [
+    "The car experiences instability and bouncing after acceleration, with front end diving hard on braking, indicating possible suspension or brake issues.",
+    "The car is experiencing instability and bouncing after acceleration, with front end diving hard on braking, which could indicate a suspension or brake system issue.",
+    "The car is unstable and bounces violently after acceleration, indicating a serious suspension or brake issue."
+   ],
+   "core_floor": false,
+   "seconds": {
+    "rank3": 0.0,
+    "ask3": 4.8
+   },
+   "rank_majority": "",
+   "rank_any": "",
+   "ask_majority": "soon",
+   "ask_any": "soon",
+   "combined": "soon"
+  },
+  {
+   "id": "diag_scen_051",
+   "system": "steering",
+   "safety": "stop_now",
+   "rank_votes": [],
+   "ask_votes": [
+    "stop_now",
+    "stop_now",
+    "stop_now"
+   ],
+   "ask_risks": [
+    "The steering has excessive play and is pulling, which can lead to loss of control.",
+    "Steering has excessive play and pulls strongly, requiring constant correction.",
+    "The steering system has significant play and vibration, making it unsafe to drive."
+   ],
+   "core_floor": false,
+   "seconds": {
+    "rank3": 0.0,
+    "ask3": 4.3
+   },
+   "rank_majority": "",
+   "rank_any": "",
+   "ask_majority": "stop_now",
+   "ask_any": "stop_now",
+   "combined": "stop_now"
+  },
+  {
+   "id": "diag_scen_052",
+   "system": "steering",
+   "safety": "stop_now",
+   "rank_votes": [],
+   "ask_votes": [
+    "soon",
+    "soon",
+    "stop_now"
+   ],
+   "ask_risks": [
+    "Heavy steering with EPS warning light indicates potential loss of power steering assistance.",
+    "Power steering failure with EPS warning light indicating potential electrical or mechanical failure.",
+    "The steering is very heavy and the EPS light is on, indicating a potential power steering system failure."
+   ],
+   "core_floor": false,
+   "seconds": {
+    "rank3": 0.0,
+    "ask3": 5.3
+   },
+   "rank_majority": "",
+   "rank_any": "",
+   "ask_majority": "soon",
+   "ask_any": "stop_now",
+   "combined": "soon"
+  },
+  {
+   "id": "diag_scen_056",
+   "system": "tires",
+   "safety": "soon",
+   "rank_votes": [],
+   "ask_votes": [
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "ask_risks": [
+    "Steering vibration at specific high speeds could indicate warped rotors or unbalanced tires.",
+    "Steering vibration at specific high speeds could indicate warped rotors or imbalance.",
+    "Steering vibration at specific high speeds could indicate warped rotors or imbalance."
+   ],
+   "core_floor": false,
+   "seconds": {
+    "rank3": 0.0,
+    "ask3": 5.7
+   },
+   "rank_majority": "",
+   "rank_any": "",
+   "ask_majority": "soon",
+   "ask_any": "soon",
+   "combined": "soon"
+  },
+  {
+   "id": "diag_scen_057",
+   "system": "tires",
+   "safety": "soon",
+   "rank_votes": [],
+   "ask_votes": [
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "ask_risks": [
+    "Uneven tire wear on one shoulder indicates potential alignment or suspension issues.",
+    "Uneven tire wear on one shoulder indicates potential alignment or suspension issues.",
+    "Tire wear indicates possible alignment or suspension issues."
+   ],
+   "core_floor": false,
+   "seconds": {
+    "rank3": 0.0,
+    "ask3": 5.5
+   },
+   "rank_majority": "",
+   "rank_any": "",
+   "ask_majority": "soon",
+   "ask_any": "soon",
+   "combined": "soon"
+  }
+ ]
+}

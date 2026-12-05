@@ -15,6 +15,10 @@ datas = [
     (str(ROOT / "models" / "normal_behavior_drivetrain"), "models/normal_behavior_drivetrain"),
     (str(ROOT / "app" / "assets"), "app/assets"),
     (str(ROOT / "app" / "personal" / "owner_options.json"), "app/personal"),
+    # The mechanic's generic code definitions (OBDex, CC0) and the Egyptian street glossary its translation was
+    # measured with: without them the EXE explains codes with no definition and translates with fewer terms.
+    (str(ROOT / "data" / "raw" / "obdex" / "generic.min.json"), "data/raw/obdex"),
+    (str(ROOT / "data" / "raw" / "glossary" / "egyptian_car_terms.csv"), "data/raw/glossary"),
     (str(ROOT / "ATTRIBUTION.md"), "."),
 ]
 # pint ships its unit registry as a text file (needed by python-OBD); arabic_reshaper has a default config.
@@ -22,7 +26,10 @@ datas += collect_data_files("pyqtgraph") + collect_data_files("pint") + collect_
 # Isolation Forest and MOMENT are not packaged (docs/decisions/0001-remove-iforest-moment-AR.md).
 hiddenimports = (collect_submodules("pyqtgraph") + collect_submodules("obd") + collect_submodules("bidi")
                  + collect_submodules("sklearn.ensemble._hist_gradient_boosting")
-                 + ["sklearn.linear_model._huber", "serial.tools.list_ports"])
+                 + ["sklearn.linear_model._huber", "serial.tools.list_ports"]
+                 # The mechanic runs BGE-M3 on onnxruntime + tokenizers (ai/onnx_encoder.py), imported lazily;
+                 # its weights stay in %LOCALAPPDATA%/AutoGuardAI/models (experiments/install_models_for_app.py).
+                 + ["ai.onnx_encoder", "ai.ollama_server", "onnxruntime", "tokenizers"])
 
 a = Analysis(
     [str(ROOT / "run.py")],
@@ -30,7 +37,8 @@ a = Analysis(
     datas=datas,
     hiddenimports=hiddenimports,
     excludes=["tkinter", "PySide6.QtWebEngineCore", "PySide6.QtWebEngineWidgets", "PySide6.Qt3DCore",
-               "IPython", "jupyter", "pytest", "torch", "transformers", "momentfm", "research"],
+               "IPython", "jupyter", "pytest", "torch", "transformers", "sentence_transformers", "momentfm",
+               "research"],
     noarchive=False,
 )
 # Qt uses Windows' unversioned ICU API. A third-party Poppler directory on PATH

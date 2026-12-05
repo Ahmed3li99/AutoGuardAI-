@@ -41,6 +41,24 @@ def live_coverage(pid_fields: dict[str, str], supported: list[str], counts: dict
             "checks": {"vin": vin_status}}
 
 
+COUNTER_STATUS = {               # the counter reader's status -> the coverage record's word for it (T8b)
+    "ok": "measured", "unsupported": "unsupported", "failed": "failed",
+    "no_reply": "no_valid_data", "incomplete": "no_valid_data", "not_run": "not_requested",
+    "not_standard": "not_standard",
+}
+
+
+def counter_coverage(vehicle_counters: dict | None, sources: dict[str, str] | None = None) -> dict:
+    """T8b: the distance counters and maker-only readings in the same words as the readings.
+    The reader's own status stays beside it (``reader_status``); an unknown status is kept as it is, never guessed."""
+    out: dict[str, dict] = {}
+    for key, entry in (vehicle_counters or {}).items():
+        raw = (entry or {}).get("status")
+        out[key] = {"status": COUNTER_STATUS.get(raw, raw), "reader_status": raw,
+                    "source": (sources or {}).get(key)}
+    return out
+
+
 def file_coverage(column_map: dict[str, str], data: pd.DataFrame) -> dict:
     """column_map: source column -> canonical field. A file has no request counts (None)."""
     sources: dict[str, list[str]] = {}

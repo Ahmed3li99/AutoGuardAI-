@@ -24,6 +24,11 @@ from core.paths import default_save_path, remember_dir, remembered_dir, user_dat
 from . import session_log, workbench
 
 
+def _value_words(value: str) -> str:
+    """T17: the stored value ("on"/"off") said in the interface language."""
+    return {"on": pick("تشغيل", "On"), "off": pick("إيقاف", "Off")}.get(value, value)
+
+
 class BenchWidget(QWidget):
     """Preview, apply, read back and restore the documented demo feature.
 
@@ -66,7 +71,7 @@ class BenchWidget(QWidget):
         titles.setSpacing(2)
         titles.addWidget(h2(pick("تدريب أوفلاين على دورة الأمان (محاكاة محلية)", "Offline Coding Safety Sandbox (Local Simulation)")))
         titles.addWidget(muted(pick(
-            "مساحة تدريب على قاعدة محلية فقط: جرّب المعاينة -> التنفيذ -> إعادة القراءة -> الاسترجاع وتصدير السجل من غير اتصال بأي عربية.",
+            "مساحة تدريب على قاعدة محلية فقط: جرّب المعاينة، بعدين التنفيذ، بعدين إعادة القراءة، بعدين الاسترجاع وتصدير السجل من غير اتصال بأي عربية.",
             "Local DB sandbox only: practice Preview -> Apply -> Read back -> Restore and export logs without touching any vehicle.",
         )))
         head.addLayout(titles, 1)
@@ -139,8 +144,8 @@ class BenchWidget(QWidget):
         applied = bool(self.token and self._receipt and self._receipt.get("state") == "applied"
                        and self._receipt.get("applied_revision") == current["revision"])
         self.restore_button.setEnabled(applied)
-        self._show(pick(f"الحالة: {current['value']} · الإصدار {current['revision']}\nالسلوك الفعلي: غير مُختبر",
-                        f"Status: {current['value']} · revision {current['revision']}\nPhysical behavior: untested"))
+        self._show(pick(f"الحالة: {_value_words(current['value'])} · الإصدار {current['revision']}\nالسلوك الفعلي: غير مُختبر",
+                        f"Status: {_value_words(current['value'])} · revision {current['revision']}\nPhysical behavior: untested"))
         return current
 
     def preview(self) -> dict | None:
@@ -149,8 +154,8 @@ class BenchWidget(QWidget):
             self.token = self._receipt["id"]
             self.apply_button.setEnabled(True)
             self.restore_button.setEnabled(False)
-            self._show(pick(f"تمت المعاينة: من {self._receipt['original']} إلى {self._receipt['desired']}\nالرمز: {self.token}",
-                            f"Previewed: {self._receipt['original']} → {self._receipt['desired']}\nToken: {self.token}"))
+            self._show(pick(f"تمت المعاينة: من {_value_words(self._receipt['original'])} إلى {_value_words(self._receipt['desired'])}\nالرمز: {self.token}",
+                            f"Previewed: {_value_words(self._receipt['original'])} → {_value_words(self._receipt['desired'])}\nToken: {self.token}"))
             return self._receipt
         except (ValueError, OSError, sqlite3.Error) as exc:
             self._show(str(exc))
@@ -191,8 +196,8 @@ class BenchWidget(QWidget):
     def readback(self) -> dict:
         try:
             result = workbench.readback(self.db, self.token)
-            self._show(pick(f"إعادة القراءة: {result['value']} · الإصدار {result['revision']}\nالسلوك الفعلي: غير مُختبر",
-                            f"Read back: {result['value']} · revision {result['revision']}\nPhysical behavior: untested"))
+            self._show(pick(f"إعادة القراءة: {_value_words(result['value'])} · الإصدار {result['revision']}\nالسلوك الفعلي: غير مُختبر",
+                            f"Read back: {_value_words(result['value'])} · revision {result['revision']}\nPhysical behavior: untested"))
             return result
         except (ValueError, OSError, sqlite3.Error) as exc:
             self._show(str(exc))

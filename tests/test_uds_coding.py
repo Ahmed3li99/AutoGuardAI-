@@ -146,7 +146,7 @@ def test_live_hardware_blocks_simulation_only_and_security_access_nrc(tmp_path):
             module_id="IBU",
             tx_id="7A0",
             rx_id="7A8",
-            dids={0xF195: b"REAL-SW", 0x0101: b"\x00"},
+            dids={0xF195: b"REAL-SW", 0xF18C: b"SN-LOCKED-1", 0x0101: b"\x00"},   # a serial tells this unit apart
             requires_security_dids={0x0101},
         )
     ])
@@ -174,7 +174,8 @@ def test_live_hardware_blocks_simulation_only_and_security_access_nrc(tmp_path):
     try:
         prep = prepare_uds_action(sim, locked_spec, "on", is_live_hardware=True)
         with pytest.raises(RuntimeError, match="0x33"):
-            execute_uds_action(sim, prep, prep.token, log_db=log_db)
+            # A live coding write needs a backup folder (it is read back before the write).
+            execute_uds_action(sim, prep, prep.token, log_db=log_db, backup_dir=tmp_path / "backups")
         feat = session_log.session_summary(log_db, "uds_session")["features"]["locked_ibu"]
         assert feat["last_write_status"] == "failed"
         assert feat["after"] == "00"

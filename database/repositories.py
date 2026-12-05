@@ -76,16 +76,30 @@ class Repository:
                 (dataset_id, name, source_url, license, citation))
 
     def save_vehicle(self, name: str, make: str = "", model: str = "", year: int | None = None,
-                     fuel: str = "", notes: str = "", vehicle_id: int | None = None) -> int:
+                     fuel: str = "", notes: str = "", vehicle_id: int | None = None, market: str | None = None) -> int:
+        """``market`` None leaves a saved car's market as it is, so callers that do not ask for it keep it."""
         with self.conn:
             if vehicle_id is None:
                 cur = self.conn.execute(
-                    "INSERT INTO vehicles (name, make, model, year, fuel, notes) VALUES (?,?,?,?,?,?)",
-                    (name, make, model, year, fuel, notes))
+                    "INSERT INTO vehicles (name, make, model, year, fuel, notes, market) VALUES (?,?,?,?,?,?,?)",
+                    (name, make, model, year, fuel, notes, market or None))
                 return int(cur.lastrowid)
             self.conn.execute("UPDATE vehicles SET name=?, make=?, model=?, year=?, fuel=?, notes=? WHERE id=?",
                               (name, make, model, year, fuel, notes, vehicle_id))
+            if market is not None:
+                self.set_vehicle_market(vehicle_id, market)
             return vehicle_id
+
+    def set_vehicle_market(self, vehicle_id: int, market: str) -> None:
+        """The market the car was built for ("" unknown); a one-market manual applies only to it."""
+        with self.conn:
+            self.conn.execute("UPDATE vehicles SET market=? WHERE id=?", (market or None, vehicle_id))
+
+    def vehicle_market(self, vehicle_id: int | None) -> str:
+        if vehicle_id is None:
+            return ""
+        r = self.conn.execute("SELECT market FROM vehicles WHERE id=?", (vehicle_id,)).fetchone()
+        return (r[0] or "") if r else ""
 
     def set_vehicle_fuel(self, vehicle_id: int, fuel: str) -> None:
         """Powertrain of the car profile: "", "ice", "hybrid" or "ev"."""

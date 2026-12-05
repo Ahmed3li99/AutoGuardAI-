@@ -28,7 +28,7 @@ LIGHT: dict = {
     "warning": "#B42318", "warning_soft": "#FCEBE9", "synthetic": "#48607D", "synthetic_soft": "#ECF0F5",
     "neutral_soft": "#EEF1F5", "none_soft": "#E8ECEE", "on_status": "#FFFFFF",
     # graphite header (dark in both modes)
-    "chrome": "#121417", "chrome_2": "#1E2126", "chrome_line": "#30343B", "on_chrome": "#ECEAE6",
+    "chrome": "#121417", "chrome_2": "#1E2126", "chrome_line": "#30343B", "panel_edge": "#1E2126", "on_chrome": "#ECEAE6",
     "on_chrome_muted": "#9A9DA3", "on_chrome_strong": "#FFFFFF",
     "pill_recorded_fg": "#FFB58A", "pill_recorded_bg": "#2A1C14", "pill_synthetic_fg": "#C9B8FF",
     "pill_synthetic_bg": "#231C3A", "pill_live_fg": "#7EE2B8", "pill_live_bg": "#0F2E2A",
@@ -48,7 +48,7 @@ DARK: dict = {
     "ok": "#5DC28F", "ok_soft": "#15301F", "attention": "#E3A93F", "attention_soft": "#33270E",
     "warning": "#F28B80", "warning_soft": "#3B1D1A", "synthetic": "#A3B8D8", "synthetic_soft": "#222A3A",
     "neutral_soft": "#2A3036", "none_soft": "#2A3036", "on_status": "#14171A",
-    "chrome": "#0B0D0F", "chrome_2": "#1A1D21", "chrome_line": "#2E3238", "on_chrome": "#ECEAE6",
+    "chrome": "#0B0D0F", "chrome_2": "#1A1D21", "chrome_line": "#2E3238", "panel_edge": "#343A41", "on_chrome": "#ECEAE6",
     "on_chrome_muted": "#A0A3A9", "on_chrome_strong": "#FFFFFF",
     "pill_recorded_fg": "#FFB58A", "pill_recorded_bg": "#2A1C14", "pill_synthetic_fg": "#C9B8FF",
     "pill_synthetic_bg": "#231C3A", "pill_live_fg": "#7EE2B8", "pill_live_bg": "#0F2E2A",
@@ -179,7 +179,7 @@ QTabWidget::pane {{ border: 1px solid {p['border']}; border-radius: 6px; backgro
 QTabBar::tab {{ background: transparent; padding: 8px 14px; color: {p['muted']}; font-weight: 600; }}
 QTabBar::tab:selected {{ color: {p['text']}; border-bottom: 2px solid {p['accent']}; }}
 QStatusBar {{ background: {p['surface']}; color: {p['muted']}; border-top: 1px solid {p['border']}; }}
-QFrame#connectPanel {{ background: {p['chrome_2']}; border-radius: 6px; }}
+QFrame#connectPanel {{ background: {p['chrome_2']}; border: 1px solid {p['panel_edge']}; border-radius: 6px; }}
 QFrame#connectPanel QLabel {{ background: transparent; color: {p['on_chrome']}; }}
 QFrame#connectPanel QLabel#h2 {{ font-size: 18pt; color: {p['on_chrome_strong']}; }}
 QPushButton#connectAction {{ background: {p['accent']}; border: 1px solid {p['accent']}; color: {p['on_accent']}; }}

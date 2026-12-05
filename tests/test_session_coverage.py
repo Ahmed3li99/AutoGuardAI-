@@ -71,6 +71,43 @@ def test_live_session_records_each_reading_status_and_counts():
     assert cov["checks"]["vin"] == "not_reported"
 
 
+def test_distance_counters_join_the_coverage_record_in_its_words_t8b(tmp_path):
+    """T8b: each counter's status is in the coverage record next to the readings, survives save and reopen, and
+    shows in the summary. A counter that did not answer is not "measured"; the reader's own word is kept."""
+    from ai.explain import coverage_summary
+
+    conn = _Conn()
+    names = [*READ_ONLY_PIDS, "GET_DTC", "GET_CURRENT_DTC", "STATUS", "VIN"]
+    obd = SimpleNamespace(commands=SimpleNamespace(**{n: SimpleNamespace(name=n) for n in names}),
+                          OBD=lambda *a, **kw: conn)
+    source = OBDDataSource("COM5", enabled=True, obd_module=obd, clock=iter(float(i) for i in range(100)).__next__)
+    source.open()
+    source.poll_once()
+    source.vehicle_counters = {
+        "odometer_km": {"status": "ok", "value": 81234.5},
+        "distance_since_codes_cleared_km": {"status": "no_reply", "value": None},
+        "distance_with_mil_on_km": {"status": "unsupported", "value": None},
+        "engine_oil_level": {"status": "not_standard", "value": None},
+        "engine_oil_life": {"status": "something_new", "value": None},
+    }
+    session = source.read_session()
+    counters = session.meta.coverage["counters"]
+    assert counters["odometer_km"] == {"status": "measured", "reader_status": "ok", "source": "PID A6"}
+    assert counters["distance_since_codes_cleared_km"]["status"] == "no_valid_data"
+    assert counters["distance_since_codes_cleared_km"]["source"] == "PID 31"
+    assert counters["distance_with_mil_on_km"] == {"status": "unsupported", "reader_status": "unsupported",
+                                                   "source": "PID 21"}
+    assert counters["engine_oil_level"]["status"] == "not_standard" and counters["engine_oil_level"]["source"] is None
+    assert counters["engine_oil_life"]["status"] == "something_new"          # unknown: kept, never guessed
+    repo = Repository(connect(tmp_path / "c.sqlite3"))
+    loaded, _ = repo.load_session(repo.save_session(session))
+    assert loaded.meta.coverage["counters"] == counters
+    line = coverage_summary(loaded, "ar")
+    assert "odometer_km" in line.split("اتقرت:")[1].splitlines()[0]
+    assert "distance_with_mil_on_km" in line and "محتاجة مرجع الشركة: engine_oil_level" in line
+    assert "Needs the maker's reference: engine_oil_level" in coverage_summary(loaded, "en")
+
+
 def test_coverage_survives_save_and_reopen(tmp_path):
     session = _live_session()
     repo = Repository(connect(tmp_path / "c.sqlite3"))

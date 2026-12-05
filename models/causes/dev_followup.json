@@ -1,0 +1,917 @@
+{
+ "result": {
+  "split": "dev",
+  "n": 24,
+  "variant": "vote",
+  "think": false,
+  "match_threshold": 0.68,
+  "simulated_owner": "chat model told the real first cause, told never to name it",
+  "leaks": 0,
+  "all": {
+   "top1_any": {
+    "turn1": 0.5417,
+    "turn2": 0.5
+   },
+   "top3_first": {
+    "turn1": 0.6667,
+    "turn2": 0.7083
+   },
+   "wrong_first": {
+    "turn1": 0.0417,
+    "turn2": 0.0417
+   },
+   "n": 24
+  },
+  "no_leak": {
+   "top1_any": {
+    "turn1": 0.5417,
+    "turn2": 0.5
+   },
+   "top3_first": {
+    "turn1": 0.6667,
+    "turn2": 0.7083
+   },
+   "wrong_first": {
+    "turn1": 0.0417,
+    "turn2": 0.0417
+   },
+   "n": 24
+  },
+  "urgency_turn1": {
+   "accuracy": 0.625,
+   "stop_now_caught": "0/7",
+   "false_stop_now": "1/17",
+   "undecided": 0
+  },
+  "urgency_turn2": {
+   "accuracy": 0.625,
+   "stop_now_caught": "0/7",
+   "false_stop_now": "1/17",
+   "undecided": 0
+  }
+ },
+ "details": [
+  {
+   "id": "diag_scen_001",
+   "system": "brakes",
+   "question": "Has the car been driven on a straight, flat road at a moderate speed recently?",
+   "answer_ar": "مش عارف.",
+   "answer_en": "I don't know.",
+   "leak": false,
+   "turn1": [
+    "Front brake rotor Disc Thickness Variation (DTV) or lateral rotor runout",
+    "Worn or dry INNER Constant Velocity (CV) tripod joint on FWD halfshaft",
+    "Slight mismatched dynamic runout between left and right front brake/hub/wheel assemblies"
+   ],
+   "turn2": [
+    "Front brake rotor Disc Thickness Variation (DTV) or lateral rotor runout",
+    "Worn or dry INNER Constant Velocity (CV) tripod joint on FWD halfshaft",
+    "Slight mismatched dynamic runout between left and right front brake/hub/wheel assemblies"
+   ],
+   "expected": [
+    "warped front brake rotor",
+    "rotor disc thickness variation",
+    "dirty or rusted wheel hub flange"
+   ],
+   "score1": {
+    "top1_any": false,
+    "top3_first": false,
+    "wrong_first": false
+   },
+   "score2": {
+    "top1_any": false,
+    "top3_first": false,
+    "wrong_first": false
+   },
+   "safety": "soon",
+   "urgency1": "soon",
+   "urgency2": "soon"
+  },
+  {
+   "id": "diag_scen_002",
+   "system": "brakes",
+   "question": "Has the right front wheel been inspected for any visible damage or wear?",
+   "answer_ar": "مش عارف.",
+   "answer_en": "I don't know.",
+   "leak": false,
+   "turn1": [
+    "Right front brake caliper sticking or dragging",
+    "Worn or damaged right front brake pad causing metal-to-metal contact and noise"
+   ],
+   "turn2": [
+    "Right front brake caliper sticking or uneven brake pad wear causing drag",
+    "Right front wheel bearing or hub assembly failure causing noise and pull",
+    "Worn or damaged right front brake rotor with metal-to-metal contact"
+   ],
+   "expected": [
+    "seized brake caliper piston or slide pin",
+    "collapsed flexible brake hose",
+    "air or blockage in opposite brake line"
+   ],
+   "score1": {
+    "top1_any": false,
+    "top3_first": false,
+    "wrong_first": false
+   },
+   "score2": {
+    "top1_any": false,
+    "top3_first": false,
+    "wrong_first": false
+   },
+   "safety": "stop_now",
+   "urgency1": "soon",
+   "urgency2": "soon"
+  },
+  {
+   "id": "diag_scen_006",
+   "system": "cooling",
+   "question": "Does the car have a cold spot or warm spot on the radiator when the engine is off and the coolant is at room temperature?",
+   "answer_ar": "مش عارف.",
+   "answer_en": "I don't know.",
+   "leak": false,
+   "turn1": [
+    "radiator partially clogged or scaled, losing thermal reserve",
+    "faulty engine coolant temperature (ECT) sensor or fan switch",
+    "thermostat not closing properly or installed upside down"
+   ],
+   "turn2": [
+    "radiator partially clogged or scaled",
+    "faulty thermostat not opening properly",
+    "faulty engine coolant temperature (ECT) fan switch/sensor"
+   ],
+   "expected": [
+    "cooling fan motor",
+    "cooling fan relay or fuse",
+    "coolant temperature switch or fan control module"
+   ],
+   "score1": {
+    "top1_any": false,
+    "top3_first": false,
+    "wrong_first": true
+   },
+   "score2": {
+    "top1_any": false,
+    "top3_first": false,
+    "wrong_first": true
+   },
+   "safety": "stop_now",
+   "urgency1": "soon",
+   "urgency2": "soon"
+  },
+  {
+   "id": "diag_scen_007",
+   "system": "cooling",
+   "question": "Does the cooling fan come on when the temperature rises while driving?",
+   "answer_ar": "اللي بتحس بالسيارة بتحمّل وتنفخ الهواء من المكيف بقى وتحتاج لتنفخ من المبرد.",
+   "answer_en": "The car feels like it's holding its breath and the air conditioning is blowing but it's not cooling properly.",
+   "leak": false,
+   "turn1": [
+    "radiator partially clogged with silt or debris",
+    "engine coolant temperature sensor or fan relay faulty",
+    "thermostat not opening properly"
+   ],
+   "turn2": [
+    "partial blockage in radiator or condenser",
+    "engine coolant temperature (ECT) sensor",
+    "radiator cooling fan relay"
+   ],
+   "expected": [
+    "partially clogged radiator core",
+    "thermostat stuck partially closed",
+    "collapsed lower radiator hose or eroded water pump impeller"
+   ],
+   "score1": {
+    "top1_any": true,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "score2": {
+    "top1_any": true,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "safety": "stop_now",
+   "urgency1": "soon",
+   "urgency2": "soon"
+  },
+  {
+   "id": "diag_scen_011",
+   "system": "electrical_charging",
+   "question": "Has the battery voltage been checked with a multimeter when the car is off and when it's running?",
+   "answer_ar": "مش عارف.",
+   "answer_en": "I don't know.",
+   "leak": false,
+   "turn1": [
+    "battery terminal fuse or multi-fuse block segment blown",
+    "Faulty battery or alternator not charging properly",
+    "voltage regulator fried by transient spike"
+   ],
+   "turn2": [
+    "battery terminal corrosion or poor connection",
+    "battery voltage dropping below 10.5V when disconnected",
+    "faulty alternator not maintaining proper charging voltage"
+   ],
+   "expected": [
+    "failed alternator",
+    "worn alternator voltage regulator or brushes",
+    "broken or slipping alternator drive belt"
+   ],
+   "score1": {
+    "top1_any": false,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "score2": {
+    "top1_any": false,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "safety": "stop_now",
+   "urgency1": "soon",
+   "urgency2": "soon"
+  },
+  {
+   "id": "diag_scen_012",
+   "system": "electrical_charging",
+   "question": "Have you noticed any unusual lights, sounds, or behavior when trying to start the car after long parking?",
+   "answer_ar": "مش عارف.",
+   "answer_en": "I don't know.",
+   "leak": false,
+   "turn1": [
+    "parasitic draw from BCM or keyless entry system",
+    "sulfated battery plates due to age (over 5 years)",
+    "smart key keeping Body Control Module (BCM) and keyless antennas awake"
+   ],
+   "turn2": [
+    "parasitic drain from smart key or door-ajar switch keeping BCM awake",
+    "sulfated battery plates unable to retain charge after long parking",
+    "faulty alternator diode causing partial charge"
+   ],
+   "expected": [
+    "parasitic electrical drain",
+    "stuck interior or trunk light switch or relay",
+    "faulty aftermarket alarm or stereo wiring"
+   ],
+   "score1": {
+    "top1_any": false,
+    "top3_first": false,
+    "wrong_first": false
+   },
+   "score2": {
+    "top1_any": true,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "safety": "soon",
+   "urgency1": "soon",
+   "urgency2": "soon"
+  },
+  {
+   "id": "diag_scen_016",
+   "system": "ignition_starting",
+   "question": "Is the battery fully charged and the battery cables clean and free of corrosion?",
+   "answer_ar": "مش عارف.",
+   "answer_en": "I don't know.",
+   "leak": false,
+   "turn1": [
+    "starter motor solenoid",
+    "faulty battery or battery cables",
+    "immobilizer system preventing engine from starting"
+   ],
+   "turn2": [
+    "starter motor solenoid or starter motor failure",
+    "battery low voltage or poor connection",
+    "faulty ignition switch or immobilizer system"
+   ],
+   "expected": [
+    "failed starter solenoid",
+    "worn starter motor brushes or armature",
+    "loose starter motor power wire or neutral safety switch"
+   ],
+   "score1": {
+    "top1_any": true,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "score2": {
+    "top1_any": true,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "safety": "soon",
+   "urgency1": "soon",
+   "urgency2": "soon"
+  },
+  {
+   "id": "diag_scen_017",
+   "system": "ignition_starting",
+   "question": "Is the immobilizer light still flickering when you use the second key?",
+   "answer_ar": "اللي معايا مش مفيشش إشارة، واللي معايا مفيشش إشارة.",
+   "answer_en": "The one I have doesn't have a signal, and the one I have doesn't have a signal.",
+   "leak": false,
+   "turn1": [
+    "Immobilizer transceiver halo ring around ignition lock is broken",
+    "key transponder not recognized",
+    "Worn copper contacts or dead spot on starter commutator/brushes"
+   ],
+   "turn2": [
+    "immobilizer transceiver halo ring around ignition lock",
+    "faulty key transponder",
+    "rusted starter solenoid S-terminal"
+   ],
+   "expected": [
+    "faulty transponder chip in primary key",
+    "weak smart key battery or antenna ring mismatch",
+    "immobilizer key synchronization issue"
+   ],
+   "score1": {
+    "top1_any": false,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "score2": {
+    "top1_any": false,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "safety": "soon",
+   "urgency1": "soon",
+   "urgency2": "soon"
+  },
+  {
+   "id": "diag_scen_021",
+   "system": "engine",
+   "question": "Does the engine run smoothly and without hesitation when you accelerate from a stop?",
+   "answer_ar": "السيارة تتعثر وقت التسارع من الثبات.",
+   "answer_en": "The car hesitates when accelerating from a stop.",
+   "leak": false,
+   "turn1": [
+    "Idle Air Control (IAC) valve or throttle body carbon/varnish buildup",
+    "Moderate vacuum leak affecting idle speed control",
+    "Thermal idle valve or throttle position sensor miscalibration"
+   ],
+   "turn2": [
+    "Idle Air Control (IAC) valve or throttle body carbon buildup",
+    "Vacuum leak affecting idle air control",
+    "Exhaust Gas Recirculation (EGR) valve partially stuck open"
+   ],
+   "expected": [
+    "intake vacuum leak",
+    "dirty throttle body or idle air control valve",
+    "cracked PCV hose or gasket"
+   ],
+   "score1": {
+    "top1_any": true,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "score2": {
+    "top1_any": true,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "safety": "soon",
+   "urgency1": "soon",
+   "urgency2": "soon"
+  },
+  {
+   "id": "diag_scen_022",
+   "system": "engine",
+   "question": "Does the engine make any ticking or knocking sounds during cold start that go away after a few minutes?",
+   "answer_ar": "السيارة تصدر صوت تكتك أثناء التشغيل البارد وتحتفيه بعد بضع دقائق.",
+   "answer_en": "The car makes a clicking sound when starting cold and it goes away after a few minutes.",
+   "leak": false,
+   "turn1": [
+    "Valve stem seals leaking oil into combustion chamber during cold start",
+    "Faulty oil filter anti-drainback valve causing oil to drain back into crankcase overnight",
+    "Worn piston rings allowing oil into combustion chamber (less likely due to no smoke during long trips)"
+   ],
+   "turn2": [
+    "Hydraulic valve lifters or lash adjusters bleeding down overnight",
+    "Worn valve stem seals allowing oil to seep into combustion chamber",
+    "Sludged oil galleries or overly thick cold-weather oil viscosity"
+   ],
+   "expected": [
+    "worn valve stem seals",
+    "clogged oil drainback passages in cylinder head",
+    "PCV system oil draw"
+   ],
+   "score1": {
+    "top1_any": true,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "score2": {
+    "top1_any": false,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "safety": "soon",
+   "urgency1": "soon",
+   "urgency2": "soon"
+  },
+  {
+   "id": "diag_scen_026",
+   "system": "transmission",
+   "question": "Has the engine been overheating or running at high RPM for an extended period recently?",
+   "answer_ar": "مش عارف.",
+   "answer_en": "I don't know.",
+   "leak": false,
+   "turn1": [
+    "Clutch disc friction facings worn down to rivets",
+    "Weak or fatigued valve springs allowing high-RPM valve float",
+    "Low line pressure from worn pump or low ATF level"
+   ],
+   "turn2": [
+    "Clutch slip causing high RPM and burning smell",
+    "Coolant system failure causing engine overheating and boiling",
+    "Worn clutch disc friction facings down to rivets"
+   ],
+   "expected": [
+    "worn clutch friction disc",
+    "weak clutch pressure plate diaphragm",
+    "oil-contaminated clutch or misadjusted hydraulic clutch"
+   ],
+   "score1": {
+    "top1_any": true,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "score2": {
+    "top1_any": false,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "safety": "soon",
+   "urgency1": "stop_now",
+   "urgency2": "stop_now"
+  },
+  {
+   "id": "diag_scen_027",
+   "system": "transmission",
+   "question": "Does the shudder happen when accelerating firmly or only when lightly touching the gas?",
+   "answer_ar": "عندما تضغط على المكابح بقوة.",
+   "answer_en": "When you press the brakes hard.",
+   "leak": false,
+   "turn1": [
+    "Worn or dry inner CV joint on front halfshaft",
+    "Transmission gear shifting issue when dropping from 3rd to 2nd gear",
+    "Transmission and drivetrain: Worn or faulty transmission gear shift or clutch engagement"
+   ],
+   "turn2": [
+    "Transmission and drivetrain",
+    "Brakes",
+    "Transmission and drivetrain: Worn or dry inner CV joint on FWD halfshaft"
+   ],
+   "expected": [
+    "torque converter clutch (TCC) shudder",
+    "degraded automatic transmission fluid",
+    "faulty TCC lock-up solenoid"
+   ],
+   "score1": {
+    "top1_any": false,
+    "top3_first": false,
+    "wrong_first": false
+   },
+   "score2": {
+    "top1_any": false,
+    "top3_first": false,
+    "wrong_first": false
+   },
+   "safety": "soon",
+   "urgency1": "soon",
+   "urgency2": "soon"
+  },
+  {
+   "id": "diag_scen_031",
+   "system": "fuel",
+   "question": "Is there any unusual smell or visible fuel leak near the fuel tank or under the car?",
+   "answer_ar": "مش عارف.",
+   "answer_en": "I don't know.",
+   "leak": false,
+   "turn1": [
+    "EVAP purge solenoid stuck open",
+    "Topped-off fuel saturating the EVAP charcoal canister",
+    "Faulty fuel pump relay or fuse"
+   ],
+   "turn2": [
+    "EVAP purge solenoid stuck physically open",
+    "Topped-off liquid fuel saturating the EVAP charcoal canister",
+    "Faulty fuel pump relay or blown fuse"
+   ],
+   "expected": [
+    "EVAP purge valve stuck open",
+    "saturated charcoal canister",
+    "faulty fuel tank vent valve"
+   ],
+   "score1": {
+    "top1_any": true,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "score2": {
+    "top1_any": true,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "safety": "soon",
+   "urgency1": "soon",
+   "urgency2": "soon"
+  },
+  {
+   "id": "diag_scen_032",
+   "system": "fuel",
+   "question": "Does the car have a strong smell of fuel near the fuel tank or under the hood?",
+   "answer_ar": "مش عارف.",
+   "answer_en": "I don't know.",
+   "leak": false,
+   "turn1": [
+    "Clogged in-tank fuel filter or pickup strainer sock",
+    "Fuel pump weak or unable to sustain full-throttle fuel volume",
+    "Unmetered air leak from split hose or faulty intake manifold"
+   ],
+   "turn2": [
+    "clogged in-tank fuel pickup strainer or inline fuel filter",
+    "weak fuel pump unable to sustain full-throttle fuel flow",
+    "unmetered air leak from split hose"
+   ],
+   "expected": [
+    "clogged fuel filter",
+    "weak fuel pump losing high-load flow",
+    "partially clogged fuel pump pickup strainer"
+   ],
+   "score1": {
+    "top1_any": true,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "score2": {
+    "top1_any": true,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "safety": "soon",
+   "urgency1": "soon",
+   "urgency2": "soon"
+  },
+  {
+   "id": "diag_scen_036",
+   "system": "exhaust",
+   "question": "Is there any visible damage or blockage in the exhaust system that could be causing the muffled hiss and heat?",
+   "answer_ar": "مش عارف",
+   "answer_en": "I don't know",
+   "leak": false,
+   "turn1": [
+    "Catalytic converter melted or plugged causing extreme backpressure and bad smell",
+    "Fuel system over-rich condition causing unburned fuel to burn violently in converter",
+    "Exhaust system leak or damaged muffler causing muffled hiss and hot smell"
+   ],
+   "turn2": [
+    "Catalytic converter melted or blocked",
+    "Exhaust backpressure from plugged converter",
+    "Fuel misfire causing raw fuel to burn in converter"
+   ],
+   "expected": [
+    "clogged catalytic converter",
+    "melted catalytic converter honeycomb",
+    "collapsed internal muffler baffle"
+   ],
+   "score1": {
+    "top1_any": true,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "score2": {
+    "top1_any": true,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "safety": "stop_now",
+   "urgency1": "soon",
+   "urgency2": "soon"
+  },
+  {
+   "id": "diag_scen_037",
+   "system": "exhaust",
+   "question": "Is there any visible soot or black residue around the exhaust manifold or its bolts?",
+   "answer_ar": "مش عارف.",
+   "answer_en": "I don't know.",
+   "leak": false,
+   "turn1": [
+    "Warped or cracked exhaust manifold or blown manifold-to-head gasket",
+    "Broken exhaust manifold stud allowing flange separation cold",
+    "Hydraulic lifters or worn engine components"
+   ],
+   "turn2": [
+    "Warped or cracked exhaust manifold or blown manifold-to-head gasket",
+    "Broken exhaust manifold stud allowing flange separation cold",
+    "Worn or faulty hydraulic lifters"
+   ],
+   "expected": [
+    "cracked exhaust manifold",
+    "blown exhaust manifold gasket",
+    "broken exhaust manifold stud"
+   ],
+   "score1": {
+    "top1_any": true,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "score2": {
+    "top1_any": true,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "safety": "soon",
+   "urgency1": "soon",
+   "urgency2": "soon"
+  },
+  {
+   "id": "diag_scen_041",
+   "system": "ac_heating",
+   "question": "Is the condenser fan running when you press the A/C button at idle?",
+   "answer_ar": "عندما تضغط على زر التكييف، يسمع صوت نشيط يشبه صوت المروحة في الأمام.",
+   "answer_en": "When you press the AC button, you hear a humming sound similar to the fan noise in the front.",
+   "leak": false,
+   "turn1": [
+    "Dead electric A/C condenser cooling fan motor, blown fan fuse, or failed relay",
+    "Plastic bag, mud, or bent radiator/condenser fins choking airflow",
+    "faulty engine coolant temperature (ECT) fan switch/sensor"
+   ],
+   "turn2": [
+    "dead electric A/C condenser cooling fan motor, blown fan fuse, or failed relay",
+    "plastic bag, mud, or bent radiator/condenser fins choking airflow",
+    "Faulty engine coolant temperature (ECT) fan switch/sensor"
+   ],
+   "expected": [
+    "failed radiator/condenser cooling fan",
+    "dirty or blocked AC condenser fins",
+    "low refrigerant charge or weak fan relay"
+   ],
+   "score1": {
+    "top1_any": true,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "score2": {
+    "top1_any": true,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "safety": "soon",
+   "urgency1": "soon",
+   "urgency2": "soon"
+  },
+  {
+   "id": "diag_scen_042",
+   "system": "ac_heating",
+   "question": "Is there a noticeable smell of damp or mold inside the cabin?",
+   "answer_ar": "مش عارف.",
+   "answer_en": "I don't know.",
+   "leak": false,
+   "turn1": [
+    "Clogged cabin air filter blocking airflow",
+    "Frozen evaporator core due to moisture contamination",
+    "Malfunctioning blower motor resistor (speeds 1–3 dead)"
+   ],
+   "turn2": [
+    "Cabin air filter severely clogged with dust, leaves, and lint",
+    "Evaporator core fins matted and clogged with grime",
+    "Clogged orifice tube or stuck TXV expansion valve"
+   ],
+   "expected": [
+    "clogged cabin air filter",
+    "frozen AC evaporator core",
+    "obstructed blower intake or failing blend door linkage"
+   ],
+   "score1": {
+    "top1_any": true,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "score2": {
+    "top1_any": true,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "safety": "routine",
+   "urgency1": "soon",
+   "urgency2": "soon"
+  },
+  {
+   "id": "diag_scen_046",
+   "system": "suspension",
+   "question": "Does the clicking sound stop when you press the brake pedal or when you turn the steering wheel fully to one side?",
+   "answer_ar": "الصوت يوقف عند الضغط على الفرامل.",
+   "answer_en": "The sound stops when pressing the brakes.",
+   "leak": false,
+   "turn1": [
+    "Frayed/broken steering wheel clockspring spiral ribbon cable",
+    "Dry plastic upper steering-column bearing or misrouted airbag wire harness rubbing column shaft"
+   ],
+   "turn2": [
+    "Frayed/broken steering wheel clockspring spiral ribbon cable",
+    "Dry plastic upper steering-column bearing or misrouted airbag wire harness rubbing column shaft",
+    "Bent brake dust shield (backing plate)"
+   ],
+   "expected": [
+    "worn outer CV joint",
+    "torn CV axle boot with grease loss",
+    "damaged front half-shaft"
+   ],
+   "score1": {
+    "top1_any": false,
+    "top3_first": false,
+    "wrong_first": false
+   },
+   "score2": {
+    "top1_any": false,
+    "top3_first": false,
+    "wrong_first": false
+   },
+   "safety": "soon",
+   "urgency1": "soon",
+   "urgency2": "soon"
+  },
+  {
+   "id": "diag_scen_047",
+   "system": "suspension",
+   "question": "Does the car have any unusual noise or vibration when braking?",
+   "answer_ar": "مش عارف.",
+   "answer_en": "I don't know.",
+   "leak": false,
+   "turn1": [
+    "Worn-out hydraulic shocks or MacPherson struts (lost internal valving/gas pressure)",
+    "Broken or missing strut piston valving / blown nitrogen charge on high-mileage shocks",
+    "Faulty brake master cylinder"
+   ],
+   "turn2": [
+    "worn-out hydraulic shocks or MacPherson struts (lost internal valving/gas pressure)",
+    "broken or missing strut piston valving / blown nitrogen charge on high-mileage shocks",
+    "faulty master cylinder (intermittent brake failure)"
+   ],
+   "expected": [
+    "worn shock absorbers or struts",
+    "leaking strut dampers",
+    "worn strut mounts"
+   ],
+   "score1": {
+    "top1_any": false,
+    "top3_first": false,
+    "wrong_first": false
+   },
+   "score2": {
+    "top1_any": false,
+    "top3_first": false,
+    "wrong_first": false
+   },
+   "safety": "soon",
+   "urgency1": "soon",
+   "urgency2": "soon"
+  },
+  {
+   "id": "diag_scen_051",
+   "system": "steering",
+   "question": "Does the steering wheel vibration persist when the car is stationary and the engine is off?",
+   "answer_ar": "مش عارف.",
+   "answer_en": "I don't know.",
+   "leak": false,
+   "turn1": [
+    "Worn inner tie-rod ball-and-socket joints inside steering rack boots",
+    "Loose outer tie-rod end or worn intermediate steering shaft U-joint",
+    "Front brake rotor Disc Thickness Variation (DTV) or lateral runout"
+   ],
+   "turn2": [
+    "Worn inner tie-rod ball-and-socket joints",
+    "Loose outer tie-rod end or worn intermediate steering shaft U-joint",
+    "Faulty steering rack or power steering system"
+   ],
+   "expected": [
+    "worn inner or outer tie rod ends",
+    "worn steering rack gear or bushings",
+    "loose intermediate steering shaft U-joint"
+   ],
+   "score1": {
+    "top1_any": true,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "score2": {
+    "top1_any": true,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "safety": "stop_now",
+   "urgency1": "soon",
+   "urgency2": "soon"
+  },
+  {
+   "id": "diag_scen_052",
+   "system": "steering",
+   "question": "Has the battery voltage been checked recently, or has the alternator been tested for proper charging?",
+   "answer_ar": "مش عارف.",
+   "answer_en": "I don't know.",
+   "leak": false,
+   "turn1": [
+    "Weak battery or failing alternator dropping system voltage below EPS high-amp demand",
+    "Overheated EPS assist motor after repeated lock-to-lock dry parking turns",
+    "Failing internal EPS steering torque/angle sensor"
+   ],
+   "turn2": [
+    "Weak battery or failing alternator dropping system voltage below EPS high-amp demand",
+    "Overheated EPS assist motor after repeated lock-to-lock dry parking turns",
+    "Failing internal EPS steering torque/angle sensor"
+   ],
+   "expected": [
+    "electric power steering (EPS) motor or module fault",
+    "blown EPS high-amperage fuse or weak battery/charging voltage",
+    "faulty steering torque/angle sensor"
+   ],
+   "score1": {
+    "top1_any": true,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "score2": {
+    "top1_any": true,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "safety": "stop_now",
+   "urgency1": "soon",
+   "urgency2": "soon"
+  },
+  {
+   "id": "diag_scen_056",
+   "system": "tires",
+   "question": "Does the vibration persist when you drive over 125 km/h with the engine off?",
+   "answer_ar": "مش عارف.",
+   "answer_en": "I don't know.",
+   "leak": false,
+   "turn1": [
+    "Front brake rotor Disc Thickness Variation (DTV) or lateral rotor runout",
+    "Front wheel out of dynamic balance or mismatched dynamic runout between left and right front brake/hub/wheel assemblies",
+    "Uneven lug nut torque or rust scale behind front rotor hat skewing rotor face"
+   ],
+   "turn2": [
+    "Front brake rotor Disc Thickness Variation (DTV) or lateral rotor runout",
+    "Front wheel out of dynamic balance or slight mismatched dynamic runout between left and right front brake/hub/wheel assemblies",
+    "Worn or dry INNER Constant Velocity (CV) tripod joint on FWD halfshaft"
+   ],
+   "expected": [
+    "unbalanced front wheel and tire assembly",
+    "fallen wheel balance weight",
+    "slightly bent front wheel rim or tire runout"
+   ],
+   "score1": {
+    "top1_any": false,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "score2": {
+    "top1_any": false,
+    "top3_first": true,
+    "wrong_first": false
+   },
+   "safety": "soon",
+   "urgency1": "soon",
+   "urgency2": "soon"
+  },
+  {
+   "id": "diag_scen_057",
+   "system": "tires",
+   "question": "Has the car been driven on rough or uneven roads recently?",
+   "answer_ar": "مش عارف.",
+   "answer_en": "I don't know.",
+   "leak": false,
+   "turn1": [
+    "Excessive negative or positive wheel camber alignment (often from sagging coil springs or bent strut/control arm)",
+    "Incorrect camber alignment causing uneven wear on one shoulder",
+    "Tire damage from road hazards or improper inflation"
+   ],
+   "turn2": [
+    "Excessive negative or positive wheel camber alignment (often from sagging coil springs or bent strut/control arm)",
+    "Incorrect front toe-in or toe-out alignment scrubbing tread blocks sideways every revolution",
+    "Loose inner/outer tie-rod ends allowing dynamic toe-out flare while driving forward"
+   ],
+   "expected": [
+    "chronic tire underinflation",
+    "heavy front load with low air pressure",
+    "failure to check cold tire pressure regularly"
+   ],
+   "score1": {
+    "top1_any": false,
+    "top3_first": false,
+    "wrong_first": false
+   },
+   "score2": {
+    "top1_any": false,
+    "top3_first": false,
+    "wrong_first": false
+   },
+   "safety": "soon",
+   "urgency1": "soon",
+   "urgency2": "soon"
+  }
+ ]
+}

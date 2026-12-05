@@ -1,4 +1,5 @@
 """Model 1 (complaint -> car system): label rules, and the trained baseline when it is present."""
+import importlib.util
 from pathlib import Path
 
 import pytest
@@ -76,11 +77,21 @@ M3 = MODEL.parent / "complaint_system_m3"
 ENCODER = MODEL.parent / "embeddings" / "bge-m3"
 
 
-@pytest.mark.skipif(not ((M3 / "classifier.joblib").exists() and (ENCODER / "pytorch_model.bin").exists()),
-                    reason="BGE-M3 model and index not on this machine")
-def test_embedding_model_ranks_and_returns_linked_cases_with_answers():
+def _have(*names):
+    return (M3 / "classifier.joblib").exists() and all((ENCODER / n).exists() for n in names)
+
+
+@pytest.mark.parametrize("backend", [
+    pytest.param("onnx", marks=pytest.mark.skipif(
+        not _have("onnx/model.onnx", "onnx/model.onnx_data"), reason="BGE-M3 ONNX copy and index not here")),
+    pytest.param("torch", marks=pytest.mark.skipif(
+        not (_have("pytorch_model.bin") and importlib.util.find_spec("sentence_transformers")),
+        reason="BGE-M3 PyTorch weights or sentence-transformers not here")),
+])
+def test_embedding_model_ranks_and_returns_linked_cases_with_answers(backend):
     from ai.complaint import EmbeddingComplaintModel
-    model = EmbeddingComplaintModel(M3, ENCODER, device="cpu")
+    model = EmbeddingComplaintModel(M3, ENCODER, device="cpu", backend=backend)
+    assert model.backend == backend
     assert model.top("My brakes squeal and the pedal feels soft when I stop", 3)[0][0] == "brakes"
     cases = model.similar("Car overheats in traffic and the fan does not come on", 3)
     assert len(cases) == 3 and all(c["answer"] and c["link"].startswith("https://mechanics.stackexchange.com/q/")
@@ -97,3 +108,91 @@ def test_trained_baseline_ranks_plain_complaints_and_keeps_its_card():
     assert "brakes" in [s for s, _ in model.top("grinding noise when stopping", 3)]
     card = model.card
     assert card["split"]["rule"].startswith("created < 2021-01-01") and card["results_test"]["top3_accuracy"] > 0.9
+
+
+def test_server_errors_are_retried_but_a_refused_connection_is_not(monkeypatch):
+    import io
+    import json
+    import urllib.error
+    import urllib.request
+
+    from ai import complaint
+    calls = {"n": 0}
+
+    class Reply(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def flaky(req, timeout=None):
+        calls["n"] += 1
+        if calls["n"] < 3:
+            raise urllib.error.HTTPError(req.full_url, 500, "runner restarting", {}, None)
+        return Reply(json.dumps({"message": {"content": " ok "}}).encode())
+
+    monkeypatch.setattr(urllib.request, "urlopen", flaky)
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    assert complaint.ollama_chat([{"role": "user", "content": "x"}]) == "ok" and calls["n"] == 3
+
+    def always_500(req, timeout=None):
+        raise urllib.error.HTTPError(req.full_url, 500, "down", {}, None)
+
+    monkeypatch.setattr(urllib.request, "urlopen", always_500)
+    with pytest.raises(OSError):                                       # HTTPError is an OSError: reported, not invented
+        complaint.ollama_chat([{"role": "user", "content": "x"}])
+
+
+def _fake_case_model():
+    """Four indexed cases and an encoder that maps two question texts to fixed vectors (REV-068)."""
+    import numpy as np
+
+    from ai.complaint import EmbeddingComplaintModel
+
+    def unit(*v):
+        a = np.array(v, dtype="float32")
+        return a / np.linalg.norm(a)
+
+    table = {"Brakes squeal. ": unit(1, 0, 0, 0), "Car stalls when hot. ": unit(0, 1, 0, 0.01)}
+
+    class Encoder:                                    # question text -> a fixed vector
+        def encode(self, texts, **_k):
+            return np.stack([table.get(t, unit(0, 0, 0, 1)) for t in texts])
+
+    model = object.__new__(EmbeddingComplaintModel)
+    model.encoder, model.index_sha256, model.held_out = Encoder(), "abc", None
+    model.cases = [{"id": "1", "title": "Brakes squeal"}, {"id": "9", "title": "  CAR   stalls when hot"},
+                   {"id": "7", "title": "Other wording, same post"}, {"id": "5", "title": "Radio is dead"}]
+    model.index = np.stack([unit(1, 0, 0, 0), unit(0, 1, 0, 0), unit(0, 1, 0, 0.02), unit(0, 0, 1, 0)])
+    return model
+
+
+BRAKES = {"id": "1", "title": "Brakes squeal", "body": ""}
+STALLS = {"id": "2", "title": "Car stalls when hot", "body": ""}
+
+
+def test_held_out_questions_leave_the_case_index_by_id_title_or_near_text_rev068():
+    """REV-068: a measured question must not find itself (or a copy) among the similar solved cases."""
+    model = _fake_case_model()
+    report = model.hold_out([BRAKES, STALLS])
+    assert [c["id"] for c in model.cases] == ["5"] and model.index.shape == (1, 4)
+    assert {k: report[k] for k in ("index_sha256", "questions", "removed", "removed_by_id_or_title",
+                                   "removed_near_duplicates", "near_cosine", "cases_left")} == {
+        "index_sha256": "abc", "questions": 2, "removed": 3, "removed_by_id_or_title": 2,
+        "removed_near_duplicates": 1, "near_cosine": 0.95, "cases_left": 1}
+    assert report["used_index_sha256"] == model.used_index_sha256() and model.held_out == report
+    assert [c["id"] for c in model.similar("Brakes squeal. ", 3)] == ["5"]     # the question no longer finds itself
+
+
+def test_two_hold_outs_from_one_index_report_different_used_indexes_rev068():
+    """Codex, MSG-039: the file fingerprint alone was the same for different remaining cases."""
+    first, second = _fake_case_model(), _fake_case_model()
+    a, b = first.hold_out([BRAKES]), second.hold_out([STALLS])
+    assert a["index_sha256"] == b["index_sha256"] == "abc"                    # the same file was loaded
+    assert a["used_index_sha256"] != b["used_index_sha256"]                    # but different indexes searched
+    assert a["questions_sha256"] != b["questions_sha256"]
+    untouched = _fake_case_model()
+    assert untouched.used_index_sha256() not in (a["used_index_sha256"], b["used_index_sha256"])
+    untouched.index[3] *= -1                                                  # same ids, other vectors
+    assert untouched.used_index_sha256() != _fake_case_model().used_index_sha256()

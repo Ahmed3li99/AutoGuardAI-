@@ -1,0 +1,18 @@
+{
+ "date": "2026-12-05T00:04:55+00:00",
+ "dataset": "v2",
+ "split": "test",
+ "variant": "vote_kb",
+ "n": 24,
+ "match_threshold": 0.68,
+ "translation_prompt": "c1b2fee217",
+ "seconds_per_scenario": {
+  "mean": 62.3,
+  "max": 130.2
+ },
+ "top1_any": 0.7083,
+ "top1_first": 0.5833,
+ "top3_first": 0.7083,
+ "wrong_first": 0.0,
+ "empty": 0.0
+}

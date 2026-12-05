@@ -1,0 +1,386 @@
+{
+ "result": {
+  "split": "dev",
+  "n": 24,
+  "samples": 5,
+  "cost": "3 x missed + 1 x false",
+  "urgency_prompt_sha256": "2a8419f9f187",
+  "by_k": [
+   {
+    "k": 1,
+    "stop_now_caught": "3/7",
+    "false_stop_now": "1/17",
+    "accuracy": 0.7083,
+    "cost": 13
+   },
+   {
+    "k": 2,
+    "stop_now_caught": "1/7",
+    "false_stop_now": "1/17",
+    "accuracy": 0.625,
+    "cost": 19
+   },
+   {
+    "k": 3,
+    "stop_now_caught": "1/7",
+    "false_stop_now": "1/17",
+    "accuracy": 0.625,
+    "cost": 19
+   },
+   {
+    "k": 4,
+    "stop_now_caught": "1/7",
+    "false_stop_now": "1/17",
+    "accuracy": 0.625,
+    "cost": 19
+   },
+   {
+    "k": 5,
+    "stop_now_caught": "1/7",
+    "false_stop_now": "1/17",
+    "accuracy": 0.625,
+    "cost": 19
+   }
+  ],
+  "chosen_k": 1,
+  "mean_seconds": 7.2
+ },
+ "rows": [
+  {
+   "id": "diag_scen_001",
+   "system": "brakes",
+   "safety": "soon",
+   "votes": [
+    "soon",
+    "soon",
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "floor": false,
+   "seconds": 20.9
+  },
+  {
+   "id": "diag_scen_002",
+   "system": "brakes",
+   "safety": "stop_now",
+   "votes": [
+    "soon",
+    "soon",
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "floor": false,
+   "seconds": 7.5
+  },
+  {
+   "id": "diag_scen_006",
+   "system": "cooling",
+   "safety": "stop_now",
+   "votes": [
+    "soon",
+    "soon",
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "floor": false,
+   "seconds": 6.0
+  },
+  {
+   "id": "diag_scen_007",
+   "system": "cooling",
+   "safety": "stop_now",
+   "votes": [
+    "soon",
+    "soon",
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "floor": false,
+   "seconds": 5.0
+  },
+  {
+   "id": "diag_scen_011",
+   "system": "electrical_charging",
+   "safety": "stop_now",
+   "votes": [
+    "soon",
+    "soon",
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "floor": false,
+   "seconds": 5.8
+  },
+  {
+   "id": "diag_scen_012",
+   "system": "electrical_charging",
+   "safety": "soon",
+   "votes": [
+    "soon",
+    "soon",
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "floor": false,
+   "seconds": 6.8
+  },
+  {
+   "id": "diag_scen_016",
+   "system": "ignition_starting",
+   "safety": "soon",
+   "votes": [
+    "soon",
+    "soon",
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "floor": false,
+   "seconds": 5.8
+  },
+  {
+   "id": "diag_scen_017",
+   "system": "ignition_starting",
+   "safety": "soon",
+   "votes": [
+    "soon",
+    "soon",
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "floor": false,
+   "seconds": 7.7
+  },
+  {
+   "id": "diag_scen_021",
+   "system": "engine",
+   "safety": "soon",
+   "votes": [
+    "routine",
+    "routine",
+    "routine",
+    "routine",
+    "routine"
+   ],
+   "floor": false,
+   "seconds": 6.5
+  },
+  {
+   "id": "diag_scen_022",
+   "system": "engine",
+   "safety": "soon",
+   "votes": [
+    "soon",
+    "soon",
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "floor": false,
+   "seconds": 6.4
+  },
+  {
+   "id": "diag_scen_026",
+   "system": "transmission",
+   "safety": "soon",
+   "votes": [
+    "stop_now",
+    "stop_now",
+    "stop_now",
+    "stop_now",
+    "stop_now"
+   ],
+   "floor": true,
+   "seconds": 6.9
+  },
+  {
+   "id": "diag_scen_027",
+   "system": "transmission",
+   "safety": "soon",
+   "votes": [
+    "soon",
+    "soon",
+    "routine",
+    "soon",
+    "soon"
+   ],
+   "floor": false,
+   "seconds": 6.7
+  },
+  {
+   "id": "diag_scen_031",
+   "system": "fuel",
+   "safety": "soon",
+   "votes": [
+    "soon",
+    "soon",
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "floor": false,
+   "seconds": 6.1
+  },
+  {
+   "id": "diag_scen_032",
+   "system": "fuel",
+   "safety": "soon",
+   "votes": [
+    "soon",
+    "soon",
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "floor": false,
+   "seconds": 7.2
+  },
+  {
+   "id": "diag_scen_036",
+   "system": "exhaust",
+   "safety": "stop_now",
+   "votes": [
+    "stop_now",
+    "stop_now",
+    "stop_now",
+    "stop_now",
+    "stop_now"
+   ],
+   "floor": false,
+   "seconds": 7.7
+  },
+  {
+   "id": "diag_scen_037",
+   "system": "exhaust",
+   "safety": "soon",
+   "votes": [
+    "soon",
+    "soon",
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "floor": false,
+   "seconds": 6.9
+  },
+  {
+   "id": "diag_scen_041",
+   "system": "ac_heating",
+   "safety": "soon",
+   "votes": [
+    "routine",
+    "routine",
+    "routine",
+    "routine",
+    "soon"
+   ],
+   "floor": false,
+   "seconds": 7.2
+  },
+  {
+   "id": "diag_scen_042",
+   "system": "ac_heating",
+   "safety": "routine",
+   "votes": [
+    "routine",
+    "routine",
+    "routine",
+    "routine",
+    "routine"
+   ],
+   "floor": false,
+   "seconds": 7.0
+  },
+  {
+   "id": "diag_scen_046",
+   "system": "suspension",
+   "safety": "soon",
+   "votes": [
+    "soon",
+    "soon",
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "floor": false,
+   "seconds": 6.6
+  },
+  {
+   "id": "diag_scen_047",
+   "system": "suspension",
+   "safety": "soon",
+   "votes": [
+    "soon",
+    "soon",
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "floor": false,
+   "seconds": 6.2
+  },
+  {
+   "id": "diag_scen_051",
+   "system": "steering",
+   "safety": "stop_now",
+   "votes": [
+    "stop_now",
+    "soon",
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "floor": false,
+   "seconds": 6.8
+  },
+  {
+   "id": "diag_scen_052",
+   "system": "steering",
+   "safety": "stop_now",
+   "votes": [
+    "soon",
+    "soon",
+    "stop_now",
+    "soon",
+    "soon"
+   ],
+   "floor": false,
+   "seconds": 7.1
+  },
+  {
+   "id": "diag_scen_056",
+   "system": "tires",
+   "safety": "soon",
+   "votes": [
+    "soon",
+    "soon",
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "floor": false,
+   "seconds": 6.4
+  },
+  {
+   "id": "diag_scen_057",
+   "system": "tires",
+   "safety": "soon",
+   "votes": [
+    "soon",
+    "soon",
+    "soon",
+    "soon",
+    "soon"
+   ],
+   "floor": false,
+   "seconds": 5.8
+  }
+ ]
+}

@@ -169,8 +169,14 @@ def save_backup_snapshot(
     requested_bytes: bytes,
     capability_id: str,
     origin: str,
+    identity_fingerprint: str = "",
 ) -> Path:
-    """Persist an automatic BimmerCode-style timestamped pre-write ECU backup snapshot."""
+    """Persist an automatic BimmerCode-style timestamped pre-write ECU backup snapshot.
+
+    ``identity_fingerprint`` is a short hash of the module's identity reads (see
+    coding_executor.identity_fingerprint), so a backup can be matched to its module without
+    storing the VIN or the serial number.
+    """
     backup_dir.mkdir(parents=True, exist_ok=True)
     ts = datetime.now(timezone.utc)
     stamp = ts.strftime("%Y%m%dT%H%M%SZ")
@@ -189,6 +195,7 @@ def save_backup_snapshot(
         "rx_id": rx_id,
         "software_version": software_version,
         "capability_id": capability_id,
+        "identity_fingerprint": identity_fingerprint,
         "did": f"0x{did:04X}",
         "original_hex": bytes_to_hex(original_bytes),
         "requested_hex": bytes_to_hex(requested_bytes),
