@@ -50,6 +50,7 @@ py -3 tools/channel.py close MSG-001 claude
 
 | الكاتب | الملفات | المهمة | منذ |
 | --- | --- | --- | --- |
+| claude | PROJECT_STATE.md, tasks/reviews.md | inventory before push: REV-079, cleanup note | 2026-12-06 16:28 |
 
 ## الرسائل
 
