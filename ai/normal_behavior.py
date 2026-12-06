@@ -23,6 +23,7 @@ from sklearn.ensemble import HistGradientBoostingRegressor
 
 from ai.artifacts import load_artifact, save_artifact
 from ai.events import Alert, segments, snapshot
+from core.analytics.context import engine_settled, outside_model_conditions
 from core.preprocessing.features import acceleration_mps2
 from core.schema import TIME_COL, canonical_name
 
@@ -38,6 +39,10 @@ SEED = 2024
 RANGE_GATED = {"coolant_temp_c", "intake_air_temp_c"}
 WARMUP_S = 900          # below-range temperatures are normal while the engine warms up
 NO_TYPICAL_RANGE = {"speed_kmh"}   # a "normal speed" range is meaningless for explanations
+# REV-080: no expected value exists for a switched-off engine or for revving in place, and the 60 s rolling
+# inputs still carry those seconds for a minute after, so that minute is not judged either.
+CONTEXT_SETTLE_S = 60
+SETTLE_GATED = {"control_module_voltage"}     # judged only once the charge has had time to come up
 
 
 def build_features(df: pd.DataFrame, context: list[str] | None = None) -> pd.DataFrame:
@@ -142,13 +147,17 @@ class NormalBehaviorModel:
                pred: pd.DataFrame | None = None) -> list[Alert]:
         pred = self.predict(df) if pred is None else pred
         t = df[TIME_COL].to_numpy(dtype=float)
+        judged = ~outside_model_conditions(df, before_s=SMOOTH_S, after_s=CONTEXT_SETTLE_S)
+        settled = engine_settled(df).to_numpy()
         out = []
         for tgt, m in self.models.items():
             zc = f"{tgt}__z"
             if zc not in pred:
                 continue
             z = pred[zc].to_numpy()
-            mask = np.nan_to_num(z, nan=0.0) > m.threshold
+            mask = (np.nan_to_num(z, nan=0.0) > m.threshold) & judged
+            if tgt in SETTLE_GATED:
+                mask &= settled
             if tgt in RANGE_GATED and m.typical.get("all"):
                 # Temperatures depend on start state (a warm restart looks "too hot"
                 # early on), so they must also leave the car's normal warm range.

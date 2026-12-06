@@ -146,6 +146,8 @@ WAIT_STEPS = (("understand", "بيفهم كلامك", "Understanding your words"
               ("urgency", "بيشوف الموضوع مستعجل ولا لأ", "Checking how urgent it is"),
               ("write", "بيكتب الرد", "Writing the reply"))
 WORD_EVERY_MS = 7000
+# «ابعت ردّك», and what it says while the reply to it is prepared
+REPLY_LABEL = (("ابعت ردّك", "Send your answer"), ("بيجهّز الرد…", "Preparing the reply…"))
 
 
 class _AskJob(QRunnable):
@@ -200,6 +202,7 @@ class MechanicPage(QWidget):
         scroll.setWidgetResizable(True)
         body = QWidget()
         scroll.setWidget(body)
+        self._scroll = scroll              # the wait card sits at the top: a follow-up asked from the bottom scrolls to it
         lay = QVBoxLayout(body)
         lay.setSpacing(12)
         outer.addWidget(scroll)
@@ -282,11 +285,13 @@ class MechanicPage(QWidget):
         self.answer_box.setTabChangesFocus(True)
         self.answer_box.setPlaceholderText(pick("ردّك على سؤال الميكانيكي", "Your answer to the mechanic's question"))
         self.answer_box.setAccessibleName(pick("ردّك على السؤال", "Your answer"))
-        self.reply_btn = button(pick("ابعت ردّك", "Send your answer"), "primary", self.send_answer)
+        self.reply_btn = button(pick(*REPLY_LABEL[0]), "primary", self.send_answer)
+        self.reply_note = muted("")       # why a press did nothing, said next to the button (field session 22)
+        self.reply_note.hide()
         self.followup = QWidget()
         fl = QVBoxLayout(self.followup)
         fl.setContentsMargins(0, 8, 0, 0)
-        for w in (self.question_lbl, self.answer_box, self.reply_btn):
+        for w in (self.question_lbl, self.answer_box, self.reply_btn, self.reply_note):
             fl.addWidget(w)
         self.followup.hide()
         for w in (self.answer_title, self.urgency_pill, self.history_lbl, self.reply_lbl, self.followup, self.systems_lbl,
@@ -302,14 +307,16 @@ class MechanicPage(QWidget):
         lay.addStretch()
 
     # ---- asking -------------------------------------------------------------------------------------------
-    def submit(self) -> None:
-        complaint = self.text.toPlainText().strip()
+    def submit(self, *_args, follow_up: bool = False) -> None:
+        # A follow-up keeps the complaint it answers, even if the complaint box was edited or emptied since.
+        complaint = self._complaint if follow_up else self.text.toPlainText().strip()
         if not complaint or self._job is not None:            # no empty question, no second request at once
             return
         self.ask_btn.setEnabled(False)
         self.status.setText(pick("بيجهّز الرد…", "Preparing the reply…"))
         self.status.show()
-        if complaint != self._complaint:          # a new complaint starts a new conversation
+        self._busy_reply(True)
+        if not follow_up and complaint != self._complaint:          # a new complaint starts a new conversation
             self._complaint, self._history, self._pending_question = complaint, [], ""
         if not self.use_session.isChecked():
             session = None
@@ -339,6 +346,15 @@ class MechanicPage(QWidget):
         self.wait.show()
         self._tick.start()
         self._word_timer.start()
+        # After the layout has placed the card: a follow-up is sent from the bottom of the page (field session 22).
+        QTimer.singleShot(0, lambda: self._scroll.ensureWidgetVisible(self.wait))
+
+    def _busy_reply(self, busy: bool) -> None:
+        """While a reply is prepared the follow-up box cannot be sent again, and its button says it was taken."""
+        self.reply_btn.setEnabled(not busy)
+        self.answer_box.setEnabled(not busy)
+        self.reply_btn.setText(pick(*REPLY_LABEL[1]) if busy else pick(*REPLY_LABEL[0]))
+        self.reply_note.hide()
 
     def _stop_wait(self) -> None:
         self._tick.stop()
@@ -378,11 +394,16 @@ class MechanicPage(QWidget):
     def send_answer(self) -> None:
         """Add the owner's answer to the conversation and ask again with it."""
         answer = self.answer_box.toPlainText().strip()
-        if not answer or not self._pending_question or self._job is not None:
+        if not self._pending_question or self._job is not None:
+            return
+        if not answer:
+            self.reply_note.setText(pick("اكتب ردّك في الخانة اللي فوق الزرار الأول.",
+                                         "Type your answer in the box above the button first."))
+            self.reply_note.show()
             return
         self._history.append({"question": self._pending_question, "answer": answer})
         self.answer_box.clear()
-        self.submit()
+        self.submit(follow_up=True)
 
     def _vehicle(self) -> dict | None:
         """The session's car, else the car chosen in «عربياتي»; None when neither is known (REV-059)."""
@@ -401,6 +422,7 @@ class MechanicPage(QWidget):
         self._stop_wait()
         self._job = None
         self.ask_btn.setEnabled(True)
+        self._busy_reply(False)
         self.status.hide()
 
     def _fail(self, message: str) -> None:

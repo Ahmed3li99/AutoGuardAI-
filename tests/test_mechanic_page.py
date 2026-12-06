@@ -399,3 +399,50 @@ def test_the_models_load_while_the_owner_types_only_in_the_real_assistant(tmp_pa
     monkeypatch.setattr(mechanic_page, "load_models", missing)
     mechanic_page.warm_up()
     assert calls == []
+
+
+def test_send_answer_shows_it_was_taken_scrolls_to_the_wait_and_keeps_the_conversation(tmp_path, qtbot):
+    """Field session 22: the owner pressed «ابعت ردّك» many times. The wait card opened at the top of the page,
+    out of view, and the button stayed enabled, so nothing near it changed while the reply was prepared."""
+    import threading
+
+    from PySide6.QtWidgets import QScrollArea
+    release, calls = threading.Event(), []
+
+    def ask(text, session, **kw):
+        calls.append((text, kw.get("history")))
+        if len(calls) == 2:
+            release.wait(5)
+        return SimpleNamespace(reply="رد", question="هل المروحة بتلف؟" if len(calls) == 1 else "",
+                               history=kw.get("history") or [], systems=[("cooling", 0.9)], similar=[],
+                               evidence={"connected": False})
+
+    page = _page(tmp_path, qtbot, ask)
+    page.resize(700, 300)
+    page.show()
+    page.text.setPlainText("الحرارة بتعلى في الزحمة")
+    page.submit()
+    qtbot.waitUntil(lambda: page.ask_btn.isEnabled() and not page.followup.isHidden(), timeout=5000)
+    page.send_answer()                                   # empty answer box: says so instead of doing nothing
+    assert len(calls) == 1 and page.reply_note.isVisible() and page.reply_note.text()
+    bar = page.findChild(QScrollArea).verticalScrollBar()
+    bar.setValue(bar.maximum())                          # the owner is at the bottom, next to the button
+    page.text.clear()                                    # an emptied complaint box must not lose the answer
+    page.answer_box.setPlainText("لا واقفة")
+    try:
+        page.send_answer()
+        qtbot.waitUntil(lambda: len(calls) == 2, timeout=5000)
+        assert not page.reply_btn.isEnabled() and not page.answer_box.isEnabled()
+        assert page.reply_btn.text() in ("بيجهّز الرد…", "Preparing the reply…")
+        view = page.findChild(QScrollArea).viewport()
+        top = lambda: page.wait.mapTo(view, page.wait.rect().topLeft()).y()
+        qtbot.waitUntil(lambda: 0 <= top() < view.height(), timeout=3000)     # scrolled into view
+        page.reply_btn.click()
+        page.send_answer()
+        assert len(calls) == 2
+    finally:
+        release.set()
+    qtbot.waitUntil(lambda: page.ask_btn.isEnabled() and not page.answer.isHidden(), timeout=5000)
+    assert calls[1] == ("الحرارة بتعلى في الزحمة", [{"question": "هل المروحة بتلف؟", "answer": "لا واقفة"}])
+    assert page.reply_btn.isEnabled() and page.answer_box.isEnabled()
+    assert page.reply_btn.text() in ("ابعت ردّك", "Send your answer")

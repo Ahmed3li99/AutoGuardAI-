@@ -80,3 +80,42 @@ def context_coverage(df: pd.DataFrame, raised_rpm: float = RAISED_IDLE_RPM) -> d
     share = {c: float(counts.get(c, 0)) / n for c in CONTEXTS}
     protocol = {"stationary_running": sum(share[c] for c in STATIONARY_RUNNING), "moving": share["moving"]}
     return {"n_seconds": n, "share": share, "protocol": protocol, "version": CONTEXT_VERSION}
+
+
+START_SETTLE_S = 30.0    # session 22 (6 Dec): the charge came up to 14.1 V 15 s and 28 s after the engine's two starts
+OUT_OF_SCOPE = ("engine_off", "raised_rpm_stationary")       # the guided stationary tests, not normal driving
+
+
+def engine_settled(df: pd.DataFrame, settle_s: float = START_SETTLE_S, running_rpm: float = RUNNING_RPM) -> pd.Series:
+    """True where the engine has run without a break for at least ``settle_s`` seconds of this recording.
+
+    A start, a restart and the first row of a recording all begin the count; so does a time gap over MAX_GAP_S.
+    A missing rpm keeps the last known state. Without rpm or time every second is True: unknown is still judged
+    (REV-080: the charging voltage is not judged while the alternator is still bringing it up)."""
+    if "rpm" not in df or TIME_COL not in df or df.empty:
+        return pd.Series(True, index=df.index)
+    rpm, t = _signal(df, "rpm"), pd.to_numeric(df[TIME_COL], errors="coerce")
+    running = rpm.ge(running_rpm).where(rpm.notna()).ffill().fillna(True).astype(bool)
+    new_run = (running != running.shift()) | (t.diff() > MAX_GAP_S)
+    run_start = t.where(new_run).ffill()
+    return running & ((t - run_start) >= settle_s)
+
+
+def outside_model_conditions(df: pd.DataFrame, before_s: float, after_s: float,
+                             raised_rpm: float = RAISED_IDLE_RPM) -> np.ndarray:
+    """True for engine-off and raised-rpm-stationary seconds, and for ``before_s`` / ``after_s`` seconds around them.
+
+    The expected-vs-actual model learned from normal trips: it has no expected value for a switched-off engine or for
+    revving in place, and its rolling inputs still carry those seconds for a while after (REV-080). Unknown context
+    is never skipped."""
+    ctx = context_per_second(df, raised_rpm)
+    t = ctx[TIME_COL].to_numpy(dtype=float)
+    bad = ctx["context"].isin(OUT_OF_SCOPE).to_numpy() & np.isfinite(t)
+    if not bad.any():
+        return np.zeros(len(df), dtype=bool)
+    tb = np.sort(t[bad])
+    i = np.searchsorted(tb, t, side="right")
+    last = np.where(i > 0, tb[np.maximum(i - 1, 0)], -np.inf)
+    j = np.searchsorted(tb, t, side="left")
+    nxt = np.where(j < len(tb), tb[np.minimum(j, len(tb) - 1)], np.inf)
+    return ((t - last) <= after_s) | ((nxt - t) <= before_s)

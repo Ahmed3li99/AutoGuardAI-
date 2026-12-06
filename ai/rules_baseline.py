@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 
 from ai.events import Alert, segments, snapshot
+from core.analytics.context import engine_settled
 from core.schema import TIME_COL
 
 
@@ -103,7 +104,9 @@ def run_rules(df_1hz: pd.DataFrame, cfg: RuleConfig | None = None, origin: str =
              "coolant_temp_c", cfg.coolant_attention_c)
 
     if "control_module_voltage" in df_1hz and "rpm" in df_1hz:
-        v, running = df_1hz["control_module_voltage"], df_1hz["rpm"] > cfg.running_rpm
+        # REV-080: not in the first START_SETTLE_S of running, while the alternator is still bringing the charge up
+        v = df_1hz["control_module_voltage"]
+        running = (df_1hz["rpm"] > cfg.running_rpm) & engine_settled(df_1hz, running_rpm=cfg.running_rpm)
         warn = running & (v < cfg.charging_low_warning_v)
         att = running & (v < cfg.charging_low_attention_v) & ~warn
         emit(warn, "charging_voltage_low", "warning", ["control_module_voltage", "rpm"], cfg.voltage_min_duration_s,

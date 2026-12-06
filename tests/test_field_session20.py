@@ -156,3 +156,17 @@ def test_clean_scan_names_only_the_addresses_that_answered_rev047():
     named = verdict([], None, _stopped(answered))
     assert "addresses 7E8, 7E9 answered" in named["en_sub"] and named["scan_responders"] == ["7E8", "7E9"]
     assert named["level"] != "ok"
+
+
+def test_stuck_zero_fuel_is_judged_on_the_running_rows_only_rev081():
+    """Session 22 (6 Dec): 1156 fuel replies, all 0, but the battery test switched the engine off twice, so the
+    old check (engine running in EVERY row) never flagged it."""
+    from core.data_sources.obd_optional import _stuck_at_zero
+    running = pd.DataFrame({"rpm": 680.0, "fuel_level_pct": 0.0}, index=range(70))
+    off = pd.DataFrame({"rpm": 0.0, "fuel_level_pct": 0.0}, index=range(70, 90))
+    assert _stuck_at_zero(pd.concat([running.iloc[:40], off, running.iloc[40:]]), "fuel_level_pct")
+    long_off = pd.DataFrame({"rpm": 0.0, "fuel_level_pct": 0.0}, index=range(70, 110))
+    assert not _stuck_at_zero(pd.concat([running.iloc[:30], long_off]), "fuel_level_pct")   # 70 rows, 30 running
+    moved = running.copy()
+    moved.loc[5, "fuel_level_pct"] = 45.0
+    assert not _stuck_at_zero(pd.concat([moved, off]), "fuel_level_pct")                # one real reading: not stuck

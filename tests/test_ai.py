@@ -35,7 +35,8 @@ def test_rule_low_voltage_only_with_engine_running():
     rpm[150:] = 800
     alerts = run_rules(frame(control_module_voltage=v, rpm=rpm))
     assert [a.detector for a in alerts] == ["rule:charging_voltage_low"]
-    assert alerts[0].t_start_s == 150
+    from core.analytics.context import START_SETTLE_S
+    assert alerts[0].t_start_s == 150 + START_SETTLE_S        # REV-080: judged once the charge had time to come up
 
 
 def test_rules_configurable():

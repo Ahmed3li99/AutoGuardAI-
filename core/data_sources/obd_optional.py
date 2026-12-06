@@ -117,12 +117,15 @@ def _first_reply_hex(response) -> str | None:
 
 
 def _stuck_at_zero(df: pd.DataFrame, field: str) -> bool:
-    """True when every value of ``field`` is exactly 0 over at least a minute of rows while the engine ran.
-    Only used for the fuel level, where 0 % is the sender's empty end: the reading is kept, and flagged."""
+    """True when every value of ``field`` read while the engine ran is exactly 0, over at least a minute of such rows.
+    Rows with the engine off are left out, not counted against it: the guided battery test switches the engine off
+    on purpose (REV-081, session 22). Only used for the fuel level, where 0 % is the sender's empty end: the reading
+    is kept, and flagged."""
     if field not in df or "rpm" not in df:
         return False
     both = df[[field, "rpm"]].dropna()
-    return len(both) >= 60 and bool((both[field] == 0).all()) and bool((both["rpm"] >= RUNNING_RPM).all())
+    running = both[both["rpm"] >= RUNNING_RPM]
+    return len(running) >= 60 and bool((running[field] == 0).all())
 
 
 def _reply_state(r) -> str:
