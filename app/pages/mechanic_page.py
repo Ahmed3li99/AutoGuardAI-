@@ -7,10 +7,11 @@ model or a stopped chat server is said plainly and the evidence that exists is s
 from __future__ import annotations
 
 import html
+import os
 import threading
 from pathlib import Path
 
-from PySide6.QtCore import QObject, QRunnable, Qt, QThreadPool, Signal
+from PySide6.QtCore import QElapsedTimer, QObject, QRunnable, Qt, QThreadPool, QTimer, Signal
 from PySide6.QtWidgets import QCheckBox, QHBoxLayout, QPlainTextEdit, QScrollArea, QVBoxLayout, QWidget
 
 from app import theme
@@ -84,18 +85,67 @@ def load_models_for_measurement(questions: list[dict], build=None):
     return models, report
 
 
-def default_ask(complaint: str, session, vehicle: dict | None = None, history: list[dict] | None = None):
+_SERVER_LOCK = threading.Lock()      # the warm-up and a question must not both start the chat server
+
+
+def _ensure_server() -> None:
+    from ai.ollama_server import ensure_ollama
+    with _SERVER_LOCK:
+        ensure_ollama()      # starts the installed server, hidden, if it is down; if not, the reply says so
+
+
+def default_ask(complaint: str, session, vehicle: dict | None = None, history: list[dict] | None = None,
+                progress=None):
     """Load the local models once, then ask. Raises FileNotFoundError when they are not on this machine."""
     from ai.mechanic import ask_mechanic
-    from ai.ollama_server import ensure_ollama
     models = load_models()
-    ensure_ollama()          # starts the installed server, hidden, if it is down; if not, the reply says so
-    return ask_mechanic(complaint, models, session=session, vehicle=vehicle, history=history)
+    _ensure_server()
+    return ask_mechanic(complaint, models, session=session, vehicle=vehicle, history=history, progress=progress)
+
+
+def warm_up() -> None:
+    """Load what the first question needs while the owner is still typing: the search models and the chat model
+    (6 Dec 2026, owner's laptop: 7.5 s and 11.6 s of the first question's wait). Anything missing is left for the
+    question itself to report."""
+    from ai.complaint import warm_chat_model
+    try:
+        load_models()
+    except Exception:  # noqa: BLE001 - optional head start; the question reports a missing model plainly
+        return
+    _ensure_server()
+    warm_chat_model()
+
+
+class _WarmJob(QRunnable):
+    def run(self) -> None:
+        try:
+            warm_up()
+        except Exception:  # noqa: BLE001 - a failed head start must never break the page
+            pass
 
 
 class _Signals(QObject):
     done = Signal(object)
     failed = Signal(str)
+    step = Signal(str, object)
+
+
+def _takes_progress(ask) -> bool:
+    import inspect
+    try:
+        params = inspect.signature(ask).parameters
+    except (TypeError, ValueError):
+        return False
+    return "progress" in params or any(p.kind is p.VAR_KEYWORD for p in params.values())
+
+
+# What the owner sees while the reply is prepared: the steps ai.mechanic.ask_mechanic reports (PROGRESS_STEPS).
+WAIT_STEPS = (("understand", "بيفهم كلامك", "Understanding your words"),
+              ("search", "بيدوّر في حالات حقيقية شبهها", "Searching real cases like yours"),
+              ("rank", "بيرتّب الأسباب المحتملة", "Ranking the likely causes"),
+              ("urgency", "بيشوف الموضوع مستعجل ولا لأ", "Checking how urgent it is"),
+              ("write", "بيكتب الرد", "Writing the reply"))
+WORD_EVERY_MS = 7000
 
 
 class _AskJob(QRunnable):
@@ -107,7 +157,10 @@ class _AskJob(QRunnable):
 
     def run(self) -> None:
         try:
-            self.sig.done.emit(self.ask(self.complaint, self.session, vehicle=self.vehicle, history=self.history))
+            extra = ({"progress": lambda name, info=None: self.sig.step.emit(name, info)}
+                     if _takes_progress(self.ask) else {})
+            self.sig.done.emit(self.ask(self.complaint, self.session, vehicle=self.vehicle, history=self.history,
+                                        **extra))
         except ImportError as exc:
             # BGE-M3 runs on onnxruntime + tokenizers, which the EXE bundles (PyTorch is left out); say which
             # library is missing instead of a generic failure.
@@ -185,6 +238,31 @@ class MechanicPage(QWidget):
         row.addWidget(self.ask_btn)
         lay.addLayout(row)
 
+        # The wait, shown while the reply is prepared (owner, 6 Dec 2026: the reply takes long; show something
+        # while it loads): the real steps, the seconds so far, and a word from the workshop glossary.
+        self.wait = Card()
+        self.wait_title = h2(pick("الميكانيكي شغال على سؤالك", "The mechanic is working on your question"))
+        self.wait_steps = wrap("", 10.5)
+        self.wait_time = wrap("", 9.5, False, theme.MUTED)
+        self.wait_word = wrap("", 10.5)
+        for w in (self.wait_title, self.wait_steps, self.wait_time, self.wait_word):
+            self.wait.lay.addWidget(w)
+        self.wait.hide()
+        lay.addWidget(self.wait)
+        self._step, self._cases = "", None
+        self._clock = QElapsedTimer()
+        self._tick = QTimer(self)
+        self._tick.setInterval(1000)
+        self._tick.timeout.connect(self._render_wait)
+        self._word_timer = QTimer(self)
+        self._word_timer.setInterval(WORD_EVERY_MS)
+        self._word_timer.timeout.connect(self._next_word)
+        self._words: list[tuple[str, str]] = []
+        self._word_i = -1
+        # The real assistant: load the models while the owner types. Tests set AUTOGUARD_NO_WARMUP (tests/conftest.py).
+        if ask is None and not os.environ.get("AUTOGUARD_NO_WARMUP"):
+            QThreadPool.globalInstance().start(_WarmJob())
+
         self.answer = Card()
         self.answer_title = h2(pick("رد الميكانيكي", "Mechanic's reply"))
         # How urgent, decided by the cause ranking; stop_now is the one that must never be missed.
@@ -242,7 +320,60 @@ class MechanicPage(QWidget):
         self._job = _AskJob(self.ask, complaint, session, self._vehicle(), list(self._history))
         self._job.sig.done.connect(self._show)
         self._job.sig.failed.connect(self._fail)
+        self._job.sig.step.connect(self._on_step)
+        self._start_wait()
         QThreadPool.globalInstance().start(self._job)
+
+    # ---- the wait -----------------------------------------------------------------------------------------
+    def _start_wait(self) -> None:
+        self._step, self._cases = "", None
+        if not self._words:
+            import random
+
+            from ai.complaint import workshop_words
+            self._words = workshop_words()
+            random.shuffle(self._words)
+        self._clock.start()
+        self._next_word()
+        self._render_wait()
+        self.wait.show()
+        self._tick.start()
+        self._word_timer.start()
+
+    def _stop_wait(self) -> None:
+        self._tick.stop()
+        self._word_timer.stop()
+        self.wait.hide()
+
+    def _on_step(self, name: str, info) -> None:
+        self._step = name
+        if isinstance(info, dict) and "cases" in info:
+            self._cases = info["cases"]
+        self._render_wait()
+
+    def _next_word(self) -> None:
+        if not self._words:
+            self.wait_word.setText("")
+            return
+        self._word_i = (self._word_i + 1) % len(self._words)
+        term, meaning = self._words[self._word_i]
+        self.wait_word.setText(pick(f"كلمة من الورشة: «{html.escape(term)}» يعني {html.escape(meaning)}",
+                                    f"A workshop word: «{html.escape(term)}» means {html.escape(meaning)}"))
+
+    def _render_wait(self) -> None:
+        order = [s[0] for s in WAIT_STEPS]
+        now = order.index(self._step) if self._step in order else -1
+        lines = []
+        for i, (key, ar, en) in enumerate(WAIT_STEPS):
+            mark = "✓" if i < now else ("←" if i == now else "·")
+            text = pick(ar, en)
+            if key == "search" and i < now and self._cases:
+                text += pick(f": لقى {self._cases} حالات", f": found {self._cases} cases")
+            lines.append(f"{mark} {html.escape(text)}" if i != now else f"<b>{mark} {html.escape(text)}</b>")
+        self.wait_steps.setText("<br>".join(lines))
+        secs = int(self._clock.elapsed() / 1000) if self._clock.isValid() else 0
+        self.wait_time.setText(pick(f"عدّى {secs} ثانية. الرد بياخد عادةً من 20 لـ40 ثانية.",
+                                    f"{secs} s so far. A reply usually takes 20 to 40 seconds."))
 
     def send_answer(self) -> None:
         """Add the owner's answer to the conversation and ask again with it."""
@@ -267,6 +398,7 @@ class MechanicPage(QWidget):
                 "market": profile.get("market")}
 
     def _finish(self) -> None:
+        self._stop_wait()
         self._job = None
         self.ask_btn.setEnabled(True)
         self.status.hide()

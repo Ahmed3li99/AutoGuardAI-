@@ -210,3 +210,46 @@ def test_two_hold_outs_from_one_index_report_different_used_indexes_rev068():
     assert untouched.used_index_sha256() not in (a["used_index_sha256"], b["used_index_sha256"])
     untouched.index[3] *= -1                                                  # same ids, other vectors
     assert untouched.used_index_sha256() != _fake_case_model().used_index_sha256()
+
+
+def test_warming_the_chat_model_loads_it_and_never_raises(monkeypatch):
+    """6 Dec 2026: the first question spent 11.6 s loading qwen3:8b. An empty /api/generate request loads it."""
+    import io
+    import json
+    import urllib.error
+    import urllib.request
+
+    from ai import complaint
+    sent = []
+
+    class Reply(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def fake(req, timeout=None):
+        sent.append((req.full_url, json.loads(req.data)))
+        return Reply(b'{"done": true}')
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake)
+    assert complaint.warm_chat_model() is True
+    url, body = sent[0]
+    assert url.endswith("/api/generate") and body == {"model": complaint.CHAT_MODEL, "keep_alive": "15m"}
+
+    def refused(req, timeout=None):
+        raise urllib.error.URLError("connection refused")
+
+    monkeypatch.setattr(urllib.request, "urlopen", refused)
+    assert complaint.warm_chat_model() is False
+
+
+def test_workshop_words_have_a_meaning_and_a_missing_file_gives_none(tmp_path):
+    from ai.complaint import workshop_words
+    words = workshop_words()
+    assert len(words) > 100 and all(term and meaning for term, meaning in words)
+    f = tmp_path / "g.csv"
+    f.write_text("term_ar,english,kind,note\nكتاوت,fan switch,part,مفتاح المروحة\nمارش,starter,part,\n", encoding="utf-8")
+    assert workshop_words(f) == [("كتاوت", "مفتاح المروحة")]
+    assert workshop_words(tmp_path / "none.csv") == []

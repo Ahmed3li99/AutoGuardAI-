@@ -413,13 +413,16 @@ def app_ranker(models):
     return lambda msg: rank_causes(msg, variant=CAUSE_VARIANT, think=CAUSE_THINK, same=same)
 
 
+PROGRESS_STEPS = ("understand", "search", "rank", "urgency", "write")   # what ask_mechanic reports, in order
 SIMILAR_CASES = 5   # what every measurement used (experiments/eval_causes.py, eval_followup.py, dev_urgency.py)
 
 
 def ask_mechanic(complaint: str, models, session=None, chat=ollama_chat, k_similar: int = SIMILAR_CASES,
                  answer_chat=None, ranker=None, vehicle: dict | None = None,
-                 history: list[dict] | None = None, urgency_judge=None) -> MechanicAnswer:
+                 history: list[dict] | None = None, urgency_judge=None, progress=None) -> MechanicAnswer:
     """``models`` is ai.complaint.AveragedComplaintModel (or anything with top/similar). ``chat`` translates;
+    ``progress(step, info)``: told as each step starts (PROGRESS_STEPS, in order), so the page can show the wait;
+    it changes nothing in the reply.
     ``answer_chat`` writes the reply (thinking mode by default; the same as ``chat`` when a test passes one).
     ``history``: earlier turns of this conversation, [{"question": ..., "answer": ...}], oldest first.
     ``urgency_judge(message) -> level``: decides urgency (ai.causes.judge_urgency in the app); without one, the
@@ -431,7 +434,9 @@ def ask_mechanic(complaint: str, models, session=None, chat=ollama_chat, k_simil
         urgency_judge = judge_urgency
     if ranker is None and chat is ollama_chat:
         ranker = app_ranker(models)
+    step = progress or (lambda name, info=None: None)
     evidence = session_evidence(session)
+    step("understand")
     try:
         translation = translate_complaint(complaint, chat=chat)
     except OSError:
@@ -444,6 +449,7 @@ def ask_mechanic(complaint: str, models, session=None, chat=ollama_chat, k_simil
             answers_en.append(None)
     # The owner's answers sharpen the search for the system, the cases and the patterns too.
     query = " ".join([translation or complaint, *[a or t["answer"] for a, t in zip(answers_en, history)]])
+    step("search")
     systems = models.top(query, 3)
     similar = models.similar(query, k_similar)
     sources = [c["link"] for c in similar] + ([DTC_SOURCE] if evidence.get("codes") else [])
@@ -477,11 +483,13 @@ def ask_mechanic(complaint: str, models, session=None, chat=ollama_chat, k_simil
     if history:
         message += "\n" + "\n".join(history_lines(history, answers_en))
     ranked = {"facts": [], "causes": [], "question": "", "urgency": ""}
+    step("rank", {"cases": len(similar)})
     try:
         if ranker is not None:
             ranked = ranker(message)
     except OSError:
         pass
+    step("urgency")
     try:
         judged = urgency_judge(message) if urgency_judge is not None else ""
         if judged:                      # the separate question decides; the ranker's level is only a fallback
@@ -528,6 +536,7 @@ def ask_mechanic(complaint: str, models, session=None, chat=ollama_chat, k_simil
     if names:   # 5 Dec 2026: «radiator» came back as «المكثف» (the A/C condenser)
         message += ("\nEgyptian names of the parts named here (use these words): "
                     + "; ".join(f"{en} = {ar}" for en, ar in names))
+    step("write")
     try:
         reply = answer_chat([{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": message}])
         if needs_rewrite(reply):   # wrong language or missing parts: one rewrite pass, reasoning unchanged

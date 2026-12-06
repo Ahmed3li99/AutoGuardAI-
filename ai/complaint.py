@@ -179,6 +179,34 @@ def ollama_chat(messages: list[dict], model: str = CHAT_MODEL, timeout: float = 
     raise OSError("unreachable")  # pragma: no cover - the loop returns or raises
 
 
+def warm_chat_model(model: str = CHAT_MODEL, keep_alive: str = "15m", timeout: float = 180.0) -> bool:
+    """Load the chat model into memory before the first question: Ollama loads a model on a /api/generate request
+    with no prompt, and keeps it for ``keep_alive``. Measured 6 Dec 2026 on the owner's laptop: the first question
+    spent 11.6 s loading qwen3:8b. True when the server answered; False when it did not. Never raises."""
+    import json
+    import urllib.request
+    body = json.dumps({"model": model, "keep_alive": keep_alive}).encode("utf-8")
+    req = urllib.request.Request(f"{OLLAMA_URL}/api/generate", data=body, headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as reply:
+            reply.read()
+        return True
+    except (OSError, ValueError):
+        return False
+
+
+def workshop_words(path: Path = GLOSSARY_CSV) -> list[tuple[str, str]]:
+    """(Egyptian workshop word, its meaning in Arabic) from the street glossary, for the mechanic page's wait.
+    Rows without a meaning are left out; a missing file gives an empty list."""
+    import csv
+    try:
+        with open(path, encoding="utf-8-sig", newline="") as fh:
+            return [(r["term_ar"].strip(), r["note"].strip()) for r in csv.DictReader(fh)
+                    if (r.get("term_ar") or "").strip() and (r.get("note") or "").strip()]
+    except (OSError, KeyError, csv.Error):
+        return []
+
+
 def translate_complaint(text: str, chat=ollama_chat) -> str:
     """Egyptian Arabic car complaint -> plain English, every symptom kept and nothing added."""
     return chat([{"role": "system", "content": translation_system_prompt()}, {"role": "user", "content": text}])

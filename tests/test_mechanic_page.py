@@ -318,3 +318,84 @@ def test_tab_leaves_the_text_boxes_instead_of_typing_a_tab_t17(tmp_path, qtbot):
     """T17 condition 3: a keyboard user must be able to Tab out of the complaint and answer boxes."""
     page = _page(tmp_path, qtbot, lambda text, session, **kw: _answer())
     assert page.text.tabChangesFocus() and page.answer_box.tabChangesFocus()
+
+
+def test_the_wait_shows_the_real_steps_the_seconds_and_a_workshop_word(tmp_path, qtbot):
+    """Owner, 6 Dec 2026: «حطي ايي حاجه … مسليه لحد ما التحميل بتاع الرد يخلص». The wait shows the steps
+    ask_mechanic reports, the cases found, the seconds so far and a glossary word; it goes away with the reply."""
+    import threading
+    release = threading.Event()
+
+    def ask(text, session, progress=None, **kw):
+        progress("understand")
+        progress("search")
+        progress("rank", {"cases": 5})
+        release.wait(10)
+        return _answer()
+
+    page = _page(tmp_path, qtbot, ask)
+    page.text.setPlainText("الحرارة بتعلى في الزحمة")
+    page.submit()
+    try:
+        qtbot.waitUntil(lambda: "<b>← " in page.wait_steps.text(), timeout=5000)
+        steps = page.wait_steps.text()
+        assert not page.wait.isHidden() and not page.ask_btn.isEnabled()
+        assert "✓ بيفهم كلامك" in steps and "لقى 5 حالات" in steps and "<b>← بيرتّب الأسباب المحتملة</b>" in steps
+        assert "· بيكتب الرد" in steps                                   # not reached yet
+        assert "ثانية" in page.wait_time.text()
+        word = page.wait_word.text()
+        assert word.startswith("كلمة من الورشة: «") and "» يعني " in word
+        page._next_word()
+        assert page.wait_word.text() != word                             # the word changes
+    finally:
+        release.set()
+    qtbot.waitUntil(lambda: not page.answer.isHidden() and page.ask_btn.isEnabled(), timeout=5000)
+    assert page.wait.isHidden() and not page._tick.isActive() and not page._word_timer.isActive()
+
+
+def test_an_ask_without_progress_still_works_and_the_wait_still_goes_away(tmp_path, qtbot):
+    page = _page(tmp_path, qtbot, lambda text, session, vehicle=None, history=None: _answer())
+    page.text.setPlainText("الحرارة بتعلى")
+    page.submit()
+    qtbot.waitUntil(lambda: not page.answer.isHidden() and page.ask_btn.isEnabled(), timeout=5000)
+    assert page.wait.isHidden() and page.reply_lbl.text().startswith("الأسباب المحتملة")
+
+
+def test_the_models_load_while_the_owner_types_only_in_the_real_assistant(tmp_path, qtbot, monkeypatch):
+    """The head start runs for the real assistant (no ask given), never with a test's ask or with
+    AUTOGUARD_NO_WARMUP set; a missing model is left for the question to report."""
+    from PySide6.QtCore import QRunnable
+
+    from app.pages import mechanic_page
+    started = []
+
+    class Recorder(QRunnable):
+        def run(self):
+            started.append(1)
+
+    monkeypatch.setattr(mechanic_page, "_WarmJob", Recorder)
+    _page(tmp_path, qtbot, lambda *a, **k: _answer())
+    page = mechanic_page.MechanicPage(AppState(Repository(connect(tmp_path / "w.sqlite3"))))   # env set: no start
+    qtbot.addWidget(page)
+    mechanic_page.QThreadPool.globalInstance().waitForDone(5000)
+    assert started == []
+    monkeypatch.delenv("AUTOGUARD_NO_WARMUP")
+    real = mechanic_page.MechanicPage(AppState(Repository(connect(tmp_path / "r.sqlite3"))))
+    qtbot.addWidget(real)
+    mechanic_page.QThreadPool.globalInstance().waitForDone(5000)
+    assert started == [1]
+
+    calls = []
+    monkeypatch.setattr(mechanic_page, "_ensure_server", lambda: calls.append("server"))
+    monkeypatch.setattr("ai.complaint.warm_chat_model", lambda: calls.append("chat") or True)
+    monkeypatch.setattr(mechanic_page, "load_models", lambda: calls.append("models"))
+    mechanic_page.warm_up()
+    assert calls == ["models", "server", "chat"]
+    calls.clear()
+
+    def missing():
+        raise FileNotFoundError("local models not downloaded")
+
+    monkeypatch.setattr(mechanic_page, "load_models", missing)
+    mechanic_page.warm_up()
+    assert calls == []

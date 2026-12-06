@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 os.environ["HF_HUB_OFFLINE"] = "1"
 os.environ["TRANSFORMERS_OFFLINE"] = "1"
+os.environ["AUTOGUARD_NO_WARMUP"] = "1"     # the mechanic page must not load the real models in a test
 
 SAMPLE = ROOT / "data" / "sample"
 

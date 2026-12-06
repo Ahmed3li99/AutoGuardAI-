@@ -176,8 +176,14 @@ CORE_STOP_NOW = [
 # once or smoke stay stop_now, since an intermittent fault there is still the danger. A heat that is over is not
 # dropped either: the assistant raises it to "soon" (ai.mechanic), never lower.
 _TRANSIENT_RULES = ("gearbox overheating", "temperature in the red")
-_NOW_NORMAL = re.compile(r"(دلوقتي|حاليا|النهارده|الوقتي)\s*(\S+\s+){0,2}(طبيعي|تمام|كويس|عادي|مظبوط|علي ?النص|نزلت|رجعت)"
-                         r"|(رجعت|بقت|نزلت|هديت)\s*(\S+\s+){0,1}(لل|ال)?(طبيعي|تمام|عادي|النص)")
+# Consume from the end of the heat report. Skipping arbitrary words here can
+# assign a different component's normal reading to the overheating component.
+_NOW_NORMAL = re.compile(
+    r"[\s،,]*(?:(?:امبارح|الصبح|جدا|بس|لكن)[\s،,]+)*و?"
+    r"(?:(?:دلوقتي|حاليا|النهارده|الوقتي)\s+|(?=رجعت|بقت|نزلت|هديت))"
+    r"(?:(?:رجعت|بقت|نزلت|هديت)\s+)?(?:لل|ال)?"
+    r"(?:طبيعيه?|تمام|كويسه?|عاديه?|مظبوطه?|علي ?النص|نص)\b"
+)
 # Anything after «it is normal now» that brings the heat back keeps it a danger: «… ودلوقتي طبيعية بس بتعلى تاني».
 _STILL_THERE = ("بس", "لكن", "تاني", "لسه", "بترجع", "بيرجع", "بتعلي", "بيعلي", "ساعات", "احيانا", "كل شويه")
 
@@ -187,7 +193,7 @@ def _over_now(text: str, end: int) -> bool:
     that bringing it back."""
     rest = text[end:]
     sentence = rest[:next((i for i, ch in enumerate(rest) if ch in ".!؟?\n"), len(rest))]
-    now = _NOW_NORMAL.search(sentence)
+    now = _NOW_NORMAL.match(sentence)
     if now is None:
         return False
     tail = " ".join(sentence[now.end():].split())

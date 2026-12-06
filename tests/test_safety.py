@@ -217,6 +217,9 @@ def test_a_heat_that_was_high_and_is_normal_now_is_soon_not_stop_now_or_routine_
         assert core_stop_now(text) == [] and core_resolved(text) == [rule], text
         assert urgency(text) == "soon", text
     still = {"حرارة الفتيس كانت عالية امبارح ودلوقتي طبيعية بس بتعلى تاني": "gearbox overheating",
+             "حرارة الفتيس عالية دلوقتي وحرارة الموتور دلوقتي طبيعية": "gearbox overheating",
+             "حرارة الموتور في الأحمر وحرارة الفتيس رجعت طبيعية": "temperature in the red",
+             "الفتيس سخن والعربية دلوقتي ماشية كويس": "gearbox overheating",
              "حرارة الفتيس عالية ودلوقتي طبيعية ساعات وساعات لا": "gearbox overheating",
              "لمبة الزيت نورت امبارح ودلوقتي طفت وكله تمام": "oil pressure light",
              "حرارة الفتيس عالية دلوقتي": "gearbox overheating",

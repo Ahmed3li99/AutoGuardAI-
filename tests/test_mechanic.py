@@ -102,6 +102,23 @@ def test_reply_is_built_only_from_the_evidence_sent():
     assert ans.sources[0] == "https://mechanics.stackexchange.com/q/1"
 
 
+def test_progress_reports_each_step_in_order_and_changes_nothing():
+    """Owner, 6 Dec 2026: show the wait while the reply is prepared. The steps come in order, the search step's
+    count follows, and the reply is the same with or without someone listening."""
+    from ai.mechanic import PROGRESS_STEPS
+
+    def chat(messages):
+        return "Translated" if "translate" in messages[0]["content"].lower() else "الأسباب المحتملة: مروحة"
+
+    seen = []
+    told = ask_mechanic("الحرارة بتعلى في الزحمة", FakeModels(), chat=chat,
+                        progress=lambda step, info=None: seen.append((step, info)))
+    alone = ask_mechanic("الحرارة بتعلى في الزحمة", FakeModels(), chat=chat)
+    assert [s for s, _ in seen] == list(PROGRESS_STEPS)
+    assert dict(seen)["rank"] == {"cases": len(told.similar)} and told.similar
+    assert told.reply == alone.reply and told.urgency == alone.urgency
+
+
 def test_chat_down_returns_evidence_and_says_why_without_inventing_a_reply():
     def down(messages):
         raise urllib.error.URLError("connection refused")
