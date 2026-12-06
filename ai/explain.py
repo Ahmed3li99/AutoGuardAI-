@@ -448,6 +448,9 @@ _SCAN_STATUS = {
     "failed": ("فشل الطلب", "the request failed"),
     "unsupported": ("غير مدعوم من المحوّل أو العربية", "not supported by the adapter or car"),
     "not_run": ("لم يُجرَ لعدم وجود اتصال", "not run: no connection"),
+    # REV-010: a sidecar field that is missing or malformed is not an empty result
+    "damaged": ("بياناته المحفوظة في ملف الفحص المرافق تالفة أو ناقصة، فالنتيجة غير معروفة",
+                "its saved data in the companion scan file is damaged or missing, so the result is unknown"),
 }
 _MODULES = {"engine": ("المحرك", "engine"), "transmission": ("الفتيس", "transmission")}
 
@@ -697,6 +700,8 @@ _OBD_LINK_REASONS = {
     "no_identity": ("ملف الفحص المرافق قديم ولا يحمل بصمة التسجيل، فلم يُربط به. نتيجة الأكواد واللمبة غير معروفة.",
                     ("The companion scan file predates recording fingerprints and was not linked. The codes and "
                      "MIL are unknown.")),
+    "scan_damaged": ("ملف الفحص المرافق لا يحمل نتيجة فحص أكواد مقروءة، فنتيجة الأكواد واللمبة غير معروفة.",
+                     "The companion scan file holds no readable code scan, so the codes and MIL are unknown."),
     "mismatch": ("ملف الفحص المرافق لا يطابق بيانات هذا التسجيل، فلم يُربط به. نتيجة الأكواد واللمبة غير معروفة.",
                  ("The companion scan file does not match this recording's data and was not linked. The codes "
                   "and MIL are unknown.")),
@@ -730,6 +735,8 @@ def diagnostic_summary(session: NormalizedSession, language: str) -> str:
                          f"The {kind}-code scan was incomplete: {reason[1]}.")
     mil = scan.get("mil")
     mil_text = {True: ("مضاءة", "on"), False: ("مطفأة", "off")}.get(mil, ("غير معروفة", "unknown"))
+    if mil is None and scan.get("mil_status") == "damaged":       # REV-010: damaged is not the same as unread
+        mil_text = ("غير معروفة لأن قيمتها المحفوظة تالفة", "unknown: the saved value is damaged")
     tail = [("لمبة المحرك: " if ar else "MIL: ") + (mil_text[0] if ar else mil_text[1]),
             scan.get("source"), scan.get("scanned_at")]
     return "\n".join(lines + [" · ".join(filter(None, tail))])
