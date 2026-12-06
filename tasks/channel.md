@@ -50,6 +50,7 @@ py -3 tools/channel.py close MSG-001 claude
 
 | الكاتب | الملفات | المهمة | منذ |
 | --- | --- | --- | --- |
+| claude | PROJECT_STATE.md, docs/DELIVERY-AR.md | build 9 (d25e7bf1) | 2026-12-07 00:59 |
 
 ## الرسائل
 
