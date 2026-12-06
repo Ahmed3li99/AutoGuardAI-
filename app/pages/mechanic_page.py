@@ -331,10 +331,13 @@ class MechanicPage(QWidget):
                 source = pick("ملف مستورد، ومش متأكدين إنه عربيتك", "an imported file, not confirmed as your car")
             scan = {"complete": pick("كامل", "complete"), "incomplete": pick("ناقص", "incomplete"),
                     "not_run": pick("ما اتعملش", "not run")}.get(ev.get("scan"), pick("غير معروف", "unknown"))
+            # REV-047: the scan's reach comes from the evidence (ai.explain.scan_scope_text), never assumed here.
+            scope = pick(ev.get("scan_scope_ar", ""), ev.get("scan_scope", "")) if ev.get("scan") != "not_run" else ""
             self.note_lbl.setText(pick(f"البيانات المستخدمة: {source}، بتاريخ {ev.get('recorded_at')}. الأكواد: {codes}، "
-                                       f"والفحص {scan}، وده بيغطي المحرك والفتيس بس.",
+                                       f"والفحص {scan}.",
                                        f"Data used: {source}, recorded {ev.get('recorded_at')}. Codes: {codes}; scan "
-                                       f"{scan}, covering engine and transmission only.")
+                                       f"{scan}.")
+                                  + (" " + scope if scope else "")
                                   + (pick(f" ومعاها نتيجة {len(ev['guided_tests'])} من اختبارات العربية واقفة.",
                                           f" With {len(ev['guided_tests'])} parked test result(s).")
                                      if ev.get("guided_tests") else ""))

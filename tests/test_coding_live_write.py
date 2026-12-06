@@ -120,8 +120,8 @@ def garage():
 
     class Garage:
         def __init__(self) -> None:
-            self.car_a = FakeCar(_module(b"SN-A", b"TESTVIN0000000001"))
-            self.car_b = FakeCar(_module(b"SN-B", b"TESTVIN0000000002"))
+            self.car_a = FakeCar(_module(b"SN-A", b"TESTCAR0000000001"))
+            self.car_b = FakeCar(_module(b"SN-B", b"TESTCAR0000000002"))
             self.holder = {"car": self.car_a}
 
         def line(self) -> Elm327Transport:
@@ -236,7 +236,7 @@ def test_live_write_needs_a_backup_that_reads_back_and_holds_no_raw_identity(gar
     text = (tmp_path / res["backup_path"].split("\\")[-1].split("/")[-1]).read_text(encoding="utf-8")
     saved = json.loads(text)
     assert saved["original_hex"] == "00" and len(saved["identity_fingerprint"]) == 16
-    assert "TESTVIN" not in text and "SN-A" not in text
+    assert "TESTCAR" not in text and "SN-A" not in text
 
 
 def test_unanswered_write_is_read_back_and_never_resent(garage, tmp_path, monkeypatch):
@@ -253,7 +253,7 @@ def test_unanswered_write_is_read_back_and_never_resent(garage, tmp_path, monkey
 
 def test_refused_write_reads_back_the_original(tmp_path, monkeypatch):
     monkeypatch.setattr(executor, "SETTLE_WAIT_S", 0.0)
-    locked = _module(b"SN-A", b"TESTVIN0000000001")
+    locked = _module(b"SN-A", b"TESTCAR0000000001")
     locked.requires_security_dids = {0x0101}
     sim = SimulatedUdsTransport([locked])
     prep = prepare_uds_action(sim, _spec(), "on", is_live_hardware=True)
@@ -267,7 +267,7 @@ def test_unknown_state_when_nothing_can_be_read_after_the_error(tmp_path, monkey
     from app.personal.uds_client import UdsClient
 
     monkeypatch.setattr(executor, "SETTLE_WAIT_S", 0.0)
-    sim = SimulatedUdsTransport([_module(b"SN-A", b"TESTVIN0000000001")])
+    sim = SimulatedUdsTransport([_module(b"SN-A", b"TESTCAR0000000001")])
     prep = prepare_uds_action(sim, _spec(), "on", is_live_hardware=True)
 
     def drop(*_a):
@@ -315,9 +315,40 @@ def test_a_module_that_cannot_be_told_apart_is_refused_on_a_real_car(garage):
     assert car.changes() == []
 
 
+@pytest.mark.parametrize("vin", [b"AB", b"AB" + b"\x00" * 15, b"TESTCAR000000001", b"TESTCAR00000000012",
+                                 b"TESTVIN0000000001", b"testcar0000000001", b"TESTCAR-000000001"])
+def test_a_vin_that_is_not_a_17_character_iso_vin_does_not_identify_a_module(garage, vin):
+    """Codex (REV-039, MSG-037): a two-character VIN with a matching software version was accepted. A VIN from
+    the module or from the engine module must be 17 ISO 3779 characters (no I, O or Q); anything else is
+    refused at the preview, with nothing sent."""
+    module = _plain_module()
+    module.dids[0xF190] = vin
+    garage.holder["car"] = car = FakeCar(module, _engine(vin))
+    with pytest.raises(TargetMismatchError, match="رقم يميزها"):
+        prepare_uds_action(garage.line(), _spec(), "on", is_live_hardware=True)
+    assert car.changes() == []
+
+
+def test_a_real_shaped_vin_with_repeated_digits_still_identifies_the_car(garage, tmp_path):
+    """Zeros and repeated characters are normal inside a VIN; only the shape is checked, not the check digit."""
+    garage.holder["car"] = car = FakeCar(_plain_module(), _engine(b"KMHAA00000A000000"))
+    prep = prepare_uds_action(garage.line(), _spec(), "on", is_live_hardware=True)
+    res = execute_uds_action(garage.line(), prep, prep.token, backup_dir=tmp_path)
+    assert (res["write_status"], res["readback_ok"], car.value()) == ("ok", True, b"\x01")
+
+
+def test_a_short_serial_number_does_not_identify_a_module(garage):
+    module = _plain_module()
+    module.dids[0xF18C] = b"A1"
+    garage.holder["car"] = car = FakeCar(module)
+    with pytest.raises(TargetMismatchError, match="رقم يميزها"):
+        prepare_uds_action(garage.line(), _spec(), "on", is_live_hardware=True)
+    assert car.changes() == []
+
+
 def test_twin_modules_are_told_apart_by_the_cars_vin(garage, tmp_path):
-    car_a = FakeCar(_plain_module(), _engine(b"TESTVIN0000000001"))
-    car_b = FakeCar(_plain_module(), _engine(b"TESTVIN0000000002"))
+    car_a = FakeCar(_plain_module(), _engine(b"TESTCAR0000000001"))
+    car_b = FakeCar(_plain_module(), _engine(b"TESTCAR0000000002"))
     garage.holder["car"] = car_a
     prep = prepare_uds_action(garage.line(), _spec(), "on", is_live_hardware=True)
 

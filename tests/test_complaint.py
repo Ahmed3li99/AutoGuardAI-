@@ -185,6 +185,20 @@ def test_held_out_questions_leave_the_case_index_by_id_title_or_near_text_rev068
     assert [c["id"] for c in model.similar("Brakes squeal. ", 3)] == ["5"]     # the question no longer finds itself
 
 
+def test_question_fingerprint_follows_what_the_questions_say_rev072():
+    """Codex REV-072: with id 99, changing the title from fan to oil gave the same questions_sha256 although a
+    different number of cases left the index. The fingerprint now covers every field; order does not matter."""
+    from ai.complaint import questions_content_sha256
+    fan = {"id": "99", "title": "Radiator fan never turns on", "body": "Temp climbs in traffic"}
+    oil = {**fan, "title": "Oil pressure light flickers"}
+    assert questions_content_sha256([fan]) != questions_content_sha256([oil])
+    assert questions_content_sha256([fan, BRAKES]) == questions_content_sha256([BRAKES, fan])
+    assert questions_content_sha256([fan]) != questions_content_sha256([{**fan, "body": "Temp climbs on the highway"}])
+    a, b = _fake_case_model().hold_out([fan]), _fake_case_model().hold_out([oil])
+    assert a["question_ids_sha256"] == b["question_ids_sha256"]                # same id
+    assert a["questions_sha256"] != b["questions_sha256"]                      # different question
+
+
 def test_two_hold_outs_from_one_index_report_different_used_indexes_rev068():
     """Codex, MSG-039: the file fingerprint alone was the same for different remaining cases."""
     first, second = _fake_case_model(), _fake_case_model()

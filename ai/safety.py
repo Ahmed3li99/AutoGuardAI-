@@ -126,12 +126,15 @@ def affirmed(text: str, start: int, end: int) -> bool:
 _NOT = r"(?<!مش )(?<!مش في )(?<!مش علي )"
 _LIGHT = r"(لمب[هة]|نور|علام[هة]|اشار[هة])"
 _RED = r"(ال)?(حمرا|حمراء|احمر)"
+_GEARBOX = r"(ال|لل)?(فتيس|قير|نقلات|جير)"
+_HOT = r"(عالي[هة]?|مرتفع[هة]?|زايد[هة]?|زياد[هة]|(في\s*)?(ال)?احمر|علي ?الاخر)"
 CORE_STOP_NOW = [
     # «علامة إبريق الزيت الحمرا»: up to two words between the light and «الزيت», but never the service reminder
     # («لمبة تغيير الزيت», «ميعاد الزيت»).
     ("oil pressure light", _LIGHT + r"\s*(?:(?!تغيير|ميعاد|صيان)\S+\s+){0,2}(ضغط\s*)?(ال)?زيت(?!\s*(تغيير|ميعاد))"
                            r"|ضغط\s*(ال)?زيت\s*(\S+\s+){0,2}" + _NOT + r"(واطي|وقع|نازل|نزل|قليل|ضعيف|صفر|بيقع)"),
-    ("temperature in the red", r"(الحراره|العداد|المؤشر)\S*\s*(\S+\s+){0,3}" + _NOT
+    # «حرارة الموتور في الأحمر» has no «ال» on the heat word; it was missed until 6 Dec 2026 (found with REV-075).
+    ("temperature in the red", r"((ال)?حراره(?!\s*" + _GEARBOX + r")|العداد|المؤشر)\S*\s*(\S+\s+){0,3}" + _NOT
                                + r"((لل|ال)?احمر|علي ?الاخر|غليان|بتغلي|بيغلي)"
                                r"|المي[هة]\s*(بتغلي|بتفور)|بخار\s*(\S+\s+){0,2}(طالع|بيطلع)"),
     ("brakes not holding", (r"الفرامل\s*(مش|ما)\s*(ماسك|بتمسك|شغال)"
@@ -153,22 +156,68 @@ CORE_STOP_NOW = [
                            r"|(فرقع[هة]|انفجار)\s*(\S+\s+){0,4}(ال)?(كاوتش|فرد[هة]|عجل[هة])")),
     ("engine died while driving", (r"(فصلت|فصل|طفت|طفي|سكت|وقفت)\s*(مني\s*)?فجا[هة]"
                                   r"|(الموتور|العربي[هة])\s*(فصل|فصلت|طفي|طفت|سكت)\s*(\S+\s+){0,2}(وانا|وهي)\s*ماشي")),
-    ("gearbox overheating", (r"(حرار[هة]|سخون[هة])\s*(\S+\s+){0,3}(ال|لل)?(فتيس|قير|نقلات|جير)"
-                            r"|(ال|لل)?(فتيس|قير|نقلات|جير)\s*(\S+\s+){0,4}(حرار[هة]|سخون[هة]|(ال)?احمر)")),
+    # REV-075: the gearbox's temperature named alone («حرارة الفتيس طبيعية») is a reading, not a danger. The rule
+    # needs the heat said to be high, a gearbox that overheats, or its warning light on.
+    ("gearbox overheating", (r"(حرار[هة]|سخون[هة])\s*" + _GEARBOX + r"\s*(\S+\s+){0,1}" + _NOT + _HOT
+                            + r"|(حرار[هة]|سخون[هة])\s*" + _NOT + _HOT + r"\s*(في\s*)?" + _GEARBOX
+                            + r"|" + _GEARBOX + r"\s*(\S+\s+){0,4}(حرار|سخون)\S*(?!\s*(ال)?(موتور|محرك|مي[هة]|جو))"
+                            + r"\s*(\S+\s+){0,1}" + _NOT + _HOT
+                            + r"|" + _GEARBOX + r"\s*(\S+\s+){0,1}" + _NOT + r"(سخن|سخنت|بيسخن|مسخن|ولع|مولع)"
+                            + r"|" + _LIGHT + r"\s*(\S+\s+){0,2}(حرار[هة]|سخون[هة])\s*" + _GEARBOX
+                            + r"\s*(\S+\s+){0,1}" + _NOT + r"(ولعت|نورت|منور[هة]|طلعت|ظهرت|شغال[هة])")),
     ("the car says do not drive", r"(ما ?تسوقش|متسوقش|لا تقد|لا تقود|ممنوع القياد[هة]|do not drive)"),
     ("coolant leaking fast", (r"(بينقط|بتنقط|نازل|بيخر)\s*(\S+\s+){0,4}بغزار[هة]|بغزار[هة]\s*(\S+\s+){0,3}(علي الارض|تحت)"
                              r"|(القرب[هة]|الرديتير)\s*(\S+\s+){0,2}(فاضي[هة]|فضيت|نشفت)")),
 ]
 
 
+# REV-075 (Codex, MSG-049): «حرارة الفتيس كانت عالية امبارح ودلوقتي طبيعية» is a heat that came and went, not one
+# present now. Only the two temperature rules can be "over": a light that came on and went off, brakes that failed
+# once or smoke stay stop_now, since an intermittent fault there is still the danger. A heat that is over is not
+# dropped either: the assistant raises it to "soon" (ai.mechanic), never lower.
+_TRANSIENT_RULES = ("gearbox overheating", "temperature in the red")
+_NOW_NORMAL = re.compile(r"(دلوقتي|حاليا|النهارده|الوقتي)\s*(\S+\s+){0,2}(طبيعي|تمام|كويس|عادي|مظبوط|علي ?النص|نزلت|رجعت)"
+                         r"|(رجعت|بقت|نزلت|هديت)\s*(\S+\s+){0,1}(لل|ال)?(طبيعي|تمام|عادي|النص)")
+# Anything after «it is normal now» that brings the heat back keeps it a danger: «… ودلوقتي طبيعية بس بتعلى تاني».
+_STILL_THERE = ("بس", "لكن", "تاني", "لسه", "بترجع", "بيرجع", "بتعلي", "بيعلي", "ساعات", "احيانا", "كل شويه")
+
+
+def _over_now(text: str, end: int) -> bool:
+    """The danger matched before ``end`` is said, later in the same sentence, to be normal now, with nothing after
+    that bringing it back."""
+    rest = text[end:]
+    sentence = rest[:next((i for i, ch in enumerate(rest) if ch in ".!؟?\n"), len(rest))]
+    now = _NOW_NORMAL.search(sentence)
+    if now is None:
+        return False
+    tail = " ".join(sentence[now.end():].split())
+    return not any(w in tail for w in _STILL_THERE)
+
+
+def _core_matches(text: str) -> tuple[list[str], list[str]]:
+    """(present now, over now): core rules the owner's words state as a symptom present now, and temperature
+    rules said to have been high and to be normal now."""
+    norm = normalise_ar(text)
+    hits, over = [], []
+    for name, pattern in CORE_STOP_NOW:
+        said = [m for m in re.finditer(pattern, norm) if affirmed(norm, m.start(), m.end())]
+        if not said:
+            continue
+        if name in _TRANSIENT_RULES and all(_over_now(norm, m.end()) for m in said):
+            over.append(name)
+        else:
+            hits.append(name)
+    return hits, over
+
+
 def core_stop_now(text: str) -> list[str]:
     """Names of the core stop-now rules the owner's words trigger as a symptom present now (REV-061 context)."""
-    norm = normalise_ar(text)
-    hits = []
-    for name, pattern in CORE_STOP_NOW:
-        if any(affirmed(norm, m.start(), m.end()) for m in re.finditer(pattern, norm)):
-            hits.append(name)
-    return hits
+    return _core_matches(text)[0]
+
+
+def core_resolved(text: str) -> list[str]:
+    """Temperature rules the owner says were high before and are normal now (REV-075): at least "soon"."""
+    return _core_matches(text)[1]
 
 
 def most_severe(*levels: str) -> str:

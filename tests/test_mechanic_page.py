@@ -275,6 +275,45 @@ def test_no_codes_reads_none_only_after_a_complete_scan_rev069(tmp_path, qtbot):
         set_lang(before)
 
 
+def test_scan_note_names_only_the_modules_that_answered_rev047(tmp_path, qtbot):
+    """REV-047 (MSG-037): the screen said a clean scan «بيغطي المحرك والفتيس بس» with no answering module recorded.
+    From the session to the screen: the note carries the evidence's scope, and names addresses only when recorded."""
+    import numpy as np
+    import pandas as pd
+
+    from ai.mechanic import session_evidence
+    from app.i18n import lang, set_lang
+    from core.schema import DataOrigin, NormalizedSession, SessionMetadata, TimeBasis
+
+    def evidence(scan):
+        data = pd.DataFrame({"t_s": np.arange(30.0), "speed_kmh": 0.0, "rpm": 750.0})
+        return session_evidence(NormalizedSession(data, SessionMetadata(
+            "obd:COM5", DataOrigin.LIVE_OBD, TimeBasis.RELATIVE_RECORDED, diagnostic_scan=scan)))
+
+    silent = {"status": "ok", "codes": [], "pending": {"status": "ok", "codes": []}, "mil": False}
+    answered = {**silent, "requests": {"03": {"replies": [{"tx_id": "7E8", "raw": "43 00"}]}}}
+    before = lang()
+    try:
+        for language in ("ar", "en"):
+            set_lang(language)
+            for scan, named in ((silent, None), (answered, "7E8")):
+                ans = _answer()
+                ans.evidence = evidence(scan)
+                page = _page(tmp_path, qtbot, lambda text, session, a=ans, **kw: a)
+                page.text.setPlainText("الحرارة بتعلى")
+                page.submit()
+                qtbot.waitUntil(lambda p=page: not p.answer.isHidden() and p.ask_btn.isEnabled(), timeout=5000)
+                note = page.note_lbl.text()
+                assert "المحرك والفتيس بس" not in note and "engine and transmission only" not in note, note
+                assert ("مش سلامة العربية كلها" if language == "ar" else "not a whole-car result") in note, note
+                if named:
+                    assert named in note, note
+                else:
+                    assert ("ما اتسجلش أنهي وحدة ردت" if language == "ar" else "was not recorded") in note, note
+    finally:
+        set_lang(before)
+
+
 def test_tab_leaves_the_text_boxes_instead_of_typing_a_tab_t17(tmp_path, qtbot):
     """T17 condition 3: a keyboard user must be able to Tab out of the complaint and answer boxes."""
     page = _page(tmp_path, qtbot, lambda text, session, **kw: _answer())

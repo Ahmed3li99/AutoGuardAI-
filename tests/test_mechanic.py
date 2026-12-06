@@ -75,7 +75,11 @@ def test_generic_code_is_labelled_and_unknown_code_is_not_guessed():
 
 def test_evidence_keeps_codes_scope_units_and_context():
     ev = session_evidence(_session(["P0217"]))
-    assert ev["scan"] == "complete" and "engine and transmission" in ev["scan_scope"]
+    # REV-047 (MSG-037): with no answering module recorded, the evidence never says the engine or gearbox answered.
+    assert ev["scan"] == "complete" and ev["scan_responders"] == []
+    assert "not recorded" in ev["scan_scope"] and "not a whole-car result" in ev["scan_scope"]
+    assert "ما اتسجلش أنهي وحدة ردت" in ev["scan_scope_ar"] and "مش سلامة العربية كلها" in ev["scan_scope_ar"]
+    assert "engine and transmission modules only" not in ev["scan_scope"]
     assert ev["codes"][0]["code"] == "P0217" and ev["readings"]["coolant_temp_c"] == {"min": 104.0, "max": 104.0,
                                                                                       "unit": "°C"}
     assert ev["context_seconds"]["stationary_s"] > 0

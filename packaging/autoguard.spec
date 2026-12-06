@@ -38,7 +38,10 @@ a = Analysis(
     hiddenimports=hiddenimports,
     excludes=["tkinter", "PySide6.QtWebEngineCore", "PySide6.QtWebEngineWidgets", "PySide6.Qt3DCore",
                "IPython", "jupyter", "pytest", "torch", "transformers", "sentence_transformers", "momentfm",
-               "research"],
+               "research",
+               # Ported 0x27 unlock algorithms (UnlockECU, SA2): kept in the source tree, not shipped (plan of
+               # 6 Dec 2026, phase 1). The coding page and executor run without them; a key can be typed by hand.
+               "app.personal.security_providers"],
     noarchive=False,
 )
 # Qt uses Windows' unversioned ICU API. A third-party Poppler directory on PATH

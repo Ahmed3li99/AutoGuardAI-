@@ -31,7 +31,7 @@ class LongElm:
 
     def __init__(self, *, caf0_ok=True, control=(0x30, 0x00, 0x00), stall_after=None):
         self.sim = SimulatedUdsTransport([SimulatedEcuState(
-            module_id="IBU", tx_id="7A0", rx_id="7A8", dids={DID: OLD, 0xF190: b"TESTVIN0000000001"})])
+            module_id="IBU", tx_id="7A0", rx_id="7A8", dids={DID: OLD, 0xF190: b"TESTCAR0000000001"})])
         self.sim.open()
         self.caf0_ok, self.control, self.stall_after = caf0_ok, control, stall_after
         self.caf, self.answers = True, True

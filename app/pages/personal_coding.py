@@ -85,13 +85,17 @@ from app.personal.companion_tools import (
 )
 from app.personal.module_inventory import load_inventory, parse_inventory
 from app.personal.scan_worker import run_reader
-from app.personal.security_providers import (
-    compute_key,
-    find_security_records,
-    install_unlockecu_db,
-    load_installed_unlockecu_db,
-    summarize_unlock_capabilities,
-)
+try:    # the ported 0x27 unlock algorithms stay in the source tree but not in the EXE (plan of 6 Dec 2026, phase 1)
+    from app.personal.security_providers import (
+        compute_key,
+        find_security_records,
+        install_unlockecu_db,
+        load_installed_unlockecu_db,
+        summarize_unlock_capabilities,
+    )
+    UNLOCK_ALGORITHMS = True
+except ImportError:
+    UNLOCK_ALGORITHMS = False
 from app.personal.setting_learner import (
     Snapshot,
     candidate_dids,
@@ -99,6 +103,7 @@ from app.personal.setting_learner import (
     learned_option,
     learned_pack,
     module_fingerprint,
+    module_identity,
     save_learned,
 )
 from app.personal.setting_learner import diff as learn_diff
@@ -110,6 +115,7 @@ from app.personal.uds_client import (
     UdsClient,
     UdsNegativeResponse,
     UdsTransportError,
+    _sim_compute_test_key,
     decode_ascii_did,
     list_serial_ports,
     probe_uds_adapter,
@@ -275,7 +281,7 @@ class UdsCodingWidget(QWidget):
         self._matched_specs: list[CapabilitySpec] = []
         self._approval_candidates: list[CapabilitySpec] = []
         self._installed_specs: list[CapabilitySpec] = load_installed_packs(self.packs_dir)
-        self._unlock_records: list[dict] = load_installed_unlockecu_db(self.packs_dir)
+        self._unlock_records: list[dict] = load_installed_unlockecu_db(self.packs_dir) if UNLOCK_ALGORITHMS else []
         self._prepared: PreparedAction | None = None
         self._last_executed: PreparedAction | None = None
         self._trace_entries: list[dict] = []
@@ -438,6 +444,10 @@ class UdsCodingWidget(QWidget):
         pack_row.setSpacing(8)
         self.import_pack_btn = button(pick("استيراد حزمة تكويد (.json)", "Import Coding Pack"), "", self._open_import_pack)
         self.import_db_btn = button(pick("استيراد UnlockECU (db.json)", "Import UnlockECU db.json"), "", self._open_import_unlockecu)
+        if not UNLOCK_ALGORITHMS:
+            self.import_db_btn.setEnabled(False)
+            self.import_db_btn.setToolTip(pick("فك الحماية 0x27 مش موجود في النسخة دي. المفتاح بيتكتب بإيدك بس.",
+                                               "0x27 unlocking is not in this build. A key can only be typed by hand."))
         self.export_template_btn = button(pick("تصدير قالب حزمة", "Export Pack Template"), "link", self._export_pack_template)
         self.open_packs_btn = button(pick("فتح مجلد الحزم", "Open packs folder"), "link", self._open_packs_folder)
         pack_row.addWidget(self.import_pack_btn)
@@ -495,6 +505,7 @@ class UdsCodingWidget(QWidget):
         self._learn_before: Snapshot | None = None
         self._learn_change: dict | None = None
         self._learn_sw = ""
+        self._link_generation = 0       # bumped on every connection change: readings across it never compare
         self.learned_path = self.packs_dir.parent / "coding_learned_options.json"
         exp_lay.addWidget(hline())
 
@@ -511,7 +522,9 @@ class UdsCodingWidget(QWidget):
         self.req_seed_btn = button(pick("طلب Seed", "Request Seed"), "", self.request_security_seed)
         sec_row.addWidget(self.req_seed_btn)
         self.sec_key_input = QLineEdit()
-        self.sec_key_input.setPlaceholderText(pick("مفتاح 0x27 بالـ Hex (يُحسب تلقائيًا مع UnlockECU)", "0x27 Key hex (auto-filled with UnlockECU)"))
+        self.sec_key_input.setPlaceholderText(
+            pick("مفتاح 0x27 بالـ Hex (يُحسب تلقائيًا مع UnlockECU)", "0x27 Key hex (auto-filled with UnlockECU)")
+            if UNLOCK_ALGORITHMS else pick("مفتاح 0x27 بالـ Hex", "0x27 Key hex"))
         sec_row.addWidget(self.sec_key_input, 1)
         self.send_key_btn = button(pick("إرسال Key", "Send Key"), "", self.send_security_key)
         sec_row.addWidget(self.send_key_btn)
@@ -613,6 +626,9 @@ class UdsCodingWidget(QWidget):
             self.import_unlockecu_file(Path(name))
 
     def import_unlockecu_file(self, path: Path) -> bool:
+        if not UNLOCK_ALGORITHMS:
+            self.output.setPlainText(pick("فك الحماية 0x27 مش موجود في النسخة دي.", "0x27 unlocking is not in this build."))
+            return False
         try:
             _, records = install_unlockecu_db(path, self.packs_dir)
         except (OSError, ValueError, json.JSONDecodeError) as exc:
@@ -690,10 +706,12 @@ class UdsCodingWidget(QWidget):
     def _learn_snapshot(self) -> Snapshot | None:
         tx_id, rx_id = self.read_did_ecu.currentData()
         transport, _ = self._transport()
+        link = f"{type(transport).__name__}:{getattr(transport, 'port', id(transport))}#{self._link_generation}"
 
         def read() -> Snapshot:
             with UdsClient(transport, trace_hook=self._append_trace) as client:
-                snap = learn_snapshot(client, tx_id, rx_id, candidate_dids())
+                identity = module_identity(client, tx_id, rx_id)
+                snap = learn_snapshot(client, tx_id, rx_id, candidate_dids(), link=link, identity=identity)
                 try:
                     self._learn_sw = decode_ascii_did(client.read_did(0xF195))   # software version, not private
                 except (UdsTransportError, UdsNegativeResponse):
@@ -807,7 +825,7 @@ class UdsCodingWidget(QWidget):
         seed_hex = bytes_to_hex(seed)
         ecu_hint = self.read_did_ecu.currentText().split(" ", 1)[0]
         auto_msg = ""
-        matches = find_security_records(self._unlock_records, ecu_hint, level)
+        matches = find_security_records(self._unlock_records, ecu_hint, level) if UNLOCK_ALGORITHMS else []
         if matches and matches[0].get("supported"):
             try:
                 key = compute_key(matches[0]["provider"], seed, level, matches[0]["parameters"])
@@ -816,7 +834,7 @@ class UdsCodingWidget(QWidget):
             except ValueError:
                 pass
         elif not is_live:
-            sim_key = compute_key("SimulatorXorAlgo", seed, level)
+            sim_key = _sim_compute_test_key(seed)
             self.sec_key_input.setText(bytes_to_hex(sim_key))
             auto_msg = pick("\nتم تعبئة مفتاح المحاكي الاختباري تلقائيًا.", "\nSimulator test key auto-filled.")
         self.output.setPlainText(pick(
@@ -949,6 +967,10 @@ class UdsCodingWidget(QWidget):
 
     def _connection_changed(self) -> None:
         self._invalidate_prepared()
+        self._link_generation += 1                                # REV-076: a first reading never crosses it
+        self._learn_before, self._learn_change = None, None
+        for control in (self.learn_after_btn, self.learn_save_btn):
+            control.setEnabled(False)
         simulated = self.port_box.currentData() == "__sim__"
         for control in (self.prepare_btn, self.reset_check, self.req_seed_btn, self.send_key_btn, self.sec_key_input):
             control.setEnabled(simulated)

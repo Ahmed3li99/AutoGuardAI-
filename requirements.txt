@@ -1,5 +1,5 @@
 # Runtime dependencies - versions verified together on Windows 11 / Python 3.11.9 (2026-10-22).
-# PyTorch, transformers and MOMENT are research-only since 2026-11-27: see requirements-research.txt.
+# PyTorch, transformers and MOMENT are research-only since 2026-11-27 and are not listed here (decision 0001).
 numpy==2.4.6
 pandas==3.1.0
 openpyxl==3.1.5
@@ -16,6 +16,8 @@ python-bidi==0.6.12
 # Verified together on 2026-12-02 (experiments/check_onnx_encoder.py).
 onnxruntime==1.31.0
 tokenizers==0.23.3
-# Live OBD-II connection (read-only). Bundled so "Connect" works once an adapter is bought;
-# tested against a simulated adapter only - see docs/FUTURE_OBD_INTEGRATION.md
+# Live OBD-II connection (read-only) and the personal coding section's ELM327 link. Tested on simulated
+# adapters and in one real session (Kia Sportage 2021, 2 Dec 2026); see docs/FIELD-TEST-T19-AR.md.
 obd==0.7.3
+# Used directly by core/data_sources/serial_connection.py and the coding transport; obd does not pin it.
+pyserial==3.5

@@ -173,6 +173,60 @@ def test_core_rules_catch_warning_lights_tyres_exhaust_and_stalls_said_calmly():
         assert rule in core_stop_now(text), text
 
 
+def test_gearbox_heat_raises_stop_now_only_when_it_is_said_to_be_high_rev075():
+    """Codex REV-075: «حرارة الفتيس طبيعية» raised stop_now. Checked from the assistant's urgency entry."""
+    from ai.mechanic import HEADINGS, ask_mechanic
+    from ai.safety import core_stop_now
+    good = "\n".join(f"{h} نص" for h in HEADINGS)
+    models = SimpleNamespace(top=lambda t, k: [("transmission", 1.0)], similar=lambda t, k: [])
+
+    def urgency(text):
+        ranker = lambda msg: {"facts": [], "causes": ["x"], "question": "q", "urgency": "routine"}
+        return ask_mechanic(text, models, chat=lambda m: good, ranker=ranker).urgency
+
+    for text in ("حرارة الفتيس طبيعية", "عداد حرارة الفتيس على النص", "حرارة الفتيس مش عالية",
+                 "كانت حرارة الفتيس عالية الأسبوع اللي فات وصلحتها", "هي حرارة الفتيس العالية خطر؟",
+                 "حرارة الموتور عالية بس الفتيس كويس", "لمبة حرارة الفتيس مش منورة",
+                 "الفتيس كويس بس حرارة الموتور عالية"):
+        assert "gearbox overheating" not in core_stop_now(text), text
+    for text in ("حرارة الفتيس طبيعية", "كانت حرارة الفتيس عالية الأسبوع اللي فات وصلحتها"):
+        assert urgency(text) == "routine", text
+    for text in ("حرارة الفتيس عالية جدا", "لمبة حرارة الفتيس نورت", "الفتيس بيسخن جامد", "الفتيس حرارته عالية",
+                 "حرارة الفتيس في الأحمر"):
+        assert core_stop_now(text) == ["gearbox overheating"], text
+        assert urgency(text) == "stop_now", text
+
+
+def test_a_heat_that_was_high_and_is_normal_now_is_soon_not_stop_now_or_routine_rev075():
+    """Codex REV-075 (MSG-049): «حرارة الفتيس كانت عالية امبارح ودلوقتي طبيعية» still raised stop_now. A heat
+    that came and went is "soon": never stop_now, never routine. Anything that brings it back keeps stop_now, and
+    only the temperature rules can be over (an oil light that came on and went off stays stop_now)."""
+    from ai.mechanic import HEADINGS, ask_mechanic
+    from ai.safety import core_resolved, core_stop_now
+    good = "\n".join(f"{h} نص" for h in HEADINGS)
+    models = SimpleNamespace(top=lambda t, k: [("transmission", 1.0)], similar=lambda t, k: [])
+
+    def urgency(text):
+        ranker = lambda msg: {"facts": [], "causes": ["x"], "question": "q", "urgency": "routine"}
+        return ask_mechanic(text, models, chat=lambda m: good, ranker=ranker).urgency
+
+    over = {"حرارة الفتيس كانت عالية امبارح ودلوقتي طبيعية": "gearbox overheating",
+            "الفتيس سخن امبارح بس دلوقتي تمام": "gearbox overheating",
+            "حرارة الموتور كانت في الأحمر الصبح ورجعت طبيعية": "temperature in the red"}
+    for text, rule in over.items():
+        assert core_stop_now(text) == [] and core_resolved(text) == [rule], text
+        assert urgency(text) == "soon", text
+    still = {"حرارة الفتيس كانت عالية امبارح ودلوقتي طبيعية بس بتعلى تاني": "gearbox overheating",
+             "حرارة الفتيس عالية ودلوقتي طبيعية ساعات وساعات لا": "gearbox overheating",
+             "لمبة الزيت نورت امبارح ودلوقتي طفت وكله تمام": "oil pressure light",
+             "حرارة الفتيس عالية دلوقتي": "gearbox overheating",
+             "حرارة الموتور في الأحمر": "temperature in the red",
+             "حرارة العربية في الأحمر ومش عارف أعمل إيه": "temperature in the red"}
+    for text, rule in still.items():
+        assert rule in core_stop_now(text), text
+        assert urgency(text) == "stop_now", text
+
+
 def test_core_rules_leave_service_reminders_good_tyres_and_denials_alone():
     from ai.safety import core_stop_now
     for text in ("نورت لمبة تغيير الزيت", "الاستبن منفوخ كويس والعربية ماشية مظبوطة", "مفيش ريحة عادم خالص",

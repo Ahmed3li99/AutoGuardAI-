@@ -71,7 +71,7 @@ def explain_code(code: str) -> dict:
 def session_evidence(session) -> dict:
     """What this car's saved session proves: codes per request, MIL, scan scope and state, operating context
     and key readings with units. Unknown stays unknown."""
-    from ai.explain import scan_incomplete, scan_parts
+    from ai.explain import scan_incomplete, scan_parts, scan_responders, scan_scope_text
     from core.analytics.motion import observed_context
     if session is None:
         return {"connected": False, "has_data": False}
@@ -110,7 +110,11 @@ def session_evidence(session) -> dict:
     # REV-053: "has_data" says car data is in the evidence; "connected" only that it is the open connection now.
     return {"connected": live, "has_data": True, "live": live, "origin": origin, "source": source, "recorded_at": recorded_at,
             "scan": "not_run" if not scan else ("incomplete" if scan_incomplete(scan) else "complete"),
-            "scan_scope": "generic OBD-II code requests reach the engine and transmission modules only",
+            # REV-047: the same scope sentence as the verdict (ai.explain.scan_scope_text): it never says the engine
+            # or the transmission answered unless an answering address was recorded.
+            "scan_scope": scan_scope_text(scan)[1].strip() if scan else "no code scan was run",
+            "scan_scope_ar": scan_scope_text(scan)[0].strip() if scan else "",
+            "scan_responders": scan_responders(scan) if scan else [],
             "mil": scan.get("mil"), "codes": [explain_code(c) for c in codes], "readings": readings,
             "context_seconds": {k: round(v) for k, v in (context or {}).items() if k.endswith("_s") and v},
             "guided_tests": guided}
@@ -486,11 +490,17 @@ def ask_mechanic(complaint: str, models, session=None, chat=ollama_chat, k_simil
         pass
     # Core stop-now signs written in code (ai.safety.CORE_STOP_NOW, the same line SYSTEM_PROMPT carries): always on,
     # they only raise urgency. Found by the owner's words, each text on its own, with the REV-061 context check.
-    from ai.safety import core_stop_now
-    core = sorted({name for text in [complaint, *[t["answer"] for t in history]] for name in core_stop_now(text)})
+    from ai.safety import core_resolved, core_stop_now, most_severe
+    texts = [complaint, *[t["answer"] for t in history]]
+    core = sorted({name for text in texts for name in core_stop_now(text)})
     if core:
         ranked["urgency"] = "stop_now"
         message += "\nThe owner's words state a core stop-now sign: " + "; ".join(core) + "."
+    # REV-075: a temperature the owner says was high and is normal now is not a stop_now, but it is never routine.
+    over = sorted({name for text in texts for name in core_resolved(text)} - set(core))
+    if over:
+        ranked["urgency"] = most_severe(ranked.get("urgency", ""), "soon")
+        message += "\nThe owner says this was high before and is normal now; check it soon: " + "; ".join(over) + "."
     flags = getattr(models, "red_flags", None)
     if flags is not None:                 # the owner's own words can only raise the urgency, never lower it
         from ai.safety import most_severe

@@ -1,3 +1,4 @@
+import gc
 import os
 import sys
 from pathlib import Path
@@ -10,6 +11,8 @@ os.environ["HF_HUB_OFFLINE"] = "1"
 os.environ["TRANSFORMERS_OFFLINE"] = "1"
 
 SAMPLE = ROOT / "data" / "sample"
+
+gc.disable()    # the collector freeing Qt objects crashed the suite (see qt_windows_outlive_the_test)
 
 
 @pytest.fixture(autouse=True)
@@ -30,7 +33,17 @@ def qt_windows_outlive_the_test():
     pytest summary (0xC0000005, no Python frame). Measured: on a minimal HomePage test 2 of 3 runs crashed
     when the page was collected and 0 of 4 when it was kept; tests/test_home_screen.py crashed 4 of 4.
     Deleting the windows through Qt instead was tried and rejected: pyqtgraph menus are parentless but
-    still used by their charts, and deleting them or their windows aborted the process."""
+    still used by their charts, and deleting them or their windows aborted the process.
+
+    6 Dec 2026: keeping the windows was not enough. The full suite crashed the same way (0xC0000005 inside
+    pytest-qt's processEvents) at test_rev042_ui_separates_dtc_failure_from_zero, at HEAD 3992f30 as well;
+    the 206 tests before it passed with automatic garbage collection off and crashed with it on, and no
+    smaller group of files was enough. Freezing what earlier tests left (gc.freeze) moved the crash to
+    test_inventory_export_roundtrip_is_labeled_and_private (the coding test files run together), which
+    passed with collection off: the collector also frees Qt objects the running test made. So automatic
+    collection is off for the whole test process (gc.disable at the top of this file); reference counting
+    still frees everything that is not in a cycle. Whether the app itself can hit this is not known: its
+    pages live as long as the window."""
     yield
     if "PySide6.QtWidgets" not in sys.modules:          # a test that never touched Qt
         return

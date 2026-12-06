@@ -26,7 +26,16 @@ from uuid import uuid4
 
 from . import session_log
 from .coding_bytes import diff_bytes, hex_to_bytes, save_backup_snapshot
-from .security_providers import SUPPORTED_PROVIDERS, compute_key, find_security_records
+try:    # the ported 0x27 unlock algorithms stay in the source tree but not in the EXE (plan of 6 Dec 2026, phase 1)
+    from .security_providers import SUPPORTED_PROVIDERS, compute_key, find_security_records
+except ImportError:     # no provider is supported: a pack that names one is refused; a hand-typed key still works
+    SUPPORTED_PROVIDERS: tuple[str, ...] = ()
+
+    def compute_key(*_args, **_kwargs) -> bytes:
+        raise ValueError("فك الحماية 0x27 مش موجود في النسخة دي.")
+
+    def find_security_records(*_args, **_kwargs) -> list[dict]:
+        return []
 from .uds_client import (
     MIN_CODING_VOLTAGE_V,
     LiveWritePermit,
@@ -246,15 +255,38 @@ def _meaningful(value: bytes | None) -> bool:
     return len(set(core)) > 1
 
 
+# ISO 3779: seventeen characters, digits and capital letters except I, O and Q. Zeros and repeated characters
+# inside a real VIN are normal, and the check digit is only required in some markets, so neither is checked.
+VIN_CHARS = frozenset(b"0123456789ABCDEFGHJKLMNPRSTUVWXYZ")
+MIN_SERIAL_LEN = 4
+
+
+def _valid_vin(value: bytes | None) -> bool:
+    """A VIN that can identify a car: seventeen ISO 3779 characters after trailing padding (REV-039, MSG-037:
+    a two-character VIN with a matching software version was accepted)."""
+    if not _meaningful(value):
+        return False
+    core = value.strip(b"\x00\xff \t")
+    return len(core) == 17 and all(c in VIN_CHARS for c in core)
+
+
+def _identifies(key: int, value: bytes | None) -> bool:
+    """Whether this identity value can tell this unit from another: a valid VIN from the module or the engine,
+    or a serial number of at least four characters that is not padding."""
+    if key in (0xF190, CAR_VIN_KEY):
+        return _valid_vin(value)
+    return _meaningful(value) and len(value.strip(b"\x00\xff \t")) >= MIN_SERIAL_LEN
+
+
 def _distinguished(identity: dict[int, bytes]) -> bool:
-    return any(_meaningful(identity.get(key)) for key in (*DISTINGUISHING_DIDS, CAR_VIN_KEY))
+    return any(_identifies(key, identity.get(key)) for key in (*DISTINGUISHING_DIDS, CAR_VIN_KEY))
 
 
 def _read_identity(client: UdsClient, spec: CapabilitySpec | None = None, *, car_vin: bool = False) -> dict[int, bytes]:
     """The module's identity DIDs; with ``car_vin`` and no usable VIN or serial from the module, also the car's
     VIN from the engine module (the module is addressed again afterwards)."""
     identity = client.read_dids_bulk(list(IDENTITY_DIDS))
-    if car_vin and spec is not None and not any(_meaningful(identity.get(d)) for d in DISTINGUISHING_DIDS):
+    if car_vin and spec is not None and not any(_identifies(d, identity.get(d)) for d in DISTINGUISHING_DIDS):
         client.target(ENGINE_TX, ENGINE_RX)
         try:
             identity[CAR_VIN_KEY] = client.read_did(0xF190)

@@ -100,6 +100,51 @@ def test_the_coding_screen_learns_a_setting_from_the_simulator(qapp, tmp_path):
         widget.close()
 
 
+def test_two_readings_compare_only_on_one_connection_and_one_module_rev076():
+    """Codex REV-076: two snapshots with the same addresses were compared with nothing tying them to one
+    connection or one module, so a value from another car could pass as the owner's setting."""
+    a = sl.Snapshot(*BCM, {0xB00C: b"\x00"}, link="Elm:COM5#1", identity="aaaa")
+    for other in (sl.Snapshot(*BCM, {0xB00C: b"\x04"}, link="Elm:COM5#2", identity="aaaa"),     # reconnected
+                  sl.Snapshot(*BCM, {0xB00C: b"\x04"}, link="Elm:COM5#1", identity="bbbb"),     # another module
+                  sl.Snapshot(*BCM, {0xB00C: b"\x04"})):                                        # loaded from a file
+        with pytest.raises(ValueError, match="نفس"):
+            sl.diff(a, other)
+    assert len(sl.diff(a, sl.Snapshot(*BCM, {0xB00C: b"\x04"}, link="Elm:COM5#1", identity="aaaa"))) == 1
+    # The identity is read from the module itself, never the VIN, and stays out of the saved JSON.
+    sim = _car()
+    sim.ecus[("7A0", "7A8")].dids.update({0xF187: b"PN-1", 0xF195: b"SW-1"})
+    sent = []
+    real = sim.transceive
+    sim.transceive = lambda p: (sent.append(p), real(p))[1]
+    ident = sl.module_identity(UdsClient(sim), *BCM)
+    assert ident and all(p[1:3] != b"\xf1\x90" for p in sent)
+    sim.ecus[("7A0", "7A8")].dids[0xF195] = b"SW-2"
+    assert sl.module_identity(UdsClient(sim), *BCM) != ident
+    snap = sl.snapshot(UdsClient(sim), *BCM, [0xB00C], link="x", identity=ident)
+    assert "link" not in snap.to_json() and "identity" not in snap.to_json()
+
+
+def test_the_coding_screen_drops_a_first_reading_when_the_connection_or_module_changes_rev076(qapp, tmp_path):
+    from app.pages.personal_coding import UdsCodingWidget
+
+    widget = UdsCodingWidget(log_path=tmp_path / "log.db", backup_dir=tmp_path / "backups", packs_dir=tmp_path / "packs")
+    try:
+        widget.read_did_ecu.setCurrentIndex(widget.read_did_ecu.findText("IBU (7A0/7A8)"))
+        dids = widget._sim_transport.ecus[("7A0", "7A8")].dids
+        assert widget.learn_before() is not None
+        widget._connection_changed()                                   # the owner switched the connection
+        assert widget._learn_before is None and not widget.learn_after_btn.isEnabled()
+        dids[0x0101] = b"\x01"
+        assert widget.learn_after() == []
+        assert widget.learn_before() is not None
+        dids[0xF18C] = b"ANOTHER-MODULE"                               # another module answered the same address
+        dids[0x0101] = b"\x00"
+        assert widget.learn_after() == [] and not widget.learn_save_btn.isEnabled()
+        assert "نفس الوحدة" in widget.output.toPlainText()
+    finally:
+        widget.close()
+
+
 def test_a_module_that_stops_answering_ends_the_sweep_early():
     sim = _car()
     calls = []

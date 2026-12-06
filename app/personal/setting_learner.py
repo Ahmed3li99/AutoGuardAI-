@@ -10,8 +10,10 @@ VIN). So the owner teaches the program on his car:
 4. ``learned_option`` records it as a candidate with both values. It is not an approved pack: writing it
    still needs the coding executor's approval, backup, identity check and read-back.
 
-Identification identifiers (0xF180-0xF1FF: VIN, serial, part numbers) are never read here, so nothing
-in a snapshot identifies the car.
+Identification identifiers (0xF180-0xF1FF: VIN, serial, part numbers) are never part of a sweep, so nothing
+in a saved snapshot identifies the car. ``module_identity`` reads the module's part number, serial, hardware
+and software (never the VIN) only to tell two readings apart, and keeps a short hash in memory; ``diff``
+refuses two readings that differ in that hash or in the connection they were read on (REV-076).
 """
 from __future__ import annotations
 
@@ -40,6 +42,8 @@ class Snapshot:
     refused: dict[int, int] = field(default_factory=dict)    # DID -> NRC (not supported, wrong session...)
     silent: list[int] = field(default_factory=list)          # no answer
     taken_at: str = ""
+    link: str = ""          # the connection it was read on (port and connection number); in memory only
+    identity: str = ""      # hash of the module's part number, serial, hardware and software; in memory only
 
     def to_json(self) -> dict:
         return {"tx_id": self.tx_id, "rx_id": self.rx_id, "taken_at": self.taken_at,
@@ -63,12 +67,30 @@ def candidate_dids(ranges: Iterable[range] = DEFAULT_RANGES) -> list[int]:
     return out
 
 
+MODULE_IDENTITY_DIDS = (0xF187, 0xF18C, 0xF191, 0xF195)   # part number, serial, hardware, software; never F190
+
+
+def module_identity(client: UdsClient, tx_id: str, rx_id: str) -> str:
+    """A short hash of the module's own identity, to check that two readings came from the same module.
+    Empty when the module answers none of them (then readings compare by connection only)."""
+    client.target(tx_id, rx_id)
+    parts = []
+    for did in MODULE_IDENTITY_DIDS:
+        try:
+            parts.append(f"{did:04X}={client.read_did(did).hex()}")
+        except (UdsNegativeResponse, UdsTransportError):
+            continue
+    return hashlib.sha256("|".join(parts).encode()).hexdigest()[:16] if parts else ""
+
+
 def snapshot(client: UdsClient, tx_id: str, rx_id: str, dids: Iterable[int],
-             progress: Callable[[int, int], None] | None = None) -> Snapshot:
+             progress: Callable[[int, int], None] | None = None, *, link: str = "",
+             identity: str = "") -> Snapshot:
     """Read each DID once with 0x22. Never changes the session or anything else on the module."""
     dids = [d for d in dids if d not in IDENTIFICATION]
     client.target(tx_id, rx_id)
-    snap = Snapshot(tx_id, rx_id, taken_at=datetime.now(UTC).isoformat(timespec="seconds"))
+    snap = Snapshot(tx_id, rx_id, taken_at=datetime.now(UTC).isoformat(timespec="seconds"), link=link,
+                    identity=identity)
     for i, did in enumerate(dids, 1):
         try:
             snap.values[did] = client.read_did(did)
@@ -88,6 +110,10 @@ def diff(before: Snapshot, after: Snapshot) -> list[dict]:
     """Identifiers whose data changed between two snapshots of the same module, byte by byte and bit by bit."""
     if (before.tx_id, before.rx_id) != (after.tx_id, after.rx_id):
         raise ValueError("the two snapshots are of different modules")
+    if before.link != after.link:
+        raise ValueError("القراءتين مش من نفس التوصيلة (المنفذ أو الاتصال اتغيّر). ابدأ من «1» تاني.")
+    if before.identity != after.identity:
+        raise ValueError("القراءتين مش من نفس الوحدة (رقم القطعة أو السيريال أو السوفتوير اختلف). ابدأ من «1» تاني.")
     out = []
     for did in sorted(set(before.values) & set(after.values)):
         a, b = before.values[did], after.values[did]

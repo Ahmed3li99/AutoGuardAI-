@@ -190,6 +190,17 @@ def _ids_sha256(ids: list[str]) -> str:
     return hashlib.sha256(json.dumps(ids).encode("utf-8")).hexdigest()
 
 
+def questions_content_sha256(questions: list[dict]) -> str:
+    """REV-072: a fingerprint of the measured questions themselves: every field of every question, in id order,
+    as canonical JSON (sorted keys, UTF-8, no spacing). Changing a title, body, tag or answer under the same id
+    changes it; the order the questions are given in does not."""
+    import hashlib
+    import json
+    rows = sorted(questions, key=lambda q: str(q.get("id")))
+    text = json.dumps(rows, sort_keys=True, ensure_ascii=False, separators=(",", ":"), default=str)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
 class EmbeddingComplaintModel:
     """Model 1 on multilingual sentence embeddings (an Arabic complaint lands near the English cases) plus the
     similar-cases index of model 2. Loads the local BGE-M3 copy only: no network. ``backend`` picks how BGE-M3
@@ -257,7 +268,10 @@ class EmbeddingComplaintModel:
             raise RuntimeError(f"held-out questions still in the case index: {len(left_ids)} ids, "
                                f"{len(left_titles)} titles")
         self.held_out = {"index_sha256": self.index_sha256, "used_index_sha256": self.used_index_sha256(),
-                         "questions": len(questions), "questions_sha256": _ids_sha256(sorted(ids)),
+                         # REV-072: the fingerprint covers what each question says, not only its id: a title
+                         # changed under the same id gives a different value. The ids-only one is kept apart.
+                         "questions": len(questions), "questions_sha256": questions_content_sha256(questions),
+                         "question_ids_sha256": _ids_sha256(sorted(ids)),
                          "removed": len(drop), "removed_by_id_or_title": by_id_or_title,
                          "removed_near_duplicates": len(drop) - by_id_or_title, "near_cosine": near,
                          "cases_left": len(self.cases)}
